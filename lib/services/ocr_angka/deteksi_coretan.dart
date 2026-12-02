@@ -55,10 +55,9 @@ class HasilDeteksiCoretan {
 /// - Tinta yang menyentuh tepi potongan tidak dinilai. Di potongan nyata itu
 ///   hampir selalu sisa garis tabel, bayangan, atau tepi kertas. Akibatnya
 ///   coretan padat yang mencapai tepi (bercak setinggi potongan, zigzag
-///   penuh-tinggi) lolos. Pada potongan nyata berlabel-model (bukan label
-///   manusia): menilai tepi menolak 7 dari 95 potongan bersih, tidak menilainya
-///   menolak 0 tetapi dua potongan coret/timpa berlabel ikut lolos. n kecil
-///   dan potongannya tidak ada di repo, jadi angka ini tidak dapat diulang.
+///   penuh-tinggi) lolos. Menilai tepi akan menolak sebagian potongan bersih;
+///   tidak menilainya meloloskan sebagian coretan. Imbangan keduanya "belum
+///   terukur": belum ada set potongan berlabel manusia di repo.
 /// - Garis lurus tipis yang memotong tulisan. Aturan garis dibuang: tiga
 ///   rancangan menolak sekitar separuh potongan nyata yang bersih, karena sisi
 ///   miring angka "0"/"9" hampir lurus.

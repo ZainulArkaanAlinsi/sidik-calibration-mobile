@@ -743,6 +743,56 @@ void main() {
       },
     );
 
+    group('cariCoretan: galat detektor BUKAN coretan', () {
+      final potongan = {
+        'a': img.Image(width: 4, height: 4),
+        'b': img.Image(width: 4, height: 4),
+        'c': img.Image(width: 4, height: 4),
+      };
+
+      test(
+        'detektor melempar di satu potongan: masuk gagal, bukan coretan',
+        () {
+          final hasil = cariCoretan(potongan, (p) {
+            if (identical(p, potongan['b'])) throw StateError('detektor rusak');
+
+            return identical(p, potongan['a']);
+          });
+
+          expect(hasil.coretan, {'a'});
+          expect(hasil.gagal, {'b'});
+        },
+      );
+
+      test('potongan sehat tetap dinilai walau tetangganya gagal', () {
+        final hasil = cariCoretan(potongan, (p) {
+          if (identical(p, potongan['a'])) throw StateError('detektor rusak');
+
+          return identical(p, potongan['c']);
+        });
+
+        expect(hasil.gagal, {'a'});
+        expect(hasil.coretan, {'c'});
+      });
+
+      test(
+        'detektor mati total: semua gagal, tidak ada yang dianggap coretan',
+        () {
+          final hasil = cariCoretan(potongan, (_) => throw StateError('mati'));
+
+          expect(hasil.coretan, isEmpty);
+          expect(hasil.gagal, {'a', 'b', 'c'});
+        },
+      );
+
+      test('detektor sehat: tidak ada yang gagal', () {
+        final hasil = cariCoretan(potongan, (_) => false);
+
+        expect(hasil.coretan, isEmpty);
+        expect(hasil.gagal, isEmpty);
+      });
+    });
+
     test('kertas kosong: dicoret kosong', () async {
       final hasil = await JalankanPindaiAsli(
         halaman: MockPembacaHalaman(kataCetak()),
