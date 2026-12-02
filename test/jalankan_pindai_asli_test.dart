@@ -691,6 +691,47 @@ void main() {
       expect(hasil.gagalDibaca, hasLength(63));
     });
 
+    test(
+      'detektor mati di SEMUA sel: pembacaMati, bukan formulir kosong',
+      () async {
+        await expectLater(
+          JalankanPindaiAsli(
+            halaman: MockPembacaHalaman(kataCetak()),
+            pembaca: MockPembacaSel(bacaan: List.filled(64, '4,00')),
+            cariCoretanFn: (gambar) async =>
+                (coretan: <String>{}, gagal: gambar.keys.toSet()),
+          ).baca(foto(dicentang: {}), template: template),
+          throwsA(
+            isA<PindaiAsliGagal>().having(
+              (e) => e.sebab,
+              'sebab',
+              GagalPindaiAsli.pembacaMati,
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'detektor gagal di satu sel: tidak dibaca, gagalDibaca, BUKAN dicoret',
+      () async {
+        final kunci = template.selAsli[dicoret].kunci;
+        final pembaca = MockPembacaSel(bacaan: List.filled(64, '4,00'));
+        final hasil = await JalankanPindaiAsli(
+          halaman: MockPembacaHalaman(kataCetak()),
+          pembaca: pembaca,
+          cariCoretanFn: (gambar) async =>
+              (coretan: <String>{}, gagal: {kunci}),
+        ).baca(foto(dicentang: {}), template: template);
+
+        expect(pembaca.jumlahDibaca, 63, reason: 'sel gagal-detektor dilewati');
+        expect(hasil.gagalDibaca, {kunci});
+        expect(hasil.dicoret, isEmpty, reason: 'galat detektor bukan coretan');
+        expect(hasil.sel[dicoret].bacaan.teks, isNull);
+        expect(hasil.sel[dicoret].bacaan.keyakinan, isNull);
+      },
+    );
+
     test('semua sel dicoret: tidak melempar, semuanya gagalDibaca', () async {
       final f = foto(dicentang: {});
 

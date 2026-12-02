@@ -221,6 +221,7 @@ class JalankanPindaiAsli {
     this.registrasi = const RegistrasiJangkarTeks(),
     this.skalaPxPerPt = 3.0,
     this.potongSemua = PemotongSel.potongSemua,
+    this.cariCoretanFn = cariCoretanDiIsolate,
     this.dikenal = const [],
   });
 
@@ -252,6 +253,14 @@ class JalankanPindaiAsli {
   /// isolate perataan).
   @visibleForTesting
   final List<HasilPotongSel> Function(img.Image, List<KotakPiksel>) potongSemua;
+
+  /// Pencari potongan dicoret. Hanya untuk test: ditukar fungsi yang melaporkan
+  /// detektor gagal, untuk mengunci bahwa detektor mati total berujung
+  /// `pembacaMati` dan satu sel gagal tidak pernah dianggap coretan. Bawaannya
+  /// menjalankan detektor sungguhan di isolate latar.
+  @visibleForTesting
+  final Future<HasilCariCoretan> Function(Map<String, img.Image> gambar)
+  cariCoretanFn;
 
   /// Syarat jangkar — PANDUAN §3 ("≥8 jangkar, menyebar di 4 kuadran"),
   /// angka yang sama dengan `ocr.geometri.jangkar_teks.jumlah_min` server.
@@ -488,7 +497,7 @@ class JalankanPindaiAsli {
     // gagal bukan coretan: dicatat sebagai gagal dibaca dan ikut hitungan
     // `pembacaMati` di bawah, supaya detektor yang mati total tidak lolos
     // sebagai formulir kosong tanpa tanda.
-    final deteksi = await cariCoretanDiIsolate(gambar);
+    final deteksi = await cariCoretanFn(gambar);
     final kunciCoretan = deteksi.coretan;
     final detektorGagal = deteksi.gagal;
     final bacaan =
