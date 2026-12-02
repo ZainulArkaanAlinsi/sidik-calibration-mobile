@@ -12,9 +12,11 @@ import 'package:sidik_calibration/models/worksheet_template.dart';
 import 'package:sidik_calibration/services/jalankan_pindai_asli.dart';
 import 'package:sidik_calibration/services/ocr_angka/aturan_format_sel.dart';
 import 'package:sidik_calibration/services/ocr_angka/pemotong_sel.dart';
+import 'package:sidik_calibration/services/ocr_angka/status_sel_baca.dart';
 import 'package:sidik_calibration/services/pembaca_halaman.dart';
 import 'package:sidik_calibration/services/pembaca_sel.dart';
 import 'package:sidik_calibration/services/registrasi_jangkar_teks.dart';
+import 'package:sidik_calibration/services/status_sel_asli.dart';
 
 /// Alur pindai formulir ASLI dari foto sampai bacaan per sel — seluruhnya
 /// lokal (K-50-11): tanpa ML Kit, tanpa kamera, tanpa jaringan.
@@ -561,6 +563,333 @@ void main() {
       expect(pembacaHalaman.asli.single!.orientasi, 6);
     },
   );
+
+  group('potongan dicoret tidak dibaca', () {
+    const dicoret = 7;
+
+    /// Foto kosong dengan satu bercak tinta padat di tengah sel [dicoret].
+    img.Image fotoDicoret() {
+      final f = foto(dicentang: {});
+      final r = kotakFoto(template.selAsli[dicoret].kotak!);
+      img.fillRect(
+        f,
+        x1: (r.left + r.width * 0.2).round(),
+        y1: (r.top + r.height * 0.2).round(),
+        x2: (r.right - r.width * 0.2).round(),
+        y2: (r.bottom - r.height * 0.2).round(),
+        color: img.ColorRgb8(25, 25, 30),
+      );
+
+      return f;
+    }
+
+    test(
+      'sel dicoret: pembaca tidak dipanggil, kosong, masuk gagalDibaca',
+      () async {
+        final pembaca = MockPembacaSel(bacaan: List.filled(64, '4,00'));
+        final hasil = await JalankanPindaiAsli(
+          halaman: MockPembacaHalaman(kataCetak()),
+          pembaca: pembaca,
+        ).baca(fotoDicoret(), template: template);
+
+        final kunci = template.selAsli[dicoret].kunci;
+        expect(pembaca.jumlahDibaca, 63, reason: 'sel dicoret dilewati');
+        expect(hasil.sel[dicoret].bacaan.teks, isNull);
+        expect(hasil.sel[dicoret].bacaan.keyakinan, isNull);
+        expect(hasil.gagalDibaca, {kunci});
+        // Potongannya tetap ada untuk ditampilkan di review.
+        expect(hasil.potongan[kunci], isNotEmpty);
+        expect(
+          hasil.sel.where((s) => s.bacaan.teks == '4,00'),
+          hasLength(59),
+          reason: 'sel lain utuh',
+        );
+      },
+    );
+
+    test('kertas kosong: tidak ada sel yang dilewati', () async {
+      final pembaca = MockPembacaSel(bacaan: List.filled(64, '4,00'));
+      final hasil = await JalankanPindaiAsli(
+        halaman: MockPembacaHalaman(kataCetak()),
+        pembaca: pembaca,
+      ).baca(foto(dicentang: {}), template: template);
+
+      expect(pembaca.jumlahDibaca, 64);
+      expect(hasil.gagalDibaca, isEmpty);
+    });
+
+    test('digit "0" tinta bersih di satu sel: tetap dibaca', () async {
+      final f = foto(dicentang: {});
+      final r = kotakFoto(template.selAsli[dicoret].kotak!);
+      final tinggi = r.height * 0.6;
+      final cx = r.center.dx, cy = r.center.dy;
+      final tebal = (tinggi * 0.14).round();
+      const n = 36;
+      for (var i = 0; i < n; i++) {
+        final a1 = 2 * math.pi * i / n, a2 = 2 * math.pi * (i + 1) / n;
+        img.drawLine(
+          f,
+          x1: (cx + tinggi * 0.3 * math.cos(a1)).round(),
+          y1: (cy + tinggi * 0.5 * math.sin(a1)).round(),
+          x2: (cx + tinggi * 0.3 * math.cos(a2)).round(),
+          y2: (cy + tinggi * 0.5 * math.sin(a2)).round(),
+          color: img.ColorRgb8(25, 25, 30),
+          thickness: tebal,
+        );
+      }
+      expect(
+        f.getPixel((cx - tinggi * 0.3).round(), cy.round()).r,
+        lessThan(60),
+        reason: 'tinta benar-benar tergambar',
+      );
+      final pembaca = MockPembacaSel(bacaan: List.filled(64, '4,00'));
+      final hasil = await JalankanPindaiAsli(
+        halaman: MockPembacaHalaman(kataCetak()),
+        pembaca: pembaca,
+      ).baca(f, template: template);
+
+      expect(pembaca.jumlahDibaca, 64);
+      expect(hasil.gagalDibaca, isEmpty);
+    });
+
+    test('pembaca mesin: sel dicoret tidak sampai ke bacaMesin', () async {
+      final pembaca = _PembacaMesinPalsu();
+      final hasil = await JalankanPindaiAsli(
+        halaman: MockPembacaHalaman(kataCetak()),
+        pembaca: pembaca,
+      ).baca(fotoDicoret(), template: template);
+
+      expect(pembaca.denganPotong + pembaca.tanpaPotong, 63);
+      expect(hasil.gagalDibaca, {template.selAsli[dicoret].kunci});
+    });
+
+    test(
+      'semua sel yang DIBACA gagal + satu sel dicoret: pembacaMati',
+      () async {
+        await expectLater(
+          JalankanPindaiAsli(
+            halaman: MockPembacaHalaman(kataCetak()),
+            pembaca: _PembacaLambat(gagalDi: {for (var i = 0; i < 63; i++) i}),
+          ).baca(fotoDicoret(), template: template),
+          throwsA(
+            isA<PindaiAsliGagal>().having(
+              (e) => e.sebab,
+              'sebab',
+              GagalPindaiAsli.pembacaMati,
+            ),
+          ),
+        );
+      },
+    );
+
+    test('sebagian sel gagal + satu dicoret: bukan pembacaMati', () async {
+      final hasil = await JalankanPindaiAsli(
+        halaman: MockPembacaHalaman(kataCetak()),
+        pembaca: _PembacaLambat(gagalDi: {for (var i = 0; i < 62; i++) i}),
+      ).baca(fotoDicoret(), template: template);
+
+      expect(hasil.gagalDibaca, hasLength(63));
+    });
+
+    test(
+      'detektor mati di SEMUA sel: pembacaMati, bukan formulir kosong',
+      () async {
+        await expectLater(
+          JalankanPindaiAsli(
+            halaman: MockPembacaHalaman(kataCetak()),
+            pembaca: MockPembacaSel(bacaan: List.filled(64, '4,00')),
+            cariCoretanFn: (gambar) async =>
+                (coretan: <String>{}, gagal: gambar.keys.toSet()),
+          ).baca(foto(dicentang: {}), template: template),
+          throwsA(
+            isA<PindaiAsliGagal>().having(
+              (e) => e.sebab,
+              'sebab',
+              GagalPindaiAsli.pembacaMati,
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'detektor gagal di satu sel: tidak dibaca, gagalDibaca, BUKAN dicoret',
+      () async {
+        final kunci = template.selAsli[dicoret].kunci;
+        final pembaca = MockPembacaSel(bacaan: List.filled(64, '4,00'));
+        final hasil = await JalankanPindaiAsli(
+          halaman: MockPembacaHalaman(kataCetak()),
+          pembaca: pembaca,
+          cariCoretanFn: (gambar) async =>
+              (coretan: <String>{}, gagal: {kunci}),
+        ).baca(foto(dicentang: {}), template: template);
+
+        expect(pembaca.jumlahDibaca, 63, reason: 'sel gagal-detektor dilewati');
+        expect(hasil.gagalDibaca, {kunci});
+        expect(hasil.dicoret, isEmpty, reason: 'galat detektor bukan coretan');
+        expect(hasil.sel[dicoret].bacaan.teks, isNull);
+        expect(hasil.sel[dicoret].bacaan.keyakinan, isNull);
+      },
+    );
+
+    test('semua sel dicoret: tidak melempar, semuanya gagalDibaca', () async {
+      final f = foto(dicentang: {});
+
+      void coret(KotakSel k, {required double mx, required double my}) {
+        final r = kotakFoto(k);
+        img.fillRect(
+          f,
+          x1: (r.left + r.width * mx).round(),
+          y1: (r.top + r.height * my).round(),
+          x2: (r.right - r.width * mx).round(),
+          y2: (r.bottom - r.height * my).round(),
+          color: img.ColorRgb8(25, 25, 30),
+        );
+      }
+
+      for (final s in template.selAsli) {
+        coret(s.kotak!, mx: 0.2, my: 0.2);
+      }
+      // Isian Env. juga masuk antrean baca yang sama. Kotaknya pipih (~12 pt
+      // tinggi, ~78 pt lebar) dan foto miring 2 derajat: bercak lebar yang
+      // sejajar sumbu foto jadi miring di potongan dan menyentuh tepinya
+      // (tepi sengaja tidak dinilai detektor). Bercak dipersempit.
+      for (final i in template.isian) {
+        coret(i.kotak!, mx: 0.35, my: 0.3);
+      }
+      final pembaca = MockPembacaSel(bacaan: List.filled(64, '4,00'));
+      final hasil = await JalankanPindaiAsli(
+        halaman: MockPembacaHalaman(kataCetak()),
+        pembaca: pembaca,
+      ).baca(f, template: template);
+
+      expect(pembaca.jumlahDibaca, 0);
+      expect(
+        hasil.gagalDibaca,
+        hasLength(template.selAsli.length + template.isian.length),
+      );
+    });
+
+    test(
+      'hasil.dicoret: hanya potongan dicoret, bagian dari gagalDibaca',
+      () async {
+        final hasil = await JalankanPindaiAsli(
+          halaman: MockPembacaHalaman(kataCetak()),
+          pembaca: MockPembacaSel(bacaan: List.filled(64, '4,00')),
+        ).baca(fotoDicoret(), template: template);
+
+        final kunci = template.selAsli[dicoret].kunci;
+        expect(hasil.dicoret, {kunci});
+        expect(hasil.gagalDibaca, containsAll(hasil.dicoret));
+      },
+    );
+
+    group('cariCoretan: galat detektor BUKAN coretan', () {
+      final potongan = {
+        'a': img.Image(width: 4, height: 4),
+        'b': img.Image(width: 4, height: 4),
+        'c': img.Image(width: 4, height: 4),
+      };
+
+      test(
+        'detektor melempar di satu potongan: masuk gagal, bukan coretan',
+        () {
+          final hasil = cariCoretan(potongan, (p) {
+            if (identical(p, potongan['b'])) throw StateError('detektor rusak');
+
+            return identical(p, potongan['a']);
+          });
+
+          expect(hasil.coretan, {'a'});
+          expect(hasil.gagal, {'b'});
+        },
+      );
+
+      test('potongan sehat tetap dinilai walau tetangganya gagal', () {
+        final hasil = cariCoretan(potongan, (p) {
+          if (identical(p, potongan['a'])) throw StateError('detektor rusak');
+
+          return identical(p, potongan['c']);
+        });
+
+        expect(hasil.gagal, {'a'});
+        expect(hasil.coretan, {'c'});
+      });
+
+      test(
+        'detektor mati total: semua gagal, tidak ada yang dianggap coretan',
+        () {
+          final hasil = cariCoretan(potongan, (_) => throw StateError('mati'));
+
+          expect(hasil.coretan, isEmpty);
+          expect(hasil.gagal, {'a', 'b', 'c'});
+        },
+      );
+
+      test('detektor sehat: tidak ada yang gagal', () {
+        final hasil = cariCoretan(potongan, (_) => false);
+
+        expect(hasil.coretan, isEmpty);
+        expect(hasil.gagal, isEmpty);
+      });
+    });
+
+    test('kertas kosong: dicoret kosong', () async {
+      final hasil = await JalankanPindaiAsli(
+        halaman: MockPembacaHalaman(kataCetak()),
+        pembaca: MockPembacaSel(bacaan: List.filled(64, '4,00')),
+      ).baca(foto(dicentang: {}), template: template);
+
+      expect(hasil.dicoret, isEmpty);
+    });
+
+    test(
+      'status per sel (K4): sel dicoret LOW_CONFIDENCE, sel lain tidak ikut',
+      () async {
+        // Bacaan 4,00 untuk semua sel yang dibaca; sel dicoret dilewati.
+        final hasil = await JalankanPindaiAsli(
+          halaman: MockPembacaHalaman(kataCetak()),
+          pembaca: MockPembacaSel(bacaan: List.filled(64, '4,00')),
+        ).baca(fotoDicoret(), template: template);
+
+        final status = statusSelDariHasilBaca(hasil);
+
+        final kunci = template.selAsli[dicoret].kunci;
+        expect(status[kunci]!.status, StatusSelBaca.lowConfidence);
+        expect(status[kunci]!.alasan, {AlasanStatusSel.coretan});
+        expect(
+          status.entries.where(
+            (e) => e.value.alasan.contains(AlasanStatusSel.coretan),
+          ),
+          hasLength(1),
+          reason: 'hanya satu sel dicoret',
+        );
+        // Satu entri per sel tabel dan per isian, tanpa yang hilang.
+        expect(
+          status,
+          hasLength(template.selAsli.length + template.isian.length),
+        );
+        // Teks sel dicoret tidak pernah diisi, apa pun statusnya.
+        expect(hasil.sel[dicoret].bacaan.teks, isNull);
+      },
+    );
+
+    test(
+      'status per sel (K4): kertas kosong tanpa bacaan: NOT_FOUND',
+      () async {
+        final hasil = await JalankanPindaiAsli(
+          halaman: MockPembacaHalaman(kataCetak()),
+          pembaca: MockPembacaSel(),
+        ).baca(foto(dicentang: {}), template: template);
+
+        final status = statusSelDariHasilBaca(hasil);
+
+        expect(status.values.map((s) => s.status).toSet(), {
+          StatusSelBaca.notFound,
+        });
+      },
+    );
+  });
 
   group('format sel diteruskan ke pembaca berformat (mesin angka)', () {
     final aturanServer = {

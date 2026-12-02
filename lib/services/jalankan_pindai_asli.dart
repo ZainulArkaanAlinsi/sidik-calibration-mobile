@@ -14,6 +14,7 @@ import 'kenali_formulir_teks.dart';
 import 'modul_pembaca_teks.dart';
 import 'pembaca_halaman.dart';
 import 'ocr_angka/aturan_format_sel.dart' show AturanFormatSel;
+import 'ocr_angka/deteksi_coretan.dart' show DeteksiCoretan;
 import 'ocr_angka/pemotong_sel.dart'
     show HasilPotongSel, KotakPiksel, PemotongSel;
 import 'pembaca_sel.dart'
@@ -137,6 +138,7 @@ class HasilBacaAsli {
     this.isian = const [],
     this.potongan = const {},
     this.gagalDibaca = const {},
+    this.dicoret = const {},
     this.pemotongGagal = false,
   });
 
@@ -172,10 +174,21 @@ class HasilBacaAsli {
   ///
   /// Sejak mesin angka v2 himpunan ini juga memuat sel BERTINTA yang tidak
   /// menghasilkan bacaan (`BacaanSelMesin.perluCekTanpaBacaan`: coretan,
-  /// timpaan, strip, pemotong tak yakin). Nasibnya di review sama: merah dan
-  /// kosong, teknisi yang memutuskan. Memakai himpunan yang sama karena alur
+  /// timpaan, strip, pemotong tak yakin), potongan yang tampak dicoret
+  /// menurut `DeteksiCoretan` (tidak dibaca), dan potongan yang detektor
+  /// coretannya sendiri gagal (galat detektor BUKAN coretan; dihitung sebagai
+  /// gagal dibaca). Nasibnya di review sama: merah
+  /// dan kosong, teknisi yang memutuskan. Memakai himpunan yang sama karena alur
   /// formulir asli (`pindai_formulir_asli_flow.dart`) hanya mengenal ini.
   final Set<String> gagalDibaca;
+
+  /// Bagian dari [gagalDibaca]: kunci potongan yang tampak dicoret menurut
+  /// `DeteksiCoretan` (tidak dibaca). Dipisah supaya status per sel
+  /// (`StatusSelBaca.lowConfidence` dengan alasan coretan) bisa membedakannya
+  /// dari sel yang pembacanya (atau detektornya) gagal. Hanya coretan sungguhan
+  /// yang masuk sini. Perilaku review tidak berubah: keduanya
+  /// tetap merah dan kosong lewat [gagalDibaca].
+  final Set<String> dicoret;
 
   /// `PemotongSel` melempar galat pada foto ini (di isolate perataan). Pindai
   /// TIDAK jatuh: semua sel dibaca dari crop apa adanya lewat jalur sebelum mesin
@@ -208,6 +221,7 @@ class JalankanPindaiAsli {
     this.registrasi = const RegistrasiJangkarTeks(),
     this.skalaPxPerPt = 3.0,
     this.potongSemua = PemotongSel.potongSemua,
+    this.cariCoretanFn = cariCoretanDiIsolate,
     this.dikenal = const [],
   });
 
@@ -239,6 +253,14 @@ class JalankanPindaiAsli {
   /// isolate perataan).
   @visibleForTesting
   final List<HasilPotongSel> Function(img.Image, List<KotakPiksel>) potongSemua;
+
+  /// Pencari potongan dicoret. Hanya untuk test: ditukar fungsi yang melaporkan
+  /// detektor gagal, untuk mengunci bahwa detektor mati total berujung
+  /// `pembacaMati` dan satu sel gagal tidak pernah dianggap coretan. Bawaannya
+  /// menjalankan detektor sungguhan di isolate latar.
+  @visibleForTesting
+  final Future<HasilCariCoretan> Function(Map<String, img.Image> gambar)
+  cariCoretanFn;
 
   /// Syarat jangkar — PANDUAN §3 ("≥8 jangkar, menyebar di 4 kuadran"),
   /// angka yang sama dengan `ocr.geometri.jangkar_teks.jumlah_min` server.
@@ -470,6 +492,14 @@ class JalankanPindaiAsli {
     // [HasilBacaAsli.gagalDibaca]. Dipisah dari [gagalDibaca] supaya TIDAK ikut
     // hitungan "semua sel gagal = pengenal mati" di bawah.
     final perluCek = <String>{};
+    // Potongan yang tampak dicoret tidak dibaca sama sekali: tidak ada saran
+    // angka dari coretan (lihat [DeteksiCoretan]). Potongan yang DETEKTORNYA
+    // gagal bukan coretan: dicatat sebagai gagal dibaca dan ikut hitungan
+    // `pembacaMati` di bawah, supaya detektor yang mati total tidak lolos
+    // sebagai formulir kosong tanpa tanda.
+    final deteksi = await cariCoretanFn(gambar);
+    final kunciCoretan = deteksi.coretan;
+    final detektorGagal = deteksi.gagal;
     final bacaan =
         await petaTerbatas<
           ({
@@ -480,6 +510,19 @@ class JalankanPindaiAsli {
           }),
           BacaanSel
         >(antrean, (a) async {
+          if (kunciCoretan.contains(a.kunci)) {
+            perluCek.add(a.kunci);
+
+            return (teks: null, keyakinan: null, didalamKotak: true);
+          }
+
+          if (detektorGagal.contains(a.kunci)) {
+            // Detektor rusak, bukan coretan: sel tidak dibaca, dicatat gagal.
+            gagalDibaca.add(a.kunci);
+
+            return (teks: null, keyakinan: null, didalamKotak: true);
+          }
+
           try {
             if (pembacaLokal is PembacaSelMesin) {
               final r = await pembacaLokal.bacaMesin(
@@ -514,7 +557,10 @@ class JalankanPindaiAsli {
     // Semua gagal = pengenalnya mati, bukan kertasnya. Satu layar penuh merah
     // menyesatkan (seolah fotonya jelek) → pesan galat umum (keputusan
     // orkestrator, 20 Okt).
-    if (antrean.isNotEmpty && gagalDibaca.length == antrean.length) {
+    // Sel dicoret tidak pernah dibaca, jadi tidak ikut dihitung. Sel yang
+    // detektornya gagal TETAP dihitung (ada di [gagalDibaca]).
+    final dibaca = antrean.length - kunciCoretan.length;
+    if (dibaca > 0 && gagalDibaca.length == dibaca) {
       throw const PindaiAsliGagal(GagalPindaiAsli.pembacaMati);
     }
 
@@ -540,6 +586,7 @@ class JalankanPindaiAsli {
       isian: hasilIsian,
       potongan: potongan,
       gagalDibaca: {...gagalDibaca, ...perluCek},
+      dicoret: kunciCoretan,
       pemotongGagal: potongGagal,
     );
   }
@@ -892,6 +939,42 @@ _ratakanDanUkurDiIsolate(
   })
   a,
 ) => Isolate.run(() => _ratakanDanUkur(a));
+
+/// Hasil pemeriksaan coretan per potongan. [coretan]: potongan yang tampak
+/// dicoret. [gagal]: potongan yang detektornya melempar galat. Dua himpunan ini
+/// sengaja TERPISAH: detektor yang rusak bukan bukti kertasnya dicoret.
+typedef HasilCariCoretan = ({Set<String> coretan, Set<String> gagal});
+
+/// Kunci potongan yang tampak dicoret, dihitung di isolate latar (puluhan
+/// potongan, tidak boleh memblokir isolate UI). Yang dikirim cuma [gambar].
+Future<HasilCariCoretan> cariCoretanDiIsolate(Map<String, img.Image> gambar) =>
+    Isolate.run(() => cariCoretan(gambar, _periksaCoretan));
+
+bool _periksaCoretan(img.Image potongan) =>
+    DeteksiCoretan.periksa(potongan).coretan;
+
+/// Pisahkan potongan yang tampak dicoret dari potongan yang detektornya gagal.
+/// Detektor yang gagal pada satu potongan tidak menggugurkan pindai dan TIDAK
+/// dihitung sebagai coretan: kuncinya masuk [HasilCariCoretan.gagal], supaya
+/// pemanggil mencatatnya sebagai sel yang gagal dibaca (ikut hitungan
+/// `pembacaMati`). [periksa] dipisah dari `DeteksiCoretan` supaya galatnya bisa
+/// disuntikkan di test.
+@visibleForTesting
+HasilCariCoretan cariCoretan(
+  Map<String, img.Image> gambar,
+  bool Function(img.Image potongan) periksa,
+) {
+  final coretan = <String>{};
+  final gagal = <String>{};
+  for (final e in gambar.entries) {
+    try {
+      if (periksa(e.value)) coretan.add(e.key);
+    } catch (_) {
+      gagal.add(e.key);
+    }
+  }
+  return (coretan: coretan, gagal: gagal);
+}
 
 /// Encode PNG tiap potongan di isolate latar. Yang dikirim cuma [gambar].
 Future<Map<String, Uint8List>> encodePotonganDiIsolate(
