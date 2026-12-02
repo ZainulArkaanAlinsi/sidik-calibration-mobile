@@ -14,6 +14,7 @@ import 'kenali_formulir_teks.dart';
 import 'modul_pembaca_teks.dart';
 import 'pembaca_halaman.dart';
 import 'ocr_angka/aturan_format_sel.dart' show AturanFormatSel;
+import 'ocr_angka/deteksi_coretan.dart' show DeteksiCoretan;
 import 'ocr_angka/pemotong_sel.dart'
     show HasilPotongSel, KotakPiksel, PemotongSel;
 import 'pembaca_sel.dart'
@@ -137,6 +138,7 @@ class HasilBacaAsli {
     this.isian = const [],
     this.potongan = const {},
     this.gagalDibaca = const {},
+    this.dicoret = const {},
     this.pemotongGagal = false,
   });
 
@@ -172,10 +174,18 @@ class HasilBacaAsli {
   ///
   /// Sejak mesin angka v2 himpunan ini juga memuat sel BERTINTA yang tidak
   /// menghasilkan bacaan (`BacaanSelMesin.perluCekTanpaBacaan`: coretan,
-  /// timpaan, strip, pemotong tak yakin). Nasibnya di review sama: merah dan
-  /// kosong, teknisi yang memutuskan. Memakai himpunan yang sama karena alur
+  /// timpaan, strip, pemotong tak yakin) dan potongan yang tampak dicoret
+  /// menurut `DeteksiCoretan` (tidak dibaca). Nasibnya di review sama: merah
+  /// dan kosong, teknisi yang memutuskan. Memakai himpunan yang sama karena alur
   /// formulir asli (`pindai_formulir_asli_flow.dart`) hanya mengenal ini.
   final Set<String> gagalDibaca;
+
+  /// Bagian dari [gagalDibaca]: kunci potongan yang tampak dicoret menurut
+  /// `DeteksiCoretan` (tidak dibaca). Dipisah supaya status per sel
+  /// (`StatusSelBaca.lowConfidence` dengan alasan coretan) bisa membedakannya
+  /// dari sel yang pembacanya gagal. Perilaku review tidak berubah: keduanya
+  /// tetap merah dan kosong lewat [gagalDibaca].
+  final Set<String> dicoret;
 
   /// `PemotongSel` melempar galat pada foto ini (di isolate perataan). Pindai
   /// TIDAK jatuh: semua sel dibaca dari crop apa adanya lewat jalur sebelum mesin
@@ -470,6 +480,9 @@ class JalankanPindaiAsli {
     // [HasilBacaAsli.gagalDibaca]. Dipisah dari [gagalDibaca] supaya TIDAK ikut
     // hitungan "semua sel gagal = pengenal mati" di bawah.
     final perluCek = <String>{};
+    // Potongan yang tampak dicoret tidak dibaca sama sekali: tidak ada saran
+    // angka dari coretan (lihat [DeteksiCoretan]).
+    final kunciCoretan = await cariCoretanDiIsolate(gambar);
     final bacaan =
         await petaTerbatas<
           ({
@@ -480,6 +493,12 @@ class JalankanPindaiAsli {
           }),
           BacaanSel
         >(antrean, (a) async {
+          if (kunciCoretan.contains(a.kunci)) {
+            perluCek.add(a.kunci);
+
+            return (teks: null, keyakinan: null, didalamKotak: true);
+          }
+
           try {
             if (pembacaLokal is PembacaSelMesin) {
               final r = await pembacaLokal.bacaMesin(
@@ -514,7 +533,9 @@ class JalankanPindaiAsli {
     // Semua gagal = pengenalnya mati, bukan kertasnya. Satu layar penuh merah
     // menyesatkan (seolah fotonya jelek) → pesan galat umum (keputusan
     // orkestrator, 20 Okt).
-    if (antrean.isNotEmpty && gagalDibaca.length == antrean.length) {
+    // Sel dicoret tidak pernah dibaca, jadi tidak ikut dihitung.
+    final dibaca = antrean.length - kunciCoretan.length;
+    if (dibaca > 0 && gagalDibaca.length == dibaca) {
       throw const PindaiAsliGagal(GagalPindaiAsli.pembacaMati);
     }
 
@@ -540,6 +561,7 @@ class JalankanPindaiAsli {
       isian: hasilIsian,
       potongan: potongan,
       gagalDibaca: {...gagalDibaca, ...perluCek},
+      dicoret: kunciCoretan,
       pemotongGagal: potongGagal,
     );
   }
@@ -892,6 +914,26 @@ _ratakanDanUkurDiIsolate(
   })
   a,
 ) => Isolate.run(() => _ratakanDanUkur(a));
+
+/// Kunci potongan yang tampak dicoret, dihitung di isolate latar (puluhan
+/// potongan, tidak boleh memblokir isolate UI). Yang dikirim cuma [gambar].
+Future<Set<String>> cariCoretanDiIsolate(Map<String, img.Image> gambar) =>
+    Isolate.run(() => _cariCoretan(gambar));
+
+Set<String> _cariCoretan(Map<String, img.Image> gambar) => {
+  for (final e in gambar.entries)
+    if (_tampakDicoret(e.value)) e.key,
+};
+
+/// Detektor yang gagal pada satu potongan tidak menggugurkan pindai: potongan
+/// itu tidak dibaca dan selnya merah, sama seperti yang tampak dicoret.
+bool _tampakDicoret(img.Image potongan) {
+  try {
+    return DeteksiCoretan.periksa(potongan).coretan;
+  } catch (_) {
+    return true;
+  }
+}
 
 /// Encode PNG tiap potongan di isolate latar. Yang dikirim cuma [gambar].
 Future<Map<String, Uint8List>> encodePotonganDiIsolate(
