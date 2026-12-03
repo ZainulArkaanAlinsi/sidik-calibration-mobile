@@ -40,6 +40,13 @@ class HasilGridTanpaTemplat {
   int get baris => _garisBaris.length - 1;
   int get kolom => _garisKolom.length - 1;
 
+  /// Posisi garis mendatar dan tegak (urut naik) pada kerangka KERJA yang
+  /// diputar [sudutDerajat] dan diperkecil. Satuannya piksel kerja, bukan
+  /// piksel foto; hanya untuk mencocokkan POLA jarak antargaris
+  /// (`geometri_dari_grid.dart`). Koordinat foto tetap lewat [titik].
+  List<double> get posisiGarisMendatar => List.unmodifiable(_garisBaris);
+  List<double> get posisiGarisTegak => List.unmodifiable(_garisKolom);
+
   /// Titik potong garis mendatar ke-[garisMendatar] dengan garis tegak
   /// ke-[garisTegak] (urutan dari atas dan dari kiri), di foto asli.
   TitikGrid titik(int garisMendatar, int garisTegak) {
@@ -84,8 +91,10 @@ class HasilGridTanpaTemplat {
 /// - Kertas dengan beberapa tabel berukuran beda: garis tabel yang jauh
 ///   lebih pendek dari yang terpanjang dilewati.
 /// - Akurasi di foto lab asli BELUM TERUKUR. Tes hanya memakai gambar
-///   sintetis. Belum dihubungkan ke alur pindai; hasilnya tidak boleh jadi
-///   angka tanpa konfirmasi teknisi.
+///   sintetis. Dipakai alur pindai HANYA sebagai cadangan saat jangkar teks
+///   gagal, lewat `geometri_dari_grid.dart` (pola garis wajib cocok dengan
+///   kotak sel templat, satu-satunya); hasilnya tetap usulan yang wajib
+///   dikonfirmasi teknisi.
 class DeteksiGridTanpaTemplat {
   const DeteksiGridTanpaTemplat._();
 

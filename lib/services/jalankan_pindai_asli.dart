@@ -15,6 +15,8 @@ import 'modul_pembaca_teks.dart';
 import 'pembaca_halaman.dart';
 import 'ocr_angka/aturan_format_sel.dart' show AturanFormatSel;
 import 'ocr_angka/deteksi_coretan.dart' show DeteksiCoretan;
+import 'ocr_angka/deteksi_grid_tanpa_templat.dart';
+import 'ocr_angka/geometri_dari_grid.dart';
 import 'ocr_angka/pemotong_sel.dart'
     show HasilPotongSel, KotakPiksel, PemotongSel;
 import 'pembaca_sel.dart'
@@ -140,6 +142,7 @@ class HasilBacaAsli {
     this.gagalDibaca = const {},
     this.dicoret = const {},
     this.pemotongGagal = false,
+    this.geometriDariGrid = false,
   });
 
   final List<SelAsliTerbaca> sel;
@@ -195,6 +198,14 @@ class HasilBacaAsli {
   /// angka v2 (lebar > 320 px → ML Kit). Penanda ini supaya kegagalannya tidak
   /// senyap: pemanggil/diagnostik boleh mencatatnya; tidak mengubah review.
   final bool pemotongGagal;
+
+  /// Jangkar teks GAGAL (kurang dari [JalankanPindaiAsli.jangkarMin] atau
+  /// tidak menyebar) dan halaman diratakan dari garis tabel yang cocok dengan
+  /// kotak sel templat (`GeometriDariGrid`). Tidak senyap: status per sel
+  /// menurunkan bacaan yang lolos gerbang menjadi `needsValidation`
+  /// (`AlasanStatusSel.geometriCadangan`). Akurasi jalur ini di foto asli
+  /// belum terukur.
+  final bool geometriDariGrid;
 }
 
 /// Satu foto formulir SIDIK-FM-CAL ASLI → bacaan per sel, SELURUHNYA di HP
@@ -222,6 +233,7 @@ class JalankanPindaiAsli {
     this.skalaPxPerPt = 3.0,
     this.potongSemua = PemotongSel.potongSemua,
     this.cariCoretanFn = cariCoretanDiIsolate,
+    this.cariGridFn = cariGridDiIsolate,
     this.dikenal = const [],
   });
 
@@ -265,6 +277,13 @@ class JalankanPindaiAsli {
   /// Syarat jangkar — PANDUAN §3 ("≥8 jangkar, menyebar di 4 kuadran"),
   /// angka yang sama dengan `ocr.geometri.jangkar_teks.jumlah_min` server.
   static const jangkarMin = 8;
+
+  /// Pencari garis tabel untuk cadangan perataan saat jangkar teks gagal.
+  /// Hanya untuk test: ditukar fungsi yang mengembalikan `null` untuk
+  /// membuktikan tanpa grid perilakunya sama dengan sebelum cadangan ada.
+  /// Bawaannya [DeteksiGridTanpaTemplat] di isolate latar.
+  @visibleForTesting
+  final Future<HasilGridTanpaTemplat?> Function(img.Image citra) cariGridFn;
 
   /// Pintu bertipe: hanya [FotoAsliKamera] / [FotoHasilWarp] — keluaran
   /// kompresi ([SalinanArsip]) bukan [FotoUntukOcr], jadi tidak lolos
@@ -310,33 +329,53 @@ class JalankanPindaiAsli {
     final terbaca = dikenali.terbaca;
 
     // ---- 2. RATAKAN -------------------------------------------------------
-    final reg = registrasi.cocokkan(
-      registrasi.calon(
-        jangkar: template.jangkarTeks,
-        halamanPt: halamanPt,
-        terbaca: terbaca,
-      ),
+    final calonJangkar = registrasi.calon(
+      jangkar: template.jangkarTeks,
+      halamanPt: halamanPt,
+      terbaca: terbaca,
     );
+    final reg = registrasi.cocokkan(calonJangkar);
 
-    if (reg == null || reg.inlier.length < jangkarMin) {
-      throw PindaiAsliGagal(
-        GagalPindaiAsli.jangkarKurang,
-        jumlah: reg?.inlier.length ?? 0,
-      );
-    }
+    final sebabJangkar = reg == null || reg.inlier.length < jangkarMin
+        ? GagalPindaiAsli.jangkarKurang
+        : !reg.menyebar
+        ? GagalPindaiAsli.jangkarTidakMenyebar
+        : null;
 
-    if (!reg.menyebar) {
-      throw PindaiAsliGagal(
-        GagalPindaiAsli.jangkarTidakMenyebar,
-        jumlah: reg.inlier.length,
-      );
+    final Homografi templateKeFoto;
+    final Homografi fotoKeTemplate;
+    if (sebabJangkar == null) {
+      templateKeFoto = reg!.templateKeFoto;
+      fotoKeTemplate = reg.fotoKeTemplate;
+    } else {
+      // Cadangan: garis tabel yang cocok SATU-SATUNYA dengan kotak sel
+      // templat (jangkar yang terlalu sedikit hanya dipakai memilih bila ada
+      // beberapa penempatan). Tidak cocok / ragu = sebab jangkar semula.
+      final grid = await cariGridFn(citra);
+      final peta = grid == null
+          ? null
+          : GeometriDariGrid.petakan(
+              grid: grid,
+              sel: template.selAsli,
+              halamanPt: halamanPt,
+              jangkar: [
+                for (final c in calonJangkar)
+                  (template: c.template, foto: c.foto),
+              ],
+            );
+      if (peta == null) {
+        throw PindaiAsliGagal(sebabJangkar, jumlah: reg?.inlier.length ?? 0);
+      }
+      templateKeFoto = peta.templateKeFoto;
+      fotoKeTemplate = peta.fotoKeTemplate;
     }
+    final geometriDariGrid = sebabJangkar != null;
 
     // Penjaga salah-putar 180° (temuan peninjau M01 #1). Rotasi 180° tetap
     // homografi yang sah — residualnya rendah dan `_sudutSisaDeg` menormalkan
     // 180 jadi 0 — jadi dia lolos semua gerbang lain. Karena [_kenali] sudah
     // memutar citra tegak, sudut MENTAH sisi atas halaman harus dekat 0.
-    final sudutMentah = sudutMentahSisiAtasDeg(reg.templateKeFoto, halamanPt);
+    final sudutMentah = sudutMentahSisiAtasDeg(templateKeFoto, halamanPt);
     if (sudutMentah == null || sudutMentah.abs() >= sudutMentahMaksDeg) {
       throw const PindaiAsliGagal(GagalPindaiAsli.fotoTerbalik);
     }
@@ -346,7 +385,7 @@ class JalankanPindaiAsli {
     // menggeser apa yang dibaca.
     final revisiTerbaca = bacaRevisi(
       terbaca: terbaca,
-      registrasi: reg,
+      fotoKeTemplate: fotoKeTemplate,
       jangkar: template.jangkarTeks,
       halamanPt: halamanPt,
     );
@@ -376,7 +415,6 @@ class JalankanPindaiAsli {
     final skala = skalaPxPerPt;
     final mesinLokal = mesin;
     final potongLokal = potongSemua;
-    final templateKeFoto = reg.templateKeFoto;
 
     // Mesin angka v2: sel yang akan dibaca mesin (templat menyebut format-nya)
     // dipotong oleh PemotongSel DI ISOLATE YANG SAMA dengan perataan, jadi
@@ -418,8 +456,8 @@ class JalankanPindaiAsli {
     };
 
     // ---- Mutu: dihitung di HP, diputuskan server ---------------------------
-    final sudut = _sudutSisaDeg(reg.templateKeFoto, halamanPt);
-    final pxPerSel = _pxPerSelTinggi(template, reg.templateKeFoto, halamanPt);
+    final sudut = _sudutSisaDeg(templateKeFoto, halamanPt);
+    final pxPerSel = _pxPerSelTinggi(template, templateKeFoto, halamanPt);
 
     final sebabMutu = AmbangMutu.periksa(
       mutu,
@@ -588,6 +626,7 @@ class JalankanPindaiAsli {
       gagalDibaca: {...gagalDibaca, ...perluCek},
       dicoret: kunciCoretan,
       pemotongGagal: potongGagal,
+      geometriDariGrid: geometriDariGrid,
     );
   }
 
@@ -806,7 +845,7 @@ class JalankanPindaiAsli {
 /// pita baris yang sama, sampai 80 pt di kanan kata itu.
 String? bacaRevisi({
   required List<TeksTerbaca> terbaca,
-  required HasilRegistrasi registrasi,
+  required Homografi fotoKeTemplate,
   required List<JangkarTeks> jangkar,
   required ({double w, double h}) halamanPt,
 }) {
@@ -830,7 +869,7 @@ String? bacaRevisi({
   for (final e in terbaca) {
     if (kata.contains(normalisasiJangkar(e.teks))) continue;
 
-    final p = registrasi.fotoKeTemplate.terapkan((
+    final p = fotoKeTemplate.terapkan((
       x: e.kotak.center.dx,
       y: e.kotak.center.dy,
     ));
@@ -944,6 +983,11 @@ _ratakanDanUkurDiIsolate(
 /// dicoret. [gagal]: potongan yang detektornya melempar galat. Dua himpunan ini
 /// sengaja TERPISAH: detektor yang rusak bukan bukti kertasnya dicoret.
 typedef HasilCariCoretan = ({Set<String> coretan, Set<String> gagal});
+
+/// Garis tabel foto [citra] di isolate latar (kerja per piksel), untuk
+/// cadangan perataan [JalankanPindaiAsli.cariGridFn].
+Future<HasilGridTanpaTemplat?> cariGridDiIsolate(img.Image citra) =>
+    Isolate.run(() => DeteksiGridTanpaTemplat.cari(citra));
 
 /// Kunci potongan yang tampak dicoret, dihitung di isolate latar (puluhan
 /// potongan, tidak boleh memblokir isolate UI). Yang dikirim cuma [gambar].

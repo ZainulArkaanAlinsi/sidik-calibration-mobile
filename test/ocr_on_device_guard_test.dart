@@ -20,6 +20,7 @@ void main() {
     'lib/services/status_sel_asli.dart',
     'lib/services/ocr_angka/deteksi_coretan.dart',
     'lib/services/ocr_angka/deteksi_grid_tanpa_templat.dart',
+    'lib/services/ocr_angka/geometri_dari_grid.dart',
     'lib/services/ocr_angka/status_sel_baca.dart',
   ];
 

@@ -72,6 +72,12 @@ enum AlasanStatusSel {
   /// [StatusSelBaca.needsValidation]: aturan formulir menurunkan sel ini ke
   /// kuning atau merah (`AturanFormulirAsli`).
   aturanFormulir,
+
+  /// [StatusSelBaca.needsValidation]: halaman diratakan dari garis tabel
+  /// (cadangan saat jangkar teks gagal, `HasilBacaAsli.geometriDariGrid`),
+  /// bukan dari jangkar. Letak potongan belum terbukti di foto asli, jadi
+  /// bacaan yang lolos gerbang lain pun tidak dianggap [StatusSelBaca.extracted].
+  geometriCadangan,
 }
 
 /// Putusan status satu sel beserta semua alasannya.
@@ -93,8 +99,8 @@ class HasilStatusSel {
 /// 2. [gagalDibaca] -> lowConfidence. Tinta ada, bacaan tidak.
 /// 3. teks kosong -> notFound. Sel kosong tetap kosong.
 /// 4. keyakinan di bawah ambang kuning -> lowConfidence.
-/// 5. bukan angka, di luar kotak, format tidak cocok, di luar pita, atau vonis
-///    aturan formulir bukan tetap -> needsValidation.
+/// 5. bukan angka, di luar kotak, format tidak cocok, di luar pita, vonis
+///    aturan formulir bukan tetap, atau [geometriCadangan] -> needsValidation.
 /// 6. selain itu -> extracted.
 ///
 /// [aturan] = `aturan` sel dari server; format dan pita diperiksa dari situ
@@ -110,6 +116,7 @@ HasilStatusSel putuskanStatusSelBaca({
   bool Function(double nilai)? wajar,
   VonisAturan vonisAturan = VonisAturan.tetap,
   AmbangKeyakinan ambang = AmbangKeyakinan.bawaan,
+  bool geometriCadangan = false,
 }) {
   if (dicoret) {
     return const HasilStatusSel(
@@ -159,6 +166,7 @@ HasilStatusSel putuskanStatusSelBaca({
   if (vonisAturan != VonisAturan.tetap) {
     alasan.add(AlasanStatusSel.aturanFormulir);
   }
+  if (geometriCadangan) alasan.add(AlasanStatusSel.geometriCadangan);
 
   final status = rendah
       ? StatusSelBaca.lowConfidence
