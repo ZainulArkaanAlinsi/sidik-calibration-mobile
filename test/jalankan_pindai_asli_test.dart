@@ -1087,6 +1087,268 @@ void main() {
       expect(biasa.jumlahDibaca, 64);
     });
   });
+
+  // Cadangan perataan dari garis tabel (DeteksiGridTanpaTemplat +
+  // GeometriDariGrid) saat jangkar teks gagal. Foto sintetis: tabel pH
+  // tercetak digambar di posisi geometrinya (plus kolom label dan baris judul
+  // yang tidak ada di templat), dua sel diberi tinta. Akurasi di foto asli
+  // TIDAK diuji di sini (belum terukur).
+  group('cadangan grid saat jangkar teks gagal', () {
+    const ditandai = {
+      'sebelum_adjustment|2|3|suhu',
+      'sesudah_adjustment|3|4|pembacaan',
+    };
+
+    img.Image fotoTabel({bool garis = true}) {
+      final c = foto(dicentang: {});
+      final tinta = img.ColorRgb8(25, 25, 30);
+      void garisPt(double xa, double ya, double xb, double yb) {
+        final a = proyeksi(xa, ya), b = proyeksi(xb, yb);
+        img.drawLine(
+          c,
+          x1: a.x.round(),
+          y1: a.y.round(),
+          x2: b.x.round(),
+          y2: b.y.round(),
+          color: tinta,
+          thickness: 2,
+        );
+      }
+
+      final perTabel = <String, List<SelTemplateAsli>>{};
+      for (final s in template.selAsli) {
+        (perTabel[s.tabelId] ??= []).add(s);
+      }
+
+      for (final sel in perTabel.values) {
+        final xs = <double>{}, ys = <double>{};
+        for (final s in sel) {
+          final k = s.kotak!;
+          xs
+            ..add((k.x * halaman.w * 10).round() / 10)
+            ..add(((k.x + k.w) * halaman.w * 10).round() / 10);
+          ys
+            ..add((k.y * halaman.h * 10).round() / 10)
+            ..add(((k.y + k.h) * halaman.h * 10).round() / 10);
+        }
+        final x0 = xs.reduce(math.min) - 70; // kolom label
+        final x1 = xs.reduce(math.max);
+        final y0 = ys.reduce(math.min) - 20; // baris judul
+        final y1 = ys.reduce(math.max);
+        if (garis) {
+          for (final x in {...xs, x0}) {
+            garisPt(x, y0, x, y1);
+          }
+          for (final y in {...ys, y0}) {
+            garisPt(x0, y, x1, y);
+          }
+        }
+      }
+
+      for (final s in template.selAsli) {
+        if (!ditandai.contains(s.kunci)) continue;
+        final k = s.kotak!;
+        final cx = (k.x + k.w / 2) * halaman.w;
+        final cy = (k.y + k.h / 2) * halaman.h;
+        final a = proyeksi(cx - 6, cy - 4), b = proyeksi(cx + 6, cy + 4);
+        img.fillRect(
+          c,
+          x1: a.x.round(),
+          y1: a.y.round(),
+          x2: b.x.round(),
+          y2: b.y.round(),
+          color: tinta,
+        );
+      }
+
+      return c;
+    }
+
+    // Lima kata cetak saja (sama dengan tes "jangkar terlalu sedikit"):
+    // formulir tetap dikenali dari kodenya, jangkar < 8.
+    final kode = template.jangkarTeks.firstWhere(
+      (j) => j.teks == 'SIDIK-FM-CAL-0509',
+    );
+    final kataSedikit = <TeksTerbaca>[
+      for (final teks in const ['Thermohygro', 'OWNER', 'Address', 'Usage'])
+        (
+          teks: teks,
+          kotak: kotakFoto(
+            template.jangkarTeks.firstWhere((j) => j.teks == teks).kotak,
+          ),
+          keyakinan: null,
+        ),
+      (teks: kode.teks, kotak: kotakFoto(kode.kotak), keyakinan: null),
+    ];
+
+    Future<HasilCariCoretan> tanpaCoretan(Map<String, img.Image> g) async =>
+        (coretan: <String>{}, gagal: <String>{});
+
+    Set<String> bertinta(HasilBacaAsli h) => {
+      for (final b in h.sel)
+        if (b.bacaan.teks != null) b.sel.kunci,
+    };
+
+    test(
+      'jangkar kurang + garis tabel cocok: sel dibaca dari grid, '
+      'tinta jatuh di sel yang benar, hasil ditandai geometriDariGrid',
+      () async {
+        final hasil = await JalankanPindaiAsli(
+          halaman: MockPembacaHalaman(kataSedikit),
+          pembaca: _PembacaTinta(),
+          cariCoretanFn: tanpaCoretan,
+        ).baca(fotoTabel(), template: template);
+
+        expect(hasil.geometriDariGrid, isTrue);
+        expect(hasil.sel, hasLength(60));
+        expect(bertinta(hasil), ditandai);
+
+        // Status per sel: bacaan lewat grid tidak pernah `extracted`.
+        final status = statusSelDariHasilBaca(hasil);
+        for (final k in ditandai) {
+          expect(status[k]!.status, StatusSelBaca.needsValidation);
+          expect(status[k]!.alasan, contains(AlasanStatusSel.geometriCadangan));
+        }
+      },
+    );
+
+    test('jalur jangkar pada foto yang sama memberi sel bertinta yang sama, '
+        'tanpa memanggil pencari grid', () async {
+      var dipanggil = 0;
+      final hasil = await JalankanPindaiAsli(
+        halaman: MockPembacaHalaman(kataCetak()),
+        pembaca: _PembacaTinta(),
+        cariCoretanFn: tanpaCoretan,
+        cariGridFn: (c) async {
+          dipanggil++;
+          return null;
+        },
+      ).baca(fotoTabel(), template: template);
+
+      expect(dipanggil, 0);
+      expect(hasil.geometriDariGrid, isFalse);
+      expect(bertinta(hasil), ditandai);
+      final status = statusSelDariHasilBaca(hasil);
+      expect(
+        status['sebelum_adjustment|2|3|suhu']!.alasan,
+        isNot(contains(AlasanStatusSel.geometriCadangan)),
+      );
+    });
+
+    test('jangkar kurang tanpa garis tabel: tetap jangkarKurang', () async {
+      await expectLater(
+        JalankanPindaiAsli(
+          halaman: MockPembacaHalaman(kataSedikit),
+          pembaca: _PembacaTinta(),
+          cariCoretanFn: tanpaCoretan,
+        ).baca(fotoTabel(garis: false), template: template),
+        throwsA(
+          isA<PindaiAsliGagal>()
+              .having((e) => e.sebab, 'sebab', GagalPindaiAsli.jangkarKurang)
+              .having((e) => e.jumlah, 'jumlah', lessThan(8)),
+        ),
+      );
+    });
+
+    test('pencari grid tidak menemukan apa-apa: sebab jangkar semula '
+        '(tidak menyebar) tidak berubah', () async {
+      await expectLater(
+        JalankanPindaiAsli(
+          halaman: MockPembacaHalaman([
+            for (final k in kataCetak())
+              if (benar.invers()!.terapkan((
+                        x: k.kotak.center.dx,
+                        y: k.kotak.center.dy,
+                      ))!.y <
+                      halaman.h / 2 ||
+                  k.teks == 'SIDIK-FM-CAL-0509')
+                k,
+          ]),
+          pembaca: _PembacaTinta(),
+          cariCoretanFn: tanpaCoretan,
+          cariGridFn: (c) async => null,
+        ).baca(fotoTabel(), template: template),
+        throwsA(
+          isA<PindaiAsliGagal>().having(
+            (e) => e.sebab,
+            'sebab',
+            GagalPindaiAsli.jangkarTidakMenyebar,
+          ),
+        ),
+      );
+    });
+
+    test('foto TERBALIK lewat jalur grid: ditolak, tidak dibaca', () async {
+      final tegak = fotoTabel();
+      final terbalik = img.copyRotate(tegak, angle: 180);
+      Rect balik(Rect r) => Rect.fromLTRB(
+        tegak.width - 1 - r.right,
+        tegak.height - 1 - r.bottom,
+        tegak.width - 1 - r.left,
+        tegak.height - 1 - r.top,
+      );
+
+      await expectLater(
+        JalankanPindaiAsli(
+          halaman: MockPembacaHalaman([
+            for (final k in kataSedikit)
+              (teks: k.teks, kotak: balik(k.kotak), keyakinan: null),
+          ]),
+          pembaca: _PembacaTinta(),
+          cariCoretanFn: tanpaCoretan,
+        ).baca(terbalik, template: template),
+        throwsA(
+          isA<PindaiAsliGagal>().having(
+            (e) => e.sebab,
+            'sebab',
+            anyOf(GagalPindaiAsli.jangkarKurang, GagalPindaiAsli.fotoTerbalik),
+          ),
+        ),
+      );
+    });
+
+    test('detektor grid melempar galat: sebab jangkar semula (foto ulang), '
+        'bukan galat umum', () async {
+      await expectLater(
+        JalankanPindaiAsli(
+          halaman: MockPembacaHalaman(kataSedikit),
+          pembaca: _PembacaTinta(),
+          cariCoretanFn: tanpaCoretan,
+          cariGridFn: (c) async => throw StateError('isolate mati'),
+        ).baca(fotoTabel(), template: template),
+        throwsA(
+          isA<PindaiAsliGagal>().having(
+            (e) => e.sebab,
+            'sebab',
+            GagalPindaiAsli.jangkarKurang,
+          ),
+        ),
+      );
+    });
+
+    test(
+      'jangkar tidak menyebar + garis tabel cocok: juga lewat grid',
+      () async {
+        final hasil = await JalankanPindaiAsli(
+          halaman: MockPembacaHalaman([
+            for (final k in kataCetak())
+              if (benar.invers()!.terapkan((
+                        x: k.kotak.center.dx,
+                        y: k.kotak.center.dy,
+                      ))!.y <
+                      halaman.h / 2 ||
+                  k.teks == 'SIDIK-FM-CAL-0509')
+                k,
+          ]),
+          pembaca: _PembacaTinta(),
+          cariCoretanFn: tanpaCoretan,
+        ).baca(fotoTabel(), template: template);
+
+        expect(hasil.geometriDariGrid, isTrue);
+        expect(bertinta(hasil), ditandai);
+      },
+    );
+  });
 }
 
 /// Pembaca berformat tiruan: mencatat aturan format yang diterima per sel.
@@ -1242,6 +1504,33 @@ class _PembacaBerPort implements PembacaSel {
 
   @override
   Future<BacaanSel> baca(img.Image potongan) => dalam.baca(potongan);
+
+  @override
+  Future<void> tutup() async {}
+}
+
+/// Pembaca tiruan yang "membaca" tinta: `'1'` bila bagian tengah potongan
+/// (sepertiga lebar dan tinggi) sebagian besar gelap, selain itu kosong.
+/// Membuktikan LETAK potongan, bukan pengenalan angka.
+class _PembacaTinta implements PembacaSel {
+  @override
+  Future<BacaanSel> baca(img.Image potongan) async {
+    final x0 = potongan.width ~/ 3, x1 = potongan.width * 2 ~/ 3;
+    final y0 = potongan.height ~/ 3, y1 = potongan.height * 2 ~/ 3;
+    var gelap = 0, total = 0;
+    for (var y = y0; y < y1; y++) {
+      for (var x = x0; x < x1; x++) {
+        total++;
+        if (potongan.getPixel(x, y).luminance < 100) gelap++;
+      }
+    }
+
+    return (
+      teks: total > 0 && gelap / total > 0.5 ? '1' : null,
+      keyakinan: null,
+      didalamKotak: true,
+    );
+  }
 
   @override
   Future<void> tutup() async {}

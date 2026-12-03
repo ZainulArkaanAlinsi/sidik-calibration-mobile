@@ -33,6 +33,7 @@ Map<String, HasilStatusSel> statusSelDariHasilBaca(
       aturan: b.sel.aturan,
       vonisAturan: putusanAturan[kunci]?.vonis ?? VonisAturan.tetap,
       ambang: ambang,
+      geometriCadangan: hasil.geometriDariGrid,
     );
   }
 
@@ -47,6 +48,7 @@ Map<String, HasilStatusSel> statusSelDariHasilBaca(
       gagalDibaca: hasil.gagalDibaca.contains(kunci),
       wajar: wajarIsian == null ? null : (nilai) => wajarIsian(kode, nilai),
       ambang: ambang,
+      geometriCadangan: hasil.geometriDariGrid,
     );
   }
 
