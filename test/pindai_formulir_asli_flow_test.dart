@@ -16,6 +16,7 @@ import 'package:sidik_calibration/providers/sakelar_ocr_provider.dart';
 import 'package:sidik_calibration/providers/sumber_foto_provider.dart';
 import 'package:sidik_calibration/screens/calibration/lembar_kerja_state.dart';
 import 'package:sidik_calibration/screens/calibration/pindai_formulir_asli_flow.dart';
+import 'package:sidik_calibration/screens/calibration/widgets/status_sel_hasil_foto.dart';
 import 'package:sidik_calibration/services/jalankan_pindai_asli.dart';
 import 'package:sidik_calibration/services/lembar_kerja_service.dart';
 import 'package:sidik_calibration/services/modul_pembaca_teks.dart';
@@ -36,6 +37,7 @@ class _MesinPalsu extends JalankanPindaiAsli {
     this.bacaan = const {},
     this.gagalDibaca = const {},
     this.potongan = const {},
+    this.grid = false,
   }) : super(halaman: MockPembacaHalaman(const []), pembaca: MockPembacaSel());
 
   final Object? gagal;
@@ -48,6 +50,9 @@ class _MesinPalsu extends JalankanPindaiAsli {
 
   /// kunci sel → PNG potongan.
   final Map<String, Uint8List> potongan;
+
+  /// Hasil dari cadangan grid (`HasilBacaAsli.geometriDariGrid`).
+  final bool grid;
 
   /// JPEG yang diteruskan alur ke mesin (M01).
   Uint8List? jpegDiterima;
@@ -72,6 +77,7 @@ class _MesinPalsu extends JalankanPindaiAsli {
       ],
       gagalDibaca: gagalDibaca,
       potongan: potongan,
+      geometriDariGrid: grid,
     );
   }
 }
@@ -225,6 +231,54 @@ void main() {
     },
   );
 
+  group('status per sel (K4) sesudah foto', () {
+    const banner = ValueKey('status-sel-cadangan-grid');
+    final bacaan = {'sesudah_adjustment|1|1|pembacaan': ('4,01', 0.97)};
+
+    testWidgets('jalur jangkar: lembar bawah TIDAK terbuka sendiri; tombol '
+        '"Lihat status" di snackbar membukanya tanpa banner', (tester) async {
+      final isian = buatState();
+      await jalankan(
+        tester,
+        isian: isian,
+        mesin: _MesinPalsu(bacaan: bacaan),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(StatusSelHasilFoto), findsNothing);
+      expect(
+        isian.titik[4.00]!.kotak('sesudah_adjustment', 'pembacaan', 0).text,
+        '4,01',
+      );
+
+      await tester.tap(find.byKey(const ValueKey('lihat-status-sel')));
+      await tester.pumpAndSettle();
+      expect(find.byType(StatusSelHasilFoto), findsOneWidget);
+      expect(find.byKey(banner), findsNothing);
+      expect(find.text('4,01'), findsWidgets);
+    });
+
+    testWidgets('cadangan grid: lembar bawah status terbuka sendiri dengan '
+        'banner; angka tetap masuk lembar sebagai usulan', (tester) async {
+      final isian = buatState();
+      await jalankan(
+        tester,
+        isian: isian,
+        mesin: _MesinPalsu(bacaan: bacaan, grid: true),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(StatusSelHasilFoto), findsOneWidget);
+      expect(find.byKey(banner), findsOneWidget);
+      expect(find.text('letak dari garis tabel'), findsWidgets);
+      expect(
+        isian.titik[4.00]!.kotak('sesudah_adjustment', 'pembacaan', 0).text,
+        '4,01',
+      );
+      expect(isian.selKamera, hasLength(1));
+    });
+  });
+
   group('bentuk angka dijaga: titik/koma dan jumlah digit', () {
     // Template 0509 dari server belum membawa `aturan` per sel, jadi gerbang
     // bentuk mati. Di sini dua sel diberi `aturan.desimal = 2` seperti sel
@@ -238,8 +292,7 @@ void main() {
               )
               as Map<String, dynamic>;
       final sel =
-          (json['data'] as Map<String, dynamic>)['sel']
-              as Map<String, dynamic>;
+          (json['data'] as Map<String, dynamic>)['sel'] as Map<String, dynamic>;
       desimalPerKunci.forEach((kunci, d) {
         (sel[kunci] as Map<String, dynamic>)['aturan'] = {
           'tipe': 'desimal',
@@ -350,9 +403,7 @@ void main() {
           reason: 'titik terbaca sah, lembar menampilkannya dengan koma',
         );
         expect(
-          isian.titik[10.01]!
-              .kotak('sesudah_adjustment', 'pembacaan', 0)
-              .text,
+          isian.titik[10.01]!.kotak('sesudah_adjustment', 'pembacaan', 0).text,
           '10',
         );
         expect(isian.selKamera, hasLength(3));
