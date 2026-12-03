@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/bentuk_lab.dart';
 import '../../../core/theme/palet_lab.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/worksheet_template.dart';
@@ -45,7 +46,7 @@ class StatusSelHasilFoto extends StatelessWidget {
       decoration: BoxDecoration(
         color: PaletLab.kertas,
         border: Border.all(color: PaletLab.garisTegas),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(BentukLab.panel),
       ),
       child: Column(
         children: [
@@ -78,7 +79,7 @@ class StatusSelHasilFoto extends StatelessWidget {
               decoration: BoxDecoration(
                 color: PaletLab.kuningTipis,
                 border: Border.all(color: PaletLab.kuningTinta),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(BentukLab.panel),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -125,7 +126,7 @@ class StatusSelHasilFoto extends StatelessWidget {
                           color: warnaStatusSel(s).tepi,
                           width: 1.5,
                         ),
-                        borderRadius: BorderRadius.circular(3),
+                        borderRadius: BorderRadius.circular(BentukLab.sel),
                       ),
                     ),
                     const SizedBox(width: 6),
@@ -184,7 +185,7 @@ class _BarisSel extends StatelessWidget {
             decoration: BoxDecoration(
               color: w.latar,
               border: Border.all(color: w.tepi, width: 1.5),
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(BentukLab.sel),
             ),
             child: Text(
               baris.teks ?? '',
