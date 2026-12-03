@@ -17965,6 +17965,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cloud reading is not available right now. Continue with the reader on the phone or fill in yourself.'**
   String get ocrAwanGagalLainnya;
+
+  /// No description provided for @lkAsliStatusJudul.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo result: {tabel}, point {titik}'**
+  String lkAsliStatusJudul(String tabel, String titik);
+
+  /// No description provided for @lkAsliStatusPetunjuk.
+  ///
+  /// In en, this message translates to:
+  /// **'Every number from the photo is a suggestion. Tap a cell to confirm it or type it.'**
+  String get lkAsliStatusPetunjuk;
+
+  /// No description provided for @lkAsliStatusCadanganGrid.
+  ///
+  /// In en, this message translates to:
+  /// **'The printed text of the form was hard to read. Cell positions come from the table lines, so check every number one by one.'**
+  String get lkAsliStatusCadanganGrid;
+
+  /// No description provided for @lkAsliStatusUlang.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat {n}'**
+  String lkAsliStatusUlang(int n);
+
+  /// No description provided for @lkAsliStatusLihat.
+  ///
+  /// In en, this message translates to:
+  /// **'View status'**
+  String get lkAsliStatusLihat;
+
+  /// No description provided for @lkAsliStatusTerbaca.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get lkAsliStatusTerbaca;
+
+  /// No description provided for @lkAsliStatusPerluDicek.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs checking'**
+  String get lkAsliStatusPerluDicek;
+
+  /// No description provided for @lkAsliStatusTakTerbaca.
+  ///
+  /// In en, this message translates to:
+  /// **'Not readable'**
+  String get lkAsliStatusTakTerbaca;
+
+  /// No description provided for @lkAsliStatusKosong.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty'**
+  String get lkAsliStatusKosong;
+
+  /// No description provided for @lkAsliAlasanTidakAdaTulisan.
+  ///
+  /// In en, this message translates to:
+  /// **'no writing'**
+  String get lkAsliAlasanTidakAdaTulisan;
+
+  /// No description provided for @lkAsliAlasanCoretan.
+  ///
+  /// In en, this message translates to:
+  /// **'struck through'**
+  String get lkAsliAlasanCoretan;
+
+  /// No description provided for @lkAsliAlasanTintaTanpaBacaan.
+  ///
+  /// In en, this message translates to:
+  /// **'ink, not readable'**
+  String get lkAsliAlasanTintaTanpaBacaan;
+
+  /// No description provided for @lkAsliAlasanKeyakinanRendah.
+  ///
+  /// In en, this message translates to:
+  /// **'low confidence'**
+  String get lkAsliAlasanKeyakinanRendah;
+
+  /// No description provided for @lkAsliAlasanBukanAngka.
+  ///
+  /// In en, this message translates to:
+  /// **'not a number'**
+  String get lkAsliAlasanBukanAngka;
+
+  /// No description provided for @lkAsliAlasanDiLuarKotak.
+  ///
+  /// In en, this message translates to:
+  /// **'outside the box'**
+  String get lkAsliAlasanDiLuarKotak;
+
+  /// No description provided for @lkAsliAlasanFormatTidakCocok.
+  ///
+  /// In en, this message translates to:
+  /// **'decimals do not match'**
+  String get lkAsliAlasanFormatTidakCocok;
+
+  /// No description provided for @lkAsliAlasanDiLuarPita.
+  ///
+  /// In en, this message translates to:
+  /// **'out of range'**
+  String get lkAsliAlasanDiLuarPita;
+
+  /// No description provided for @lkAsliAlasanAturanFormulir.
+  ///
+  /// In en, this message translates to:
+  /// **'form rule'**
+  String get lkAsliAlasanAturanFormulir;
+
+  /// No description provided for @lkAsliAlasanGeometriCadangan.
+  ///
+  /// In en, this message translates to:
+  /// **'position from table lines'**
+  String get lkAsliAlasanGeometriCadangan;
 }
 
 class _AppLocalizationsDelegate

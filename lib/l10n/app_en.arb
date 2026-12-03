@@ -5690,5 +5690,41 @@
   "ocrAwanGagalDitolakServer": "The server did not accept these crops. Continue with the reader on the phone or fill in yourself.",
   "ocrAwanGagalAkses": "This account may not use cloud reading. Continue with the reader on the phone or fill in yourself.",
   "ocrAwanGagalJaringan": "There is no network or the connection dropped. Continue with the reader on the phone or fill in yourself.",
-  "ocrAwanGagalLainnya": "Cloud reading is not available right now. Continue with the reader on the phone or fill in yourself."
+  "ocrAwanGagalLainnya": "Cloud reading is not available right now. Continue with the reader on the phone or fill in yourself.",
+  "lkAsliStatusJudul": "Photo result: {tabel}, point {titik}",
+  "@lkAsliStatusJudul": {
+    "placeholders": {
+      "tabel": {
+        "type": "String"
+      },
+      "titik": {
+        "type": "String"
+      }
+    }
+  },
+  "lkAsliStatusPetunjuk": "Every number from the photo is a suggestion. Tap a cell to confirm it or type it.",
+  "lkAsliStatusCadanganGrid": "The printed text of the form was hard to read. Cell positions come from the table lines, so check every number one by one.",
+  "lkAsliStatusUlang": "Repeat {n}",
+  "@lkAsliStatusUlang": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "lkAsliStatusLihat": "View status",
+  "lkAsliStatusTerbaca": "Read",
+  "lkAsliStatusPerluDicek": "Needs checking",
+  "lkAsliStatusTakTerbaca": "Not readable",
+  "lkAsliStatusKosong": "Empty",
+  "lkAsliAlasanTidakAdaTulisan": "no writing",
+  "lkAsliAlasanCoretan": "struck through",
+  "lkAsliAlasanTintaTanpaBacaan": "ink, not readable",
+  "lkAsliAlasanKeyakinanRendah": "low confidence",
+  "lkAsliAlasanBukanAngka": "not a number",
+  "lkAsliAlasanDiLuarKotak": "outside the box",
+  "lkAsliAlasanFormatTidakCocok": "decimals do not match",
+  "lkAsliAlasanDiLuarPita": "out of range",
+  "lkAsliAlasanAturanFormulir": "form rule",
+  "lkAsliAlasanGeometriCadangan": "position from table lines"
 }
