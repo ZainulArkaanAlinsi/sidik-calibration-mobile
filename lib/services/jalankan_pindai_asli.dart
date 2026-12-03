@@ -348,10 +348,17 @@ class JalankanPindaiAsli {
       templateKeFoto = reg!.templateKeFoto;
       fotoKeTemplate = reg.fotoKeTemplate;
     } else {
-      // Cadangan: garis tabel yang cocok SATU-SATUNYA dengan kotak sel
-      // templat (jangkar yang terlalu sedikit hanya dipakai memilih bila ada
-      // beberapa penempatan). Tidak cocok / ragu = sebab jangkar semula.
-      final grid = await cariGridFn(citra);
+      // Cadangan: garis tabel yang cocok dengan kotak sel templat DAN
+      // didukung >= 2 tulisan cetak di tempatnya (jangkar yang terlalu sedikit
+      // untuk perataan penuh). Tidak cocok / ragu = sebab jangkar semula.
+      // Galat detektor grid = cadangan tidak tersedia, bukan galat umum: sebab
+      // jangkar semula tetap dipakai (pesannya menyarankan foto ulang).
+      HasilGridTanpaTemplat? grid;
+      try {
+        grid = await cariGridFn(citra);
+      } catch (_) {
+        grid = null;
+      }
       final peta = grid == null
           ? null
           : GeometriDariGrid.petakan(

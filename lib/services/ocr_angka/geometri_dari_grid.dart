@@ -29,11 +29,14 @@ typedef PetaGrid = ({
 ///
 /// MENOLAK (`null`) bila ragu, tidak pernah memilih:
 /// - garis kurang dari batas templat, atau ada batas yang tidak bertemu garis;
-/// - lebih dari satu penempatan yang cocok (mis. tabel berjarak seragam yang
-///   bisa digeser satu kolom, atau baris judul setinggi baris isi), sesudah
-///   skala mendatar dan tegak disyaratkan sama (selisih paling banyak
-///   [selisihSkalaMaks]), KECUALI tulisan cetak yang terbaca mendukung tepat
-///   satu di antaranya (paling sedikit [dukunganMin] kata, tanpa seri);
+/// - penempatan yang cocok dengan garis (skala mendatar dan tegak disyaratkan
+///   sama, selisih paling banyak [selisihSkalaMaks]) tidak didukung paling
+///   sedikit [dukunganMin] tulisan cetak yang terbaca, atau dukungan terbanyak
+///   seri. Berlaku JUGA bila hanya satu penempatan cocok: garis tepi yang
+///   hilang ditambah baris judul setinggi baris isi bisa membuat penempatan
+///   tergeser satu baris jadi "satu-satunya" (temuan peninjau PR #268), dan
+///   foto terbalik tetap menghasilkan garis yang urut naik. Hanya tulisan
+///   cetak di tempatnya yang membedakan;
 /// - homografi dari semua titik potong meleset lebih dari [bagianToleransi]
 ///   jarak sel terkecil di foto.
 ///
@@ -63,15 +66,14 @@ class GeometriDariGrid {
   /// ikut didukung.
   static const jangkarDekatPt = 6.0;
 
-  /// Dukungan jangkar minimal untuk memilih satu penempatan dari beberapa
-  /// yang sama-sama cocok dengan garis.
+  /// Dukungan jangkar minimal supaya satu penempatan garis diterima, termasuk
+  /// bila hanya satu penempatan yang cocok.
   static const dukunganMin = 2;
 
   /// [jangkar] = pasangan tulisan cetak templat (point) dan kata yang sama di
   /// foto (piksel), biasanya calon jangkar yang terlalu sedikit untuk
-  /// perataan penuh. Hanya dipakai memilih di antara penempatan garis yang
-  /// SAMA-SAMA cocok (mis. baris judul tabel setinggi baris isi, sehingga
-  /// tabel bisa tergeser satu baris).
+  /// perataan penuh. Wajib mendukung penempatan yang diterima (paling sedikit
+  /// [dukunganMin], tanpa seri), juga saat hanya satu penempatan cocok.
   static PetaGrid? petakan({
     required HasilGridTanpaTemplat grid,
     required List<SelTemplateAsli> sel,
@@ -102,11 +104,10 @@ class GeometriDariGrid {
           if ((cx.skala / cy.skala - 1).abs() <= selisihSkalaMaks)
             ?_peta(grid, batasX, batasY, cx.indeks, cy.indeks),
     ];
-    if (calon.length == 1) return calon.single;
     if (calon.isEmpty) return null;
 
-    // Beberapa penempatan cocok dengan garis: pilih HANYA bila tulisan cetak
-    // jelas mendukung satu saja. Seri atau dukungan kurang = menolak.
+    // Pilih HANYA bila tulisan cetak jelas mendukung satu penempatan, juga saat
+    // calonnya cuma satu. Seri atau dukungan kurang = menolak.
     int dukungan(PetaGrid p) {
       var n = 0;
       for (final j in jangkar) {

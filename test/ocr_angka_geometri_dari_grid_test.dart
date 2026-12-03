@@ -69,6 +69,15 @@ void main() {
     return im;
   }
 
+  /// Tulisan cetak di tempatnya: titik templat (point) dan posisinya di foto.
+  ({({double x, double y}) template, ({double x, double y}) foto}) kata(
+    double x,
+    double y,
+  ) => (template: (x: x, y: y), foto: proyeksi(x, y));
+
+  /// Dua tulisan cetak di luar tabel (pojok kiri-atas dan kanan-bawah).
+  final duaKata = [kata(40, 20), kata(470, 285)];
+
   const kolomTemplat = [200.0, 262.0, 330.0, 388.0, 460.0];
   const barisTemplat = [100.0, 128.0, 158.0, 186.0, 216.0, 260.0];
 
@@ -83,6 +92,7 @@ void main() {
       grid: grid!,
       sel: selDari(kolomTemplat, barisTemplat),
       halamanPt: halaman,
+      jangkar: duaKata,
     );
     expect(peta, isNotNull);
     expect(peta!.jumlahTitik, kolomTemplat.length * barisTemplat.length);
@@ -106,6 +116,7 @@ void main() {
         grid: grid!,
         sel: selDari(kolomTemplat, barisTemplat),
         halamanPt: halaman,
+        jangkar: duaKata,
       ),
       isNull,
     );
@@ -140,8 +151,84 @@ void main() {
         grid: grid!,
         sel: selDari(kolom, barisTemplat),
         halamanPt: halaman,
+        jangkar: duaKata,
       ),
       isNotNull,
+    );
+  });
+
+  test('satu-satunya penempatan yang cocok TANPA tulisan cetak pendukung: '
+      'menolak', () {
+    final grid = DeteksiGridTanpaTemplat.cari(
+      foto([80, ...kolomTemplat], [60, ...barisTemplat]),
+    )!;
+
+    for (final jangkar in [
+      const <
+        ({({double x, double y}) template, ({double x, double y}) foto})
+      >[],
+      [kata(40, 20)],
+    ]) {
+      expect(
+        GeometriDariGrid.petakan(
+          grid: grid,
+          sel: selDari(kolomTemplat, barisTemplat),
+          halamanPt: halaman,
+          jangkar: jangkar,
+        ),
+        isNull,
+      );
+    }
+  });
+
+  // Temuan peninjau PR #268 #1: garis bawah tabel hilang + baris judul
+  // setinggi baris isi. Satu-satunya penempatan yang cocok tergeser SATU
+  // BARIS (baris judul dianggap baris pertama). Dulu diterima diam-diam.
+  test('garis bawah hilang + baris judul setinggi baris isi: penempatan '
+      'tergeser satu baris DITOLAK walau tulisan cetak ada di tempatnya', () {
+    const barisSeragam = [100.0, 130.0, 160.0, 190.0, 220.0];
+    final grid = DeteksiGridTanpaTemplat.cari(
+      foto([80, ...kolomTemplat], [70, 100, 130, 160, 190]),
+    )!;
+
+    expect(
+      GeometriDariGrid.petakan(
+        grid: grid,
+        sel: selDari(kolomTemplat, barisSeragam),
+        halamanPt: halaman,
+        jangkar: duaKata,
+      ),
+      isNull,
+    );
+  });
+
+  test('foto terbalik 180 derajat: garis tetap urut naik, tulisan cetak '
+      'tidak mendukung, menolak', () {
+    final tegak = foto([80, ...kolomTemplat], [60, ...barisTemplat]);
+    final terbalik = img.copyRotate(tegak, angle: 180);
+    final grid = DeteksiGridTanpaTemplat.cari(terbalik);
+    expect(grid, isNotNull);
+
+    // Tulisan cetak di posisinya pada foto TERBALIK.
+    ({({double x, double y}) template, ({double x, double y}) foto}) kataBalik(
+      double x,
+      double y,
+    ) {
+      final p = proyeksi(x, y);
+      return (
+        template: (x: x, y: y),
+        foto: (x: tegak.width - 1 - p.x, y: tegak.height - 1 - p.y),
+      );
+    }
+
+    expect(
+      GeometriDariGrid.petakan(
+        grid: grid!,
+        sel: selDari(kolomTemplat, barisTemplat),
+        halamanPt: halaman,
+        jangkar: [kataBalik(40, 20), kataBalik(470, 285), kataBalik(250, 30)],
+      ),
+      isNull,
     );
   });
 
@@ -150,11 +237,6 @@ void main() {
     late final grid = DeteksiGridTanpaTemplat.cari(
       foto([50, ...kolom, 450], [60, ...barisTemplat]),
     )!;
-
-    ({({double x, double y}) template, ({double x, double y}) foto}) kata(
-      double x,
-      double y,
-    ) => (template: (x: x, y: y), foto: proyeksi(x, y));
 
     test('dua kata di tempatnya: penempatan yang benar dipilih', () {
       final peta = GeometriDariGrid.petakan(

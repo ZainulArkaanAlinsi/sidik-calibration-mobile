@@ -1278,6 +1278,54 @@ void main() {
       );
     });
 
+    test('foto TERBALIK lewat jalur grid: ditolak, tidak dibaca', () async {
+      final tegak = fotoTabel();
+      final terbalik = img.copyRotate(tegak, angle: 180);
+      Rect balik(Rect r) => Rect.fromLTRB(
+        tegak.width - 1 - r.right,
+        tegak.height - 1 - r.bottom,
+        tegak.width - 1 - r.left,
+        tegak.height - 1 - r.top,
+      );
+
+      await expectLater(
+        JalankanPindaiAsli(
+          halaman: MockPembacaHalaman([
+            for (final k in kataSedikit)
+              (teks: k.teks, kotak: balik(k.kotak), keyakinan: null),
+          ]),
+          pembaca: _PembacaTinta(),
+          cariCoretanFn: tanpaCoretan,
+        ).baca(terbalik, template: template),
+        throwsA(
+          isA<PindaiAsliGagal>().having(
+            (e) => e.sebab,
+            'sebab',
+            anyOf(GagalPindaiAsli.jangkarKurang, GagalPindaiAsli.fotoTerbalik),
+          ),
+        ),
+      );
+    });
+
+    test('detektor grid melempar galat: sebab jangkar semula (foto ulang), '
+        'bukan galat umum', () async {
+      await expectLater(
+        JalankanPindaiAsli(
+          halaman: MockPembacaHalaman(kataSedikit),
+          pembaca: _PembacaTinta(),
+          cariCoretanFn: tanpaCoretan,
+          cariGridFn: (c) async => throw StateError('isolate mati'),
+        ).baca(fotoTabel(), template: template),
+        throwsA(
+          isA<PindaiAsliGagal>().having(
+            (e) => e.sebab,
+            'sebab',
+            GagalPindaiAsli.jangkarKurang,
+          ),
+        ),
+      );
+    });
+
     test(
       'jangkar tidak menyebar + garis tabel cocok: juga lewat grid',
       () async {
