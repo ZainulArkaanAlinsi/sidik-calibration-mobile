@@ -27,9 +27,11 @@ import '../../services/vonis_sel_foto.dart';
 import '../../services/pesan_galat_pindai.dart';
 import '../../services/peta_tabel_foto.dart' show SelTabelFoto;
 import '../../services/potong_sel_foto.dart' show decodeFotoDiIsolate;
+import '../../services/status_sel_asli.dart';
 import '../../widgets/dialog_foto_ulang.dart';
 import '../../widgets/konfirmasi_foto_tertinggal.dart';
 import 'lembar_kerja_state.dart';
+import 'widgets/status_sel_hasil_foto.dart';
 
 /// Batas sisi foto lembar asli (px) — lihat komentar di [pindaiFormulirAsli].
 const batasSisiFotoAsli = 4200;
@@ -532,13 +534,58 @@ Future<int> _pindaiSekali({
   final terisi =
       isian.terapkanHasilFotoAsli(tabelDisetujui) +
       isian.terapkanIsianFotoAsli(isianDisetujui);
-  kabar(
-    terisi == 0
-        ? l10n.lkAsliTakAdaSel
-        : template.centang.isEmpty
-        ? l10n.lkAsliTerisi(terisi)
-        : l10n.lkAsliTerisiCentangManual(terisi),
+
+  // Status per sel (K4): hanya tampilan, lembar sudah diisi di atas. Sel yang
+  // tidak punya tempat mendarat di lembar tidak ikut, sama dengan di atas.
+  final geometriCadangan = hasil.geometriDariGrid;
+  final kelompok = susunKelompokStatusSel(
+    l10n: l10n,
+    template: template,
+    hasil: hasil,
+    status: statusSelDariHasilBaca(
+      hasil,
+      putusanAturan: putusan,
+      wajarIsian: wajarIsianLingkungan,
+    ),
+    boleh: (s) => isian.alamatFotoAsliAda(
+      s.tabelId,
+      s.barisKe,
+      s.repeatNo,
+      tahap: s.tahap,
+    ),
   );
+  void bukaStatus() {
+    if (!context.mounted) return;
+    unawaited(
+      tampilkanStatusSelHasilFoto(
+        context,
+        kelompok: kelompok,
+        geometriCadangan: geometriCadangan,
+      ),
+    );
+  }
+
+  messenger.showSnackBar(
+    SnackBar(
+      content: Text(
+        terisi == 0
+            ? l10n.lkAsliTakAdaSel
+            : template.centang.isEmpty
+            ? l10n.lkAsliTerisi(terisi)
+            : l10n.lkAsliTerisiCentangManual(terisi),
+      ),
+      action: kelompok.isEmpty
+          ? null
+          : SnackBarAction(
+              key: const ValueKey('lihat-status-sel'),
+              label: l10n.lkAsliStatusLihat,
+              onPressed: bukaStatus,
+            ),
+    ),
+  );
+  // Halaman diratakan dari garis tabel: teknisi WAJIB tahu sebelum memeriksa
+  // lembar, jadi lembar bawah status (dengan banner) terbuka sendiri.
+  if (geometriCadangan && kelompok.isNotEmpty) bukaStatus();
 
   return terisi;
 }

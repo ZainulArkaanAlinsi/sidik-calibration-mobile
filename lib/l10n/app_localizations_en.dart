@@ -10599,4 +10599,79 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ocrAwanGagalLainnya =>
       'Cloud reading is not available right now. Continue with the reader on the phone or fill in yourself.';
+
+  @override
+  String lkAsliStatusJudul(String tabel, String titik) {
+    return 'Photo result: $tabel, point $titik';
+  }
+
+  @override
+  String get lkAsliStatusPetunjuk =>
+      'Every number from the photo is a suggestion. Tap a cell to confirm it or type it.';
+
+  @override
+  String get lkAsliStatusCadanganGrid =>
+      'The printed text of the form was hard to read. Cell positions come from the table lines, so check every number one by one.';
+
+  @override
+  String lkAsliStatusUlang(int n) {
+    return 'Repeat $n';
+  }
+
+  @override
+  String get lkAsliStatusLihat => 'View status';
+
+  @override
+  String get lkAsliStatusTerbaca => 'Read';
+
+  @override
+  String get lkAsliStatusPerluDicek => 'Needs checking';
+
+  @override
+  String get lkAsliStatusTakTerbaca => 'Not readable';
+
+  @override
+  String get lkAsliStatusKosong => 'Empty';
+
+  @override
+  String get lkAsliAlasanTidakAdaTulisan => 'no writing';
+
+  @override
+  String get lkAsliAlasanCoretan => 'struck through';
+
+  @override
+  String get lkAsliAlasanTintaTanpaBacaan => 'ink, not readable';
+
+  @override
+  String get lkAsliAlasanKeyakinanRendah => 'low confidence';
+
+  @override
+  String get lkAsliAlasanBukanAngka => 'not a number';
+
+  @override
+  String get lkAsliAlasanDiLuarKotak => 'outside the box';
+
+  @override
+  String get lkAsliAlasanFormatTidakCocok => 'decimals do not match';
+
+  @override
+  String get lkAsliAlasanDiLuarPita => 'out of range';
+
+  @override
+  String get lkAsliAlasanAturanFormulir => 'form rule';
+
+  @override
+  String get lkAsliAlasanGeometriCadangan => 'position from table lines';
+
+  @override
+  String get lkAsliIsianSuhuAwal => 'Temp. start';
+
+  @override
+  String get lkAsliIsianKelembabanAwal => 'RH start';
+
+  @override
+  String get lkAsliIsianSuhuAkhir => 'Temp. end';
+
+  @override
+  String get lkAsliIsianKelembabanAkhir => 'RH end';
 }

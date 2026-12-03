@@ -243,6 +243,8 @@ const Map<String, String> _sengajaTidakBeku = {
       'DESAIN Usulan bacaan awan (PNG menunggu persetujuan pemilik)',
   'lib/screens/calibration/widgets/teks_ocr_awan.dart':
       'LOGIKA (teks panel Usulan bacaan awan)',
+  'lib/screens/calibration/widgets/status_sel_hasil_foto.dart':
+      'DESAIN K4 Status per sel hasil foto (PNG k4-1..4 disetujui pemilik 3 Des 2026)',
 };
 
 /// SHA-256 isi [bytes] dengan CRLF (`\r\n`) dinormalkan ke LF. `\r` yang berdiri

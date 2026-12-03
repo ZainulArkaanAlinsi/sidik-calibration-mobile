@@ -10417,4 +10417,79 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get ocrAwanGagalLainnya =>
       'Bacaan awan tidak tersedia saat ini. Lanjut dengan pembaca di HP atau isi sendiri.';
+
+  @override
+  String lkAsliStatusJudul(String tabel, String titik) {
+    return 'Hasil foto: $tabel, titik $titik';
+  }
+
+  @override
+  String get lkAsliStatusPetunjuk =>
+      'Semua angka dari foto adalah usulan. Ketuk sel untuk mengonfirmasi atau mengetik.';
+
+  @override
+  String get lkAsliStatusCadanganGrid =>
+      'Tulisan cetak formulir kurang terbaca. Letak sel diambil dari garis tabel, jadi semua angka perlu dicek satu per satu.';
+
+  @override
+  String lkAsliStatusUlang(int n) {
+    return 'Ulang $n';
+  }
+
+  @override
+  String get lkAsliStatusLihat => 'Lihat status';
+
+  @override
+  String get lkAsliStatusTerbaca => 'Terbaca';
+
+  @override
+  String get lkAsliStatusPerluDicek => 'Perlu dicek';
+
+  @override
+  String get lkAsliStatusTakTerbaca => 'Tak terbaca';
+
+  @override
+  String get lkAsliStatusKosong => 'Kosong';
+
+  @override
+  String get lkAsliAlasanTidakAdaTulisan => 'tidak ada tulisan';
+
+  @override
+  String get lkAsliAlasanCoretan => 'dicoret';
+
+  @override
+  String get lkAsliAlasanTintaTanpaBacaan => 'ada tinta, tidak terbaca';
+
+  @override
+  String get lkAsliAlasanKeyakinanRendah => 'keyakinan rendah';
+
+  @override
+  String get lkAsliAlasanBukanAngka => 'bukan angka';
+
+  @override
+  String get lkAsliAlasanDiLuarKotak => 'keluar kotak';
+
+  @override
+  String get lkAsliAlasanFormatTidakCocok => 'desimal tidak sesuai';
+
+  @override
+  String get lkAsliAlasanDiLuarPita => 'di luar rentang';
+
+  @override
+  String get lkAsliAlasanAturanFormulir => 'aturan formulir';
+
+  @override
+  String get lkAsliAlasanGeometriCadangan => 'letak dari garis tabel';
+
+  @override
+  String get lkAsliIsianSuhuAwal => 'Suhu awal';
+
+  @override
+  String get lkAsliIsianKelembabanAwal => 'RH awal';
+
+  @override
+  String get lkAsliIsianSuhuAkhir => 'Suhu akhir';
+
+  @override
+  String get lkAsliIsianKelembabanAkhir => 'RH akhir';
 }

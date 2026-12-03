@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -6,21 +7,27 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sidik_calibration/core/theme/app_theme.dart';
-import 'package:sidik_calibration/core/theme/palet_lab.dart';
+import 'package:sidik_calibration/l10n/app_localizations.dart';
+import 'package:sidik_calibration/models/worksheet_template.dart';
+import 'package:sidik_calibration/screens/calibration/widgets/status_sel_hasil_foto.dart';
+import 'package:sidik_calibration/services/jalankan_pindai_asli.dart';
 import 'package:sidik_calibration/services/ocr_angka/status_sel_baca.dart';
+import 'package:sidik_calibration/services/status_sel_asli.dart';
 
-/// PNG USULAN tampilan status per sel (K4) untuk persetujuan pemilik.
+/// PNG tampilan status per sel (K4) dari widget ASLI di `lib/`
+/// ([StatusSelHasilFoto]).
 ///
-/// Widget di berkas ini HANYA ada di tes: tidak ada layar aplikasi yang
-/// berubah. Statusnya dihitung lewat [putuskanStatusSelBaca] yang sungguhan,
-/// dari data contoh (bukan foto pelanggan, bukan bukti akurasi OCR).
+/// k4-1..k4-4 disetujui pemilik 3 Des 2026: status per sel, banner cadangan
+/// grid, lembar bawah yang terbuka sendiri saat cadangan grid, dan snackbar
+/// "Lihat status". Dibuat ulang dari widget asli untuk pembanding.
 ///
 /// Menulis berkas hanya bila env `SIDIK_PNG_DIR` disetel:
 ///
 ///   SIDIK_PNG_DIR=C:/Users/USER/sidik-dokumentasi/2026-12-03/kamera/png \
 ///     flutter test test/usulan_k4_status_sel_png_test.dart
 ///
-/// BUKAN golden pembanding. Yang menilai manusia.
+/// BUKAN golden pembanding. Data contoh, bukan foto pelanggan, bukan bukti
+/// akurasi OCR.
 void main() {
   final folder = Platform.environment['SIDIK_PNG_DIR'];
 
@@ -47,9 +54,13 @@ void main() {
 
   final kunciRepaint = GlobalKey();
 
-  Future<void> potret(WidgetTester tester, Widget isi, String nama) async {
+  Future<void> pasang(
+    WidgetTester tester,
+    Widget home, {
+    Size ukuran = const Size(390, 760),
+  }) async {
     tester.view.devicePixelRatio = 1.0;
-    tester.view.physicalSize = const Size(390, 760);
+    tester.view.physicalSize = ukuran;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
@@ -58,15 +69,21 @@ void main() {
         key: kunciRepaint,
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('id'),
           theme: AppTheme.light,
-          home: Scaffold(body: SafeArea(child: isi)),
+          home: home,
         ),
       ),
     );
     await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
+  }
 
+  Future<void> potret(WidgetTester tester, String nama) async {
+    expect(tester.takeException(), isNull);
     if (folder == null) return;
+
     final batas =
         tester.renderObject(find.byKey(kunciRepaint)) as RenderRepaintBoundary;
     await tester.runAsync(() async {
@@ -78,269 +95,184 @@ void main() {
   }
 
   testWidgets('PNG K4-1: status per sel di tabel hasil foto', (tester) async {
-    await potret(
+    await pasang(
       tester,
-      const _UsulanStatusSel(geometriCadangan: false),
-      'k4-1-status-per-sel-terang',
+      Scaffold(
+        body: SafeArea(
+          child: Builder(
+            builder: (c) => StatusSelHasilFoto(
+              kelompok: [_kelompokContoh(AppLocalizations.of(c), false)],
+              geometriCadangan: false,
+            ),
+          ),
+        ),
+      ),
     );
+    await potret(tester, 'k4-1-status-per-sel-terang');
   });
 
   testWidgets('PNG K4-2: halaman diratakan dari garis tabel (cadangan)', (
     tester,
   ) async {
-    await potret(
+    await pasang(
       tester,
-      const _UsulanStatusSel(geometriCadangan: true),
-      'k4-2-status-per-sel-cadangan-grid-terang',
+      Scaffold(
+        body: SafeArea(
+          child: Builder(
+            builder: (c) => StatusSelHasilFoto(
+              kelompok: [_kelompokContoh(AppLocalizations.of(c), true)],
+              geometriCadangan: true,
+            ),
+          ),
+        ),
+      ),
     );
+    await potret(tester, 'k4-2-status-per-sel-cadangan-grid-terang');
+  });
+
+  testWidgets('PNG K4-3 (usulan): lembar bawah terbuka sendiri saat '
+      'cadangan grid, data templat pH 0509', (tester) async {
+    final template = WorksheetTemplate.fromJson(
+      jsonDecode(
+            File(
+              'test/assets/template-asli-ph_meter-0509.json',
+            ).readAsStringSync(),
+          )
+          as Map<String, dynamic>,
+    );
+    final hasil = _hasilContoh(template);
+
+    await pasang(
+      tester,
+      Builder(
+        builder: (c) => Scaffold(
+          appBar: AppBar(title: const Text('Lembar kerja')),
+          body: Center(
+            child: TextButton(
+              onPressed: () => tampilkanStatusSelHasilFoto(
+                c,
+                kelompok: susunKelompokStatusSel(
+                  l10n: AppLocalizations.of(c),
+                  template: template,
+                  hasil: hasil,
+                  status: statusSelDariHasilBaca(hasil),
+                ),
+                geometriCadangan: hasil.geometriDariGrid,
+              ),
+              key: const ValueKey('buka'),
+              child: const SizedBox.shrink(),
+            ),
+          ),
+        ),
+      ),
+      ukuran: const Size(390, 844),
+    );
+    await tester.tap(find.byKey(const ValueKey('buka')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('status-sel-cadangan-grid')),
+      findsOneWidget,
+    );
+
+    await potret(tester, 'k4-3-lembar-bawah-cadangan');
+  });
+
+  testWidgets('PNG K4-4 (usulan): snackbar sesudah foto dengan tombol '
+      '"Lihat status"', (tester) async {
+    await pasang(
+      tester,
+      Builder(
+        builder: (c) => Scaffold(
+          appBar: AppBar(title: const Text('Lembar kerja')),
+          body: Center(
+            child: TextButton(
+              onPressed: () {
+                final l10n = AppLocalizations.of(c);
+                ScaffoldMessenger.of(c).showSnackBar(
+                  SnackBar(
+                    content: Text(l10n.lkAsliTerisi(18)),
+                    action: SnackBarAction(
+                      label: l10n.lkAsliStatusLihat,
+                      onPressed: () {},
+                    ),
+                  ),
+                );
+              },
+              key: const ValueKey('buka'),
+              child: const SizedBox.shrink(),
+            ),
+          ),
+        ),
+      ),
+      ukuran: const Size(390, 844),
+    );
+    await tester.tap(find.byKey(const ValueKey('buka')));
+    await tester.pumpAndSettle();
+    expect(find.text('Lihat status'), findsOneWidget);
+
+    await potret(tester, 'k4-4-snackbar-lihat-status');
   });
 }
 
-/// Contoh satu baris titik ukur pH 4,00 (lima pengulangan) + suhu.
-List<({String label, String? teks, HasilStatusSel status})> _contoh(
-  bool cadangan,
-) {
-  HasilStatusSel s(
-    String? teks, {
-    double? yakin = 0.95,
-    bool coret = false,
-    bool gagal = false,
-  }) => putuskanStatusSelBaca(
-    teks: teks,
-    keyakinan: yakin,
-    didalamKotak: true,
-    dicoret: coret,
-    gagalDibaca: gagal,
-    geometriCadangan: cadangan,
+/// Satu titik contoh seperti PNG yang disetujui (Before adjustment, 4,00).
+KelompokStatusSel _kelompokContoh(AppLocalizations l10n, bool cadangan) {
+  HasilStatusSel s(String? teks, {bool coret = false, bool gagal = false}) =>
+      putuskanStatusSelBaca(
+        teks: teks,
+        keyakinan: 0.95,
+        didalamKotak: true,
+        dicoret: coret,
+        gagalDibaca: gagal,
+        geometriCadangan: cadangan,
+      );
+  BarisStatusSel b(String label, String? teks, HasilStatusSel st) => (
+    label: label,
+    teks:
+        st.status == StatusSelBaca.extracted ||
+            st.status == StatusSelBaca.needsValidation
+        ? teks
+        : null,
+    status: st,
   );
 
-  return [
-    (label: 'Ulang 1', teks: '4,01', status: s('4,01')),
-    (label: 'Ulang 2', teks: '4,02', status: s('4,02')),
-    (label: 'Ulang 3', teks: null, status: s(null, coret: true)),
-    (label: 'Ulang 4', teks: '4,O1', status: s('4,O1')),
-    (label: 'Ulang 5', teks: null, status: s(null, gagal: true)),
-    (label: 'Suhu', teks: null, status: s(null)),
-  ];
+  return (
+    judul: l10n.lkAsliStatusJudul('Before adjustment', '4,00'),
+    baris: [
+      b(l10n.lkAsliStatusUlang(1), '4,01', s('4,01')),
+      b(l10n.lkAsliStatusUlang(2), '4,02', s('4,02')),
+      b(l10n.lkAsliStatusUlang(3), null, s(null, coret: true)),
+      b(l10n.lkAsliStatusUlang(4), '4,O1', s('4,O1')),
+      b(l10n.lkAsliStatusUlang(5), null, s(null, gagal: true)),
+      b('Suhu', null, s(null)),
+    ],
+  );
 }
 
-String _namaStatus(StatusSelBaca s) => switch (s) {
-  StatusSelBaca.extracted => 'Terbaca',
-  StatusSelBaca.needsValidation => 'Perlu dicek',
-  StatusSelBaca.lowConfidence => 'Tak terbaca',
-  StatusSelBaca.notFound => 'Kosong',
-};
+/// Hasil baca contoh lewat cadangan grid untuk titik pertama templat pH.
+HasilBacaAsli _hasilContoh(WorksheetTemplate template) {
+  const teks = {
+    'sebelum_adjustment|1|1|pembacaan': '4,01',
+    'sebelum_adjustment|1|2|pembacaan': '4,02',
+    'sebelum_adjustment|1|4|pembacaan': '4,O1',
+    'sebelum_adjustment|1|5|pembacaan': '4,00',
+    'sebelum_adjustment|1|1|suhu': '25,1',
+    'sebelum_adjustment|1|2|suhu': '25,1',
+  };
+  const coret = {'sebelum_adjustment|1|3|pembacaan'};
+  const gagal = {'sebelum_adjustment|1|3|suhu'};
 
-String _namaAlasan(AlasanStatusSel a) => switch (a) {
-  AlasanStatusSel.tidakAdaTulisan => 'tidak ada tulisan',
-  AlasanStatusSel.coretan => 'dicoret',
-  AlasanStatusSel.tintaTanpaBacaan => 'ada tinta, tidak terbaca',
-  AlasanStatusSel.keyakinanRendah => 'keyakinan rendah',
-  AlasanStatusSel.bukanAngka => 'bukan angka',
-  AlasanStatusSel.diLuarKotak => 'keluar kotak',
-  AlasanStatusSel.formatTidakCocok => 'desimal tidak sesuai',
-  AlasanStatusSel.diLuarPita => 'di luar rentang',
-  AlasanStatusSel.aturanFormulir => 'aturan formulir',
-  AlasanStatusSel.geometriCadangan => 'letak dari garis tabel',
-};
-
-({Color latar, Color tepi}) _warna(StatusSelBaca s) => switch (s) {
-  // Bacaan tangan tidak pernah hijau: "terbaca" tetap usulan kuning.
-  StatusSelBaca.extracted => (latar: PaletLab.kuning, tepi: PaletLab.kuning),
-  StatusSelBaca.needsValidation => (
-    latar: PaletLab.kuningTipis,
-    tepi: PaletLab.kuningTinta,
-  ),
-  StatusSelBaca.lowConfidence => (
-    latar: PaletLab.kabutGagal,
-    tepi: PaletLab.koralBatang,
-  ),
-  StatusSelBaca.notFound => (latar: PaletLab.kertas, tepi: PaletLab.garisTegas),
-};
-
-class _UsulanStatusSel extends StatelessWidget {
-  const _UsulanStatusSel({required this.geometriCadangan});
-
-  final bool geometriCadangan;
-
-  @override
-  Widget build(BuildContext context) {
-    final teks = Theme.of(context).textTheme;
-    final baris = _contoh(geometriCadangan);
-    const tinta = TextStyle(color: PaletLab.tinta, fontFamily: 'Inter');
-
-    return Container(
-      color: PaletLab.latar,
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Hasil foto: Before adjustment, titik 4,00',
-            style: (teks.titleMedium ?? tinta).merge(tinta),
+  return HasilBacaAsli(
+    kodeTerbaca: 'SIDIK-FM-CAL-0509',
+    sel: [
+      for (final s in template.selAsli)
+        if (s.tabelId == 'sebelum_adjustment' && s.barisKe == 1)
+          (
+            sel: s,
+            bacaan: (teks: teks[s.kunci], keyakinan: 0.95, didalamKotak: true),
           ),
-          const SizedBox(height: 4),
-          Text(
-            'Semua angka dari foto adalah usulan. Ketuk sel untuk '
-            'mengonfirmasi atau mengetik.',
-            style: (teks.bodySmall ?? tinta).merge(
-              tinta.copyWith(color: PaletLab.tinta2),
-            ),
-          ),
-          if (geometriCadangan) ...[
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: PaletLab.kuningTipis,
-                border: Border.all(color: PaletLab.kuningTinta),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(
-                    Icons.warning_amber_rounded,
-                    size: 20,
-                    color: PaletLab.kuningTinta,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Tulisan cetak formulir kurang terbaca. Letak sel '
-                      'diambil dari garis tabel, jadi semua angka perlu '
-                      'dicek satu per satu.',
-                      style: (teks.bodySmall ?? tinta).merge(tinta),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-          const SizedBox(height: 16),
-          Container(
-            decoration: BoxDecoration(
-              color: PaletLab.kertas,
-              border: Border.all(color: PaletLab.garisTegas),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Column(
-              children: [
-                for (var i = 0; i < baris.length; i++)
-                  _BarisSel(
-                    label: baris[i].label,
-                    teks: baris[i].teks,
-                    status: baris[i].status,
-                    garisAtas: i > 0,
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 12,
-            runSpacing: 8,
-            children: [
-              for (final s in StatusSelBaca.values)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 14,
-                      height: 14,
-                      decoration: BoxDecoration(
-                        color: _warna(s).latar,
-                        border: Border.all(color: _warna(s).tepi, width: 1.5),
-                        borderRadius: BorderRadius.circular(3),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      _namaStatus(s),
-                      style: (teks.bodySmall ?? tinta).merge(tinta),
-                    ),
-                  ],
-                ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _BarisSel extends StatelessWidget {
-  const _BarisSel({
-    required this.label,
-    required this.teks,
-    required this.status,
-    required this.garisAtas,
-  });
-
-  final String label;
-  final String? teks;
-  final HasilStatusSel status;
-  final bool garisAtas;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    const tinta = TextStyle(color: PaletLab.tinta, fontFamily: 'Inter');
-    final w = _warna(status.status);
-    final alasan = status.alasan.map(_namaAlasan).join(', ');
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        border: garisAtas
-            ? const Border(top: BorderSide(color: PaletLab.garisHalus))
-            : null,
-      ),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 64,
-            child: Text(label, style: (t.bodyMedium ?? tinta).merge(tinta)),
-          ),
-          Container(
-            width: 84,
-            height: 40,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: w.latar,
-              border: Border.all(color: w.tepi, width: 1.5),
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Text(
-              teks ?? '',
-              style: (t.titleMedium ?? tinta).merge(
-                tinta.copyWith(fontWeight: FontWeight.w600),
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _namaStatus(status.status),
-                  style: (t.bodyMedium ?? tinta).merge(
-                    tinta.copyWith(fontWeight: FontWeight.w600),
-                  ),
-                ),
-                if (alasan.isNotEmpty)
-                  Text(
-                    alasan,
-                    style: (t.bodySmall ?? tinta).merge(
-                      tinta.copyWith(color: PaletLab.tinta2),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+    ],
+    gagalDibaca: {...coret, ...gagal},
+    dicoret: coret,
+    geometriDariGrid: true,
+  );
 }
