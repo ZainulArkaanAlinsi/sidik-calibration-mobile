@@ -10480,4 +10480,16 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get lkAsliAlasanGeometriCadangan => 'letak dari garis tabel';
+
+  @override
+  String get lkAsliIsianSuhuAwal => 'Suhu awal';
+
+  @override
+  String get lkAsliIsianKelembabanAwal => 'RH awal';
+
+  @override
+  String get lkAsliIsianSuhuAkhir => 'Suhu akhir';
+
+  @override
+  String get lkAsliIsianKelembabanAkhir => 'RH akhir';
 }

@@ -4061,5 +4061,9 @@
   "lkAsliAlasanFormatTidakCocok": "desimal tidak sesuai",
   "lkAsliAlasanDiLuarPita": "di luar rentang",
   "lkAsliAlasanAturanFormulir": "aturan formulir",
-  "lkAsliAlasanGeometriCadangan": "letak dari garis tabel"
+  "lkAsliAlasanGeometriCadangan": "letak dari garis tabel",
+  "lkAsliIsianSuhuAwal": "Suhu awal",
+  "lkAsliIsianKelembabanAwal": "RH awal",
+  "lkAsliIsianSuhuAkhir": "Suhu akhir",
+  "lkAsliIsianKelembabanAkhir": "RH akhir"
 }

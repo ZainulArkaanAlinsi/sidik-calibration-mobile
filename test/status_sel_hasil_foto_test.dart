@@ -70,7 +70,18 @@ void main() {
         for (final t in template.tabel)
           for (final b in t.baris) l10n.lkAsliStatusJudul(t.judul, b.label),
       ];
-      expect(k.map((e) => e.judul), [...titik, 'Kondisi lingkungan']);
+      expect(k.map((e) => e.judul), titik);
+
+      // Isian lingkungan di kartu yang sama dengan titik pertama (PNG k4-1),
+      // berlabel dari l10n.
+      final akhir = k.first.baris.skip(k.first.baris.length - 4).toList();
+      expect(akhir.map((b) => b.label), [
+        'Suhu awal',
+        'RH awal',
+        'Suhu akhir',
+        'RH akhir',
+      ]);
+      expect(akhir.first.teks, '24,0');
     });
 
     test('baris: kolom pertama "Ulang n", kolom lain "{label} n"; teks hanya '

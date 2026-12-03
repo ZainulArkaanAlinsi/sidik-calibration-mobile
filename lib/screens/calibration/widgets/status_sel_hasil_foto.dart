@@ -323,23 +323,34 @@ List<KelompokStatusSel> susunKelompokStatusSel({
     for (final b in hasil.isian)
       if (status[kunciPotonganIsian(b.isian.kode)] case final s?)
         (
-          label: _labelKode(b.isian.kode),
+          label: _labelIsian(l10n, b.isian.kode),
           teks: teksTampil(b.bacaan.teks, s),
           status: s,
         ),
   ];
+  // Isian lingkungan masuk kartu yang SAMA dengan titik pertama, di bawah
+  // sel tabel (susunan PNG k4-1/k4-2 yang disetujui). Tanpa sel tabel sama
+  // sekali: satu kartu sendiri berjudul kondisi lingkungan.
   if (isian.isNotEmpty) {
-    keluar.add((judul: l10n.lkAsliKondisiLingkungan, baris: isian));
+    if (keluar.isEmpty) {
+      keluar.add((judul: l10n.lkAsliKondisiLingkungan, baris: isian));
+    } else {
+      final pertama = keluar.first;
+      keluar[0] = (judul: pertama.judul, baris: [...pertama.baris, ...isian]);
+    }
   }
 
   return keluar;
 }
 
-/// `suhu_awal` → `Suhu awal`.
-String _labelKode(String kode) {
-  final t = kode.replaceAll('_', ' ').trim();
-  return t.isEmpty ? kode : t[0].toUpperCase() + t.substring(1);
-}
+/// Label isian lingkungan dari l10n; kode yang belum dikenal tampil apa adanya.
+String _labelIsian(AppLocalizations l10n, String kode) => switch (kode) {
+  'suhu_awal' => l10n.lkAsliIsianSuhuAwal,
+  'kelembaban_awal' => l10n.lkAsliIsianKelembabanAwal,
+  'suhu_akhir' => l10n.lkAsliIsianSuhuAkhir,
+  'kelembaban_akhir' => l10n.lkAsliIsianKelembabanAkhir,
+  _ => kode,
+};
 
 /// Lembar bawah berisi [StatusSelHasilFoto]. Hanya tampilan; ditutup dengan
 /// geser/ketuk di luar.
@@ -351,10 +362,10 @@ Future<void> tampilkanStatusSelHasilFoto(
   context: context,
   isScrollControlled: true,
   backgroundColor: PaletLab.latar,
-  builder: (_) => SafeArea(
+  builder: (lembar) => SafeArea(
     child: ConstrainedBox(
       constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.9,
+        maxHeight: MediaQuery.sizeOf(lembar).height * 0.9,
       ),
       child: SingleChildScrollView(
         child: StatusSelHasilFoto(

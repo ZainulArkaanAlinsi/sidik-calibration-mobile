@@ -17,10 +17,9 @@ import 'package:sidik_calibration/services/status_sel_asli.dart';
 /// PNG tampilan status per sel (K4) dari widget ASLI di `lib/`
 /// ([StatusSelHasilFoto]).
 ///
-/// - k4-1, k4-2: tampilan yang DISETUJUI pemilik 3 Des 2026 (dibuat ulang dari
-///   widget asli untuk pembanding).
-/// - k4-3, k4-4: USULAN penempatan, menunggu persetujuan: lembar bawah yang
-///   terbuka sendiri saat cadangan grid, dan snackbar "Lihat status".
+/// k4-1..k4-4 disetujui pemilik 3 Des 2026: status per sel, banner cadangan
+/// grid, lembar bawah yang terbuka sendiri saat cadangan grid, dan snackbar
+/// "Lihat status". Dibuat ulang dari widget asli untuk pembanding.
 ///
 /// Menulis berkas hanya bila env `SIDIK_PNG_DIR` disetel:
 ///

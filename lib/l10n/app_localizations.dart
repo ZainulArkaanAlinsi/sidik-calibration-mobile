@@ -18079,6 +18079,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'position from table lines'**
   String get lkAsliAlasanGeometriCadangan;
+
+  /// No description provided for @lkAsliIsianSuhuAwal.
+  ///
+  /// In en, this message translates to:
+  /// **'Temp. start'**
+  String get lkAsliIsianSuhuAwal;
+
+  /// No description provided for @lkAsliIsianKelembabanAwal.
+  ///
+  /// In en, this message translates to:
+  /// **'RH start'**
+  String get lkAsliIsianKelembabanAwal;
+
+  /// No description provided for @lkAsliIsianSuhuAkhir.
+  ///
+  /// In en, this message translates to:
+  /// **'Temp. end'**
+  String get lkAsliIsianSuhuAkhir;
+
+  /// No description provided for @lkAsliIsianKelembabanAkhir.
+  ///
+  /// In en, this message translates to:
+  /// **'RH end'**
+  String get lkAsliIsianKelembabanAkhir;
 }
 
 class _AppLocalizationsDelegate

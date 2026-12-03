@@ -10662,4 +10662,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lkAsliAlasanGeometriCadangan => 'position from table lines';
+
+  @override
+  String get lkAsliIsianSuhuAwal => 'Temp. start';
+
+  @override
+  String get lkAsliIsianKelembabanAwal => 'RH start';
+
+  @override
+  String get lkAsliIsianSuhuAkhir => 'Temp. end';
+
+  @override
+  String get lkAsliIsianKelembabanAkhir => 'RH end';
 }
