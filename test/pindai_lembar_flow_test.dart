@@ -10,6 +10,7 @@ import 'package:image/image.dart' as img;
 import 'package:sidik_calibration/core/theme/app_theme.dart';
 import 'package:sidik_calibration/core/theme/beku_lembar_kerja.dart';
 import 'package:sidik_calibration/l10n/app_localizations.dart';
+import 'package:sidik_calibration/models/bacaan_lembar_awan.dart';
 import 'package:sidik_calibration/models/equipment_lookup.dart';
 import 'package:sidik_calibration/models/worksheet_template.dart';
 import 'package:sidik_calibration/providers/auth_provider.dart';
@@ -19,6 +20,7 @@ import 'package:sidik_calibration/providers/history_provider.dart';
 import 'package:sidik_calibration/providers/jam_provider.dart';
 import 'package:sidik_calibration/providers/kesiapan_pindai_lembar_provider.dart';
 import 'package:sidik_calibration/providers/lembar_kerja_provider.dart';
+import 'package:sidik_calibration/providers/pindai_lembar_awan_provider.dart';
 import 'package:sidik_calibration/providers/sumber_foto_provider.dart';
 import 'package:sidik_calibration/providers/worksheet_scan_provider.dart';
 import 'package:sidik_calibration/screens/calibration/foto_review_screen.dart';
@@ -39,6 +41,7 @@ import 'package:sidik_calibration/services/mock_auth_service.dart';
 import 'package:sidik_calibration/services/pembaca_halaman.dart';
 import 'package:sidik_calibration/services/pembaca_sel.dart';
 import 'package:sidik_calibration/services/photo_source.dart';
+import 'package:sidik_calibration/services/pindai_lembar_awan_service.dart';
 import 'package:sidik_calibration/services/room_service.dart';
 import 'package:sidik_calibration/services/standard_service.dart';
 import 'package:sidik_calibration/services/token_storage.dart';
@@ -1311,4 +1314,105 @@ void main() {
       expect(uji.sumber.jumlahAmbil, 0);
     });
   });
+
+  // Jalur UTAMA sejak 4 Des 2026: pembaca awan (`POST /v1/pindai-lembar`).
+  group(
+    'pembaca awan: nama alat membuka jenis tanpa dialog dan tanpa ML Kit',
+    () {
+      Future<_Uji> pasangAwan(
+        WidgetTester tester,
+        BacaanLembarAwan? awan, {
+        PembacaHalaman? pembaca,
+      }) async {
+        final uji = _Uji(
+          daftar: _daftar(),
+          pembaca: pembaca,
+          mesin: _MesinPalsu(),
+        );
+        tester.view.physicalSize = const Size(900, 3200);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              ...uji.overrides,
+              pembacaAwanAktifProvider.overrideWithValue(true),
+              bacaLembarAwanProvider.overrideWithValue(
+                (jpeg, {petunjukAlat}) async => (
+                  bacaan: awan,
+                  galat: awan == null
+                      ? const GalatPembacaAwan(
+                          JenisGalatAwan.tidakAktif,
+                          status: 503,
+                        )
+                      : null,
+                ),
+              ),
+            ],
+            child: MaterialApp(
+              theme: AppTheme.light,
+              locale: const Locale('id'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: const Scaffold(body: TombolPindaiLembar()),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 700));
+        await tester.pumpAndSettle();
+
+        return uji;
+      }
+
+      testWidgets('kode bersama 0504 + nama "OVEN": lembar Oven terbuka, tanpa '
+          'lembar pilihan, ML Kit tidak dibuat; identitas dari awan', (
+        tester,
+      ) async {
+        final uji = await pasangAwan(
+          tester,
+          BacaanLembarAwan.fromJson({
+            'data': {
+              'nama_alat': 'OVEN',
+              'judul': 'Calibration Worksheet',
+              'identitas': [
+                {'label': 'Merk', 'nilai': 'Memmert', 'ragu': false},
+                {
+                  'label': 'Serial Number',
+                  'nilai': 'B 2140 0512',
+                  'ragu': false,
+                },
+              ],
+              'tabel': <Object>[],
+              'model': 'uji',
+              'durasi_ms': 1,
+            },
+          }),
+        );
+        await _pindai(tester);
+
+        expect(_adaSheetJenis(), isFalse);
+        expect(_adaLembar(), isTrue);
+        expect(_lembar(tester).profil, 'oven');
+        expect(
+          uji.pembacaDibuat,
+          0,
+          reason: 'awan cukup: ML Kit tidak dipakai',
+        );
+        expect(_lembar(tester).dariFoto!.identitas.merk, 'Memmert');
+        expect(_lembar(tester).dariFoto!.identitas.seri, 'B 2140 0512');
+      });
+
+      testWidgets('awan 503: cadangan ML Kit seperti sebelumnya', (
+        tester,
+      ) async {
+        final pembaca = _PembacaPutaran([_kakiPh]);
+        final uji = await pasangAwan(tester, null, pembaca: pembaca);
+        await _pindai(tester);
+
+        expect(uji.pembacaDibuat, greaterThan(0));
+        expect(_adaLembar(), isTrue);
+        expect(_lembar(tester).profil, 'ph_meter');
+      });
+    },
+  );
 }

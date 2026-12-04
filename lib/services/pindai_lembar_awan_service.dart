@@ -1,0 +1,245 @@
+import 'dart:isolate';
+import 'dart:typed_data';
+
+import 'package:image/image.dart' as img;
+
+import '../models/bacaan_lembar_awan.dart';
+import 'api_client.dart';
+import 'auth_service.dart' show ApiException, AuthException, KoneksiException;
+
+/// Klien `POST /v1/pindai-lembar`: foto lembar kerja UTUH dikirim ke server
+/// Sidik, server meneruskannya ke Gemini (keputusan pemilik 4 Des 2026; kunci
+/// API hanya di server, tidak ada URL/kunci Google di aplikasi).
+///
+/// Jalur ini UTAMA untuk mengisi lembar dari foto; ML Kit di HP tetap
+/// CADANGAN. Gagal apa pun (fitur dimatikan 503, Gemini gagal 502, offline,
+/// timeout, jawaban rusak) = jatuh ke ML Kit tanpa dialog
+/// ([bacaLembarAwanAman] tidak pernah melempar).
+///
+/// Foto: dikecilkan dulu (sisi panjang [sisiPanjangAwan] px, JPEG mutu
+/// [mutuJpegAwan]) di isolate latar, dikirim dari memori (tanpa berkas
+/// sementara), tidak disimpan, tidak dicatat.
+const pathPindaiLembar = '/v1/pindai-lembar';
+
+/// Sisi panjang foto yang diunggah. Tulisan tangan di sel lembar A4 masih
+/// belasan piksel tingginya di 2000 px; di atas itu hanya menambah unggahan.
+const sisiPanjangAwan = 2000;
+
+/// Mutu JPEG unggahan.
+const mutuJpegAwan = 85;
+
+/// Batas tunggu. Gemini butuh belasan detik untuk satu halaman; sinyal
+/// lapangan lambat. Lewat batas = cadangan ML Kit.
+const batasTungguAwan = Duration(seconds: 45);
+
+/// Kenapa pembaca awan tidak dipakai.
+enum JenisGalatAwan {
+  /// Dimatikan di klien (`pembacaAwanAktifProvider`, mis. di bawah
+  /// `flutter test`): tidak ada yang dikirim, tidak dicatat.
+  dimatikan,
+
+  /// 503 `pembaca_awan_tidak_aktif` (atau fitur dimatikan).
+  tidakAktif,
+
+  /// 502 `pembaca_awan_gagal`.
+  gagal,
+
+  /// Server tidak terjangkau / timeout.
+  offline,
+
+  /// Belum login (tanpa token): tidak dikirim sama sekali.
+  tanpaToken,
+
+  /// Jawaban 200 yang tidak memuat apa pun yang bisa dipakai.
+  jawabanKosong,
+
+  /// Galat lain (4xx, foto rusak, ...).
+  lain,
+}
+
+class GalatPembacaAwan implements Exception {
+  const GalatPembacaAwan(this.jenis, {this.status, this.kode});
+
+  final JenisGalatAwan jenis;
+  final int? status;
+  final String? kode;
+
+  /// Petakan galat klien HTTP ke jenisnya.
+  static GalatPembacaAwan dari(Object e) {
+    if (e is GalatPembacaAwan) return e;
+    if (e is KoneksiException) {
+      return const GalatPembacaAwan(JenisGalatAwan.offline);
+    }
+    if (e is ApiException) {
+      final kode = e.body['kode'] is String ? e.body['kode'] as String : null;
+      final jenis = switch ((e.status, kode)) {
+        (_, 'pembaca_awan_tidak_aktif') ||
+        (_, 'fitur_dimatikan') => JenisGalatAwan.tidakAktif,
+        (_, 'pembaca_awan_gagal') => JenisGalatAwan.gagal,
+        (503, _) => JenisGalatAwan.tidakAktif,
+        (502, _) || (504, _) => JenisGalatAwan.gagal,
+        _ => JenisGalatAwan.lain,
+      };
+
+      return GalatPembacaAwan(jenis, status: e.status, kode: kode);
+    }
+    if (e is AuthException) {
+      return const GalatPembacaAwan(JenisGalatAwan.offline);
+    }
+
+    return const GalatPembacaAwan(JenisGalatAwan.lain);
+  }
+
+  @override
+  String toString() => 'GalatPembacaAwan(${jenis.name}, $status, $kode)';
+}
+
+abstract class PindaiLembarAwanService {
+  /// Kirim [jpeg] (SUDAH dikecilkan) ke server. Melempar galat klien HTTP apa
+  /// adanya; pemanggil biasa memakai [bacaLembarAwanAman].
+  Future<BacaanLembarAwan> baca(
+    String token, {
+    required Uint8List jpeg,
+    String? petunjukAlat,
+  });
+}
+
+class ApiPindaiLembarAwanService implements PindaiLembarAwanService {
+  ApiPindaiLembarAwanService(this._api);
+
+  final ApiClient _api;
+
+  @override
+  Future<BacaanLembarAwan> baca(
+    String token, {
+    required Uint8List jpeg,
+    String? petunjukAlat,
+  }) async {
+    final petunjuk = petunjukAlat?.trim();
+    // Tidak diulang otomatis: tiap panggilan memakai jatah Gemini.
+    final json = await _api.unggahBanyak(
+      pathPindaiLembar,
+      token: token,
+      timeout: batasTungguAwan,
+      body: {
+        if (petunjuk != null && petunjuk.isNotEmpty) 'petunjuk_alat': petunjuk,
+      },
+      berkas: {'foto': (namaBerkas: 'lembar.jpg', isi: jpeg)},
+    );
+
+    return BacaanLembarAwan.fromJson(json);
+  }
+}
+
+/// Tiruan untuk mode mock & test. Bawaannya meniru server yang fiturnya mati
+/// (503), jadi alur teruji jatuh ke ML Kit.
+class MockPindaiLembarAwanService implements PindaiLembarAwanService {
+  MockPindaiLembarAwanService({this.hasil, this.galat});
+
+  final BacaanLembarAwan? hasil;
+  final Object? galat;
+
+  /// Petunjuk alat tiap panggilan (urut).
+  final List<String?> petunjukDiterima = [];
+
+  @override
+  Future<BacaanLembarAwan> baca(
+    String token, {
+    required Uint8List jpeg,
+    String? petunjukAlat,
+  }) async {
+    petunjukDiterima.add(petunjukAlat);
+    final g = galat;
+    if (g != null) throw g;
+    final h = hasil;
+    if (h != null) return h;
+
+    throw const ApiException(
+      'Pembaca awan tidak aktif.',
+      status: 503,
+      body: {'kode': 'pembaca_awan_tidak_aktif'},
+    );
+  }
+}
+
+/// Hasil [bacaLembarAwanAman]: [bacaan] terisi, ATAU [galat] terisi.
+typedef HasilBacaAwan = ({BacaanLembarAwan? bacaan, GalatPembacaAwan? galat});
+
+/// Kecilkan, kirim, urai — TIDAK PERNAH melempar. `bacaan == null` = pemanggil
+/// memakai ML Kit (tanpa dialog).
+///
+/// [kecilkan] disuntik hanya oleh test (bawaannya [kecilkanFotoAwanDiIsolate]).
+Future<HasilBacaAwan> bacaLembarAwanAman({
+  required PindaiLembarAwanService service,
+  required Future<String?> Function() bacaToken,
+  required Uint8List jpeg,
+  String? petunjukAlat,
+  Future<Uint8List> Function(Uint8List jpeg)? kecilkan,
+}) async {
+  try {
+    final String? token;
+    try {
+      token = await bacaToken();
+    } catch (_) {
+      return (
+        bacaan: null,
+        galat: const GalatPembacaAwan(JenisGalatAwan.tanpaToken),
+      );
+    }
+    if (token == null || token.isEmpty) {
+      return (
+        bacaan: null,
+        galat: const GalatPembacaAwan(JenisGalatAwan.tanpaToken),
+      );
+    }
+
+    final kecil = await (kecilkan ?? kecilkanFotoAwanDiIsolate)(jpeg);
+    final bacaan = await service.baca(
+      token,
+      jpeg: kecil,
+      petunjukAlat: petunjukAlat,
+    );
+    if (bacaan.tabel.isEmpty &&
+        bacaan.identitas.isEmpty &&
+        bacaan.namaAlat == null &&
+        bacaan.judul == null) {
+      return (
+        bacaan: null,
+        galat: const GalatPembacaAwan(JenisGalatAwan.jawabanKosong),
+      );
+    }
+
+    return (bacaan: bacaan, galat: null);
+  } catch (e) {
+    return (bacaan: null, galat: GalatPembacaAwan.dari(e));
+  }
+}
+
+/// [kecilkanFotoAwan] di isolate latar (decode foto kamera 4200 px berat).
+Future<Uint8List> kecilkanFotoAwanDiIsolate(Uint8List jpeg) =>
+    Isolate.run(() => kecilkanFotoAwan(jpeg));
+
+/// Foto kamera -> JPEG tegak (EXIF dipanggang), sisi panjang paling banyak
+/// [sisiPanjangAwan], mutu [mutuJpegAwan]. Foto yang sudah lebih kecil tidak
+/// dibesarkan. Melempar [FormatException] bila bukan citra.
+Uint8List kecilkanFotoAwan(Uint8List jpeg) {
+  final asli = img.decodeImage(jpeg);
+  if (asli == null) throw const FormatException('foto tidak terbaca');
+  var citra = img.bakeOrientation(asli);
+  final panjang = citra.width >= citra.height ? citra.width : citra.height;
+  if (panjang > sisiPanjangAwan) {
+    citra = citra.width >= citra.height
+        ? img.copyResize(
+            citra,
+            width: sisiPanjangAwan,
+            interpolation: img.Interpolation.average,
+          )
+        : img.copyResize(
+            citra,
+            height: sisiPanjangAwan,
+            interpolation: img.Interpolation.average,
+          );
+  }
+
+  return Uint8List.fromList(img.encodeJpg(citra, quality: mutuJpegAwan));
+}
