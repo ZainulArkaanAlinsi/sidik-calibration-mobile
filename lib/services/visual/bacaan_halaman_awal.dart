@@ -37,3 +37,13 @@ void tempelBacaanAwan(Uint8List jpeg, BacaanLembarAwan b) =>
 
 BacaanLembarAwan? ambilBacaanAwan(Uint8List? jpeg) =>
     jpeg == null ? null : _bacaanAwan[jpeg];
+
+/// Penanda "pembaca awan SUDAH dicoba untuk foto ini" (berhasil atau gagal).
+/// Beranda yang gagal (502/429/timeout) menandainya, jadi lembar kerja tidak
+/// mengunggah foto yang sama lagi dan langsung memakai ML Kit.
+final _awanDicoba = Expando<bool>('awanDicoba');
+
+void tandaiAwanDicoba(Uint8List jpeg) => _awanDicoba[jpeg] = true;
+
+bool awanSudahDicoba(Uint8List? jpeg) =>
+    jpeg != null && (_awanDicoba[jpeg] ?? false);

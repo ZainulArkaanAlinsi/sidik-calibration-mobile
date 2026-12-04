@@ -28,9 +28,13 @@ const sisiPanjangAwan = 2000;
 /// Mutu JPEG unggahan.
 const mutuJpegAwan = 85;
 
-/// Batas tunggu. Gemini butuh belasan detik untuk satu halaman; sinyal
-/// lapangan lambat. Lewat batas = cadangan ML Kit.
-const batasTungguAwan = Duration(seconds: 45);
+/// Batas tunggu klien. Server memberi Gemini batas 30 detik per panggilan dan
+/// mencoba ulang SEKALI hanya untuk 429/5xx (bukan timeout), jadi jawaban
+/// server paling lambat ~65 detik (2 x 30 detik + jeda). Klien menunggu 75
+/// detik supaya tidak menyerah lebih dulu sementara server masih bekerja
+/// (jatah Gemini tetap terpakai); sisanya untuk unggah di sinyal lapangan.
+/// Lewat batas = cadangan ML Kit.
+const batasTungguAwan = Duration(seconds: 75);
 
 /// Kenapa pembaca awan tidak dipakai.
 enum JenisGalatAwan {
@@ -43,6 +47,9 @@ enum JenisGalatAwan {
 
   /// 502 `pembaca_awan_gagal`.
   gagal,
+
+  /// 429: batas permintaan server/Gemini terlampaui. Tidak diulang di klien.
+  terlaluSering,
 
   /// Server tidak terjangkau / timeout.
   offline,
@@ -76,6 +83,7 @@ class GalatPembacaAwan implements Exception {
         (_, 'pembaca_awan_tidak_aktif') ||
         (_, 'fitur_dimatikan') => JenisGalatAwan.tidakAktif,
         (_, 'pembaca_awan_gagal') => JenisGalatAwan.gagal,
+        (429, _) => JenisGalatAwan.terlaluSering,
         (503, _) => JenisGalatAwan.tidakAktif,
         (502, _) || (504, _) => JenisGalatAwan.gagal,
         _ => JenisGalatAwan.lain,

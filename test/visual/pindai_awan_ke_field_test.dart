@@ -229,6 +229,31 @@ void main() {
     expect(find.byType(BottomSheet), findsNothing);
   });
 
+  testWidgets('beranda gagal (502): lembar TIDAK mengunggah ulang, langsung '
+      'ML Kit', (tester) async {
+    final png = Uint8List.fromList(
+      img.encodePng(img.Image(width: 40, height: 30)),
+    );
+    // Yang dikerjakan beranda sesudah percobaan awan yang gagal.
+    tandaiAwanDicoba(png);
+    var dipanggil = 0;
+    final r = await jalankan(
+      tester,
+      isian: lembar(),
+      bita: png,
+      awan: () {
+        dipanggil++;
+        return (
+          bacaan: null,
+          galat: const GalatPembacaAwan(JenisGalatAwan.gagal, status: 502),
+        );
+      },
+    );
+    expect(dipanggil, 0);
+    expect(r.halaman.dipanggil, greaterThan(0), reason: 'ML Kit dipakai');
+    expect(find.byType(AlertDialog), findsNothing);
+  });
+
   testWidgets('bacaan awan dari beranda dipakai ulang: tanpa unggah kedua', (
     tester,
   ) async {

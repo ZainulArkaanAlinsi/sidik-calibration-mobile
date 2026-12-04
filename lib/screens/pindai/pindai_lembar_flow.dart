@@ -623,6 +623,8 @@ Future<_Pengenalan?> _ambilDanKenali({
     } finally {
       if (navigator.mounted) navigator.pop(); // tutup dialog progres
     }
+    // Berhasil atau gagal: lembar kerja tidak mengunggah foto ini lagi.
+    tandaiAwanDicoba(bita);
   }
   if (awan != null) {
     tempelBacaanAwan(bita, awan);

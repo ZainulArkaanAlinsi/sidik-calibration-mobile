@@ -436,6 +436,17 @@ void main() {
       expect(r.galat!.jenis, JenisGalatAwan.gagal);
     });
 
+    test('429 terlalu sering', () async {
+      final r = await baca(
+        MockPindaiLembarAwanService(
+          galat: const ApiException('sering', status: 429),
+        ),
+        token: 't',
+      );
+      expect(r.bacaan, isNull);
+      expect(r.galat!.jenis, JenisGalatAwan.terlaluSering);
+    });
+
     test('offline / timeout', () async {
       final r = await baca(
         MockPindaiLembarAwanService(

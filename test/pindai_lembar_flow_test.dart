@@ -1323,11 +1323,17 @@ void main() {
         WidgetTester tester,
         BacaanLembarAwan? awan, {
         PembacaHalaman? pembaca,
+        GalatPembacaAwan galat = const GalatPembacaAwan(
+          JenisGalatAwan.tidakAktif,
+          status: 503,
+        ),
+        bool pakaiMesinPalsu = true,
+        void Function()? dipanggil,
       }) async {
         final uji = _Uji(
           daftar: _daftar(),
           pembaca: pembaca,
-          mesin: _MesinPalsu(),
+          mesin: pakaiMesinPalsu ? _MesinPalsu() : null,
         );
         tester.view.physicalSize = const Size(900, 3200);
         tester.view.devicePixelRatio = 1.0;
@@ -1337,17 +1343,13 @@ void main() {
             overrides: [
               ...uji.overrides,
               pembacaAwanAktifProvider.overrideWithValue(true),
-              bacaLembarAwanProvider.overrideWithValue(
-                (jpeg, {petunjukAlat}) async => (
-                  bacaan: awan,
-                  galat: awan == null
-                      ? const GalatPembacaAwan(
-                          JenisGalatAwan.tidakAktif,
-                          status: 503,
-                        )
-                      : null,
-                ),
-              ),
+              bacaLembarAwanProvider.overrideWithValue((
+                jpeg, {
+                petunjukAlat,
+              }) async {
+                dipanggil?.call();
+                return (bacaan: awan, galat: awan == null ? galat : null);
+              }),
             ],
             child: MaterialApp(
               theme: AppTheme.light,
@@ -1412,6 +1414,26 @@ void main() {
         expect(uji.pembacaDibuat, greaterThan(0));
         expect(_adaLembar(), isTrue);
         expect(_lembar(tester).profil, 'ph_meter');
+      });
+
+      testWidgets('beranda 502: lembar yang dibuka TIDAK mengunggah ulang '
+          '(langsung ML Kit)', (tester) async {
+        var panggilan = 0;
+        final pembaca = _PembacaPutaran([_kakiPh]);
+        await pasangAwan(
+          tester,
+          null,
+          pembaca: pembaca,
+          galat: const GalatPembacaAwan(JenisGalatAwan.gagal, status: 502),
+          pakaiMesinPalsu: false,
+          dipanggil: () => panggilan++,
+        );
+        await _pindai(tester);
+        expect(_adaLembar(), isTrue);
+        expect(panggilan, 1, reason: 'hanya beranda');
+        // Lembar membaca foto yang sama sendiri: beri waktu jalurnya selesai.
+        await _tunggu(tester, () => _adaSnack(), maks: 60);
+        expect(panggilan - 1, 0, reason: 'lembar tidak memanggil awan lagi');
       });
     },
   );

@@ -397,7 +397,11 @@ Future<HasilBacaAsli?> _bacaDariAwan({
   required WorksheetTemplate template,
 }) async {
   var awan = ambilBacaanAwan(bita);
-  if (awan == null && ref.read(pembacaAwanAktifProvider)) {
+  // Beranda sudah mencoba dan gagal (502/429/timeout): jangan unggah ulang.
+  if (awan == null &&
+      !awanSudahDicoba(bita) &&
+      ref.read(pembacaAwanAktifProvider)) {
+    tandaiAwanDicoba(bita);
     final l10n = AppLocalizations.of(context);
     final navigator = Navigator.of(context);
     _tampilkanProgres(context, l10n);
