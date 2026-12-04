@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../models/worksheet_template.dart';
+import '../../providers/catatan_identifikasi_provider.dart';
 import '../../providers/kesiapan_pindai_lembar_provider.dart';
 import '../../providers/sumber_foto_provider.dart';
 import '../../providers/worksheet_scan_provider.dart';
@@ -23,15 +24,13 @@ import '../../services/pembaca_halaman.dart'
     show PembacaHalaman, sapuBerkasPindaiLama;
 import '../../services/pembaca_sel.dart' show PembacaSel;
 import '../../services/urutan_kertas.dart';
-import '../../services/vonis_sel_foto.dart';
+import '../../services/visual/tetapkan_isi_sel.dart' show StatusIsiSel;
 import '../../services/pesan_galat_pindai.dart';
 import '../../services/peta_tabel_foto.dart' show SelTabelFoto;
 import '../../services/potong_sel_foto.dart' show decodeFotoDiIsolate;
-import '../../services/status_sel_asli.dart';
 import '../../widgets/dialog_foto_ulang.dart';
 import '../../widgets/konfirmasi_foto_tertinggal.dart';
 import 'lembar_kerja_state.dart';
-import 'widgets/status_sel_hasil_foto.dart';
 
 /// Batas sisi foto lembar asli (px) — lihat komentar di [pindaiFormulirAsli].
 const batasSisiFotoAsli = 4200;
@@ -485,14 +484,16 @@ Future<int> _pindaiSekali({
   // atas dan TIDAK ikut masuk; yang masuk ditandai "perlu dicek" di lembar dan
   // tidak pernah hijau (`terapkanHasilFotoAsli` / `terapkanIsianFotoAsli`).
   //
-  // Bacaan yang vonisnya MERAH (keyakinan < 0,70) juga tidak masuk: "sel kosong
-  // tetap kosong" lebih aman daripada angka yang tidak bisa dipercaya. Keyakinan
-  // `null` (ML Kit tidak melapor) = tidakDiketahui → tetap masuk sebagai usulan.
+  // Nilai RAGU (keyakinan rendah, huruf mirip digit dinormalkan, tulisan
+  // keluar kotak, pengganti coretan) TETAP masuk bila bukti visualnya
+  // membentuk satu angka yang lolos format dan batas sel (Part 7/11 pemilik,
+  // 4 Des 2026): field itu sendiri yang menandainya (keyakinan dibawa ke
+  // `BacaanMesin`, di bawah ambang kuning). Yang tidak bisa dijadikan satu
+  // angka sudah kosong di atas: field dibiarkan dan nilai lama TIDAK ditimpa
+  // (`terapkanHasilFotoAsli` tidak pernah menimpa kotak yang sudah terisi).
   final disetujui = [
     for (final s in sel)
-      if (s.teks.trim().isNotEmpty &&
-          NilaiVonisFoto.dari(s.keyakinan).nilainyaDitampilkan)
-        s,
+      if (s.teks.trim().isNotEmpty) s,
   ];
 
   final tabelDisetujui =
@@ -535,36 +536,8 @@ Future<int> _pindaiSekali({
       isian.terapkanHasilFotoAsli(tabelDisetujui) +
       isian.terapkanIsianFotoAsli(isianDisetujui);
 
-  // Status per sel (K4): hanya tampilan, lembar sudah diisi di atas. Sel yang
-  // tidak punya tempat mendarat di lembar tidak ikut, sama dengan di atas.
-  final geometriCadangan = hasil.geometriDariGrid;
-  final kelompok = susunKelompokStatusSel(
-    l10n: l10n,
-    template: template,
-    hasil: hasil,
-    status: statusSelDariHasilBaca(
-      hasil,
-      putusanAturan: putusan,
-      wajarIsian: wajarIsianLingkungan,
-    ),
-    boleh: (s) => isian.alamatFotoAsliAda(
-      s.tabelId,
-      s.barisKe,
-      s.repeatNo,
-      tahap: s.tahap,
-    ),
-  );
-  void bukaStatus() {
-    if (!context.mounted) return;
-    unawaited(
-      tampilkanStatusSelHasilFoto(
-        context,
-        kelompok: kelompok,
-        geometriCadangan: geometriCadangan,
-      ),
-    );
-  }
-
+  // Hasil langsung di field lembar; tidak ada lembar status/review terpisah
+  // (Part 12 pemilik, 4 Des 2026). Hanya satu kabar singkat jumlah isian.
   messenger.showSnackBar(
     SnackBar(
       content: Text(
@@ -574,18 +547,23 @@ Future<int> _pindaiSekali({
             ? l10n.lkAsliTerisi(terisi)
             : l10n.lkAsliTerisiCentangManual(terisi),
       ),
-      action: kelompok.isEmpty
-          ? null
-          : SnackBarAction(
-              key: const ValueKey('lihat-status-sel'),
-              label: l10n.lkAsliStatusLihat,
-              onPressed: bukaStatus,
-            ),
     ),
   );
-  // Halaman diratakan dari garis tabel: teknisi WAJIB tahu sebelum memeriksa
-  // lembar, jadi lembar bawah status (dengan banner) terbuka sendiri.
-  if (geometriCadangan && kelompok.isNotEmpty) bukaStatus();
+
+  // Ukuran kerja (angka saja, tanpa teks/citra) ke catatan lokal HP.
+  unawaited(
+    ref
+        .read(catatanIdentifikasiLembarProvider)
+        .tulis('baca_otomatis', template.templateId, {
+          ...hasil.ukur.keJson(),
+          'terisi': terisi,
+          'status': {
+            for (final st in StatusIsiSel.values)
+              st.name: hasil.statusIsi.values.where((v) => v == st).length,
+          },
+        })
+        .then<void>((_) {}, onError: (Object _) {}),
+  );
 
   return terisi;
 }

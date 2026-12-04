@@ -23,6 +23,10 @@ import 'pembaca_sel.dart'
     show BacaanSel, PembacaSel, PembacaSelBerformat, PembacaSelMesin;
 import 'pindai_lembar.dart';
 import 'registrasi_jangkar_teks.dart';
+import 'ocr_angka/pagar_tinta.dart' show PagarTinta;
+import 'visual/bacaan_halaman_awal.dart';
+import 'visual/rapikan_sel.dart';
+import 'visual/tetapkan_isi_sel.dart';
 
 /// Kenapa pindai formulir ASLI berhenti sebelum sampai server.
 ///
@@ -143,7 +147,16 @@ class HasilBacaAsli {
     this.dicoret = const {},
     this.pemotongGagal = false,
     this.geometriDariGrid = false,
+    this.statusIsi = const {},
+    this.ukur = UkurPindaiAsli.kosong,
   });
+
+  /// Keadaan isi tiap kotak (kunci sel / [kunciPotonganIsian]): kosong, angka,
+  /// ragu, tak terbaca, dicoret tanpa/dengan pengganti (`tetapkanIsiSel`).
+  final Map<String, StatusIsiSel> statusIsi;
+
+  /// Hitungan kerja dan waktu pindai ini (tanpa isi foto).
+  final UkurPindaiAsli ukur;
 
   final List<SelAsliTerbaca> sel;
 
@@ -206,6 +219,38 @@ class HasilBacaAsli {
   /// (`AlasanStatusSel.geometriCadangan`). Akurasi jalur ini di foto asli
   /// belum terukur.
   final bool geometriDariGrid;
+}
+
+/// Ukuran kerja satu pindai: berapa kali halaman dibaca ML Kit (0 = bacaan
+/// halaman beranda dipakai ulang), berapa potongan sel yang dibaca ML Kit,
+/// berapa sel yang diputuskan dari bacaan halaman, dan durasi per tahap (ms).
+/// Hanya angka; tidak ada teks atau citra.
+class UkurPindaiAsli {
+  const UkurPindaiAsli({
+    this.bacaHalaman = 0,
+    this.bacaSel = 0,
+    this.dariHalaman = 0,
+    this.selDirapikan = 0,
+    this.durasiMs = const {},
+  });
+
+  static const kosong = UkurPindaiAsli();
+
+  final int bacaHalaman;
+  final int bacaSel;
+  final int dariHalaman;
+
+  /// Sel yang sedikitnya satu tepinya ditemukan di garis tabel foto.
+  final int selDirapikan;
+  final Map<String, int> durasiMs;
+
+  Map<String, Object> keJson() => {
+    'baca_halaman': bacaHalaman,
+    'baca_sel': bacaSel,
+    'dari_halaman': dariHalaman,
+    'sel_dirapikan': selDirapikan,
+    'durasi_ms': durasiMs,
+  };
 }
 
 /// Satu foto formulir SIDIK-FM-CAL ASLI → bacaan per sel, SELURUHNYA di HP
@@ -303,6 +348,17 @@ class JalankanPindaiAsli {
     required WorksheetTemplate template,
     Uint8List? jpegAsli,
   }) async {
+    // Bacaan sehalaman dari pengenalan jenis di beranda, ditempel pada byte
+    // JPEG yang SAMA (`tempelBacaanHalaman`): halaman tidak dibaca ML Kit dua
+    // kali untuk satu foto.
+    final bacaanAwal = ambilBacaanHalaman(jpegAsli);
+    final jam = Stopwatch()..start();
+    final durasi = <String, int>{};
+    void tandai(String tahap) {
+      durasi[tahap] =
+          jam.elapsedMilliseconds - durasi.values.fold(0, (a, b) => a + b);
+    }
+
     // Kunci: hasil kompresi (salinan arsip) tidak boleh dibaca OCR.
     pastikanBukanSalinanArsip(citra: foto, jpeg: jpegAsli);
 
@@ -324,9 +380,16 @@ class JalankanPindaiAsli {
     }
 
     // ---- 1. KENALI --------------------------------------------------------
-    final dikenali = await _kenali(foto, template, halamanPt, jpegAsli);
+    final dikenali = await _kenali(
+      foto,
+      template,
+      halamanPt,
+      jpegAsli,
+      bacaanAwal,
+    );
     final citra = dikenali.citra;
     final terbaca = dikenali.terbaca;
+    tandai('kenali');
 
     // ---- 2. RATAKAN -------------------------------------------------------
     final calonJangkar = registrasi.calon(
@@ -445,6 +508,7 @@ class JalankanPindaiAsli {
       :mutu,
       potong: potongMesin,
       :potongGagal,
+      :rapi,
     ) = await _ratakanDanUkurDiIsolate((
       foto: citra,
       templateKeFoto: templateKeFoto,
@@ -453,7 +517,12 @@ class JalankanPindaiAsli {
       mesin: mesinLokal,
       kotakPotong: kotakMesin,
       potongSemua: potongLokal,
+      kotakRapikan: [
+        for (final s in template.selAsli) s.kotak!,
+        for (final i in template.isian) i.kotak!,
+      ],
     ));
+    tandai('ratakan');
     // Pemotong gagal (daftar kosong, [potongGagal]) = sel dibaca dari crop apa
     // adanya oleh jalur lama pembaca; bukan alasan menggugurkan pindai.
     final potongPerSel = <int, HasilPotongSel>{
@@ -475,141 +544,258 @@ class JalankanPindaiAsli {
       throw PindaiAsliGagal(GagalPindaiAsli.mutu, mutu: sebabMutu);
     }
 
-    // ---- 3–4. POTONG & BACA -----------------------------------------------
-    ({double x, double y, double w, double h}) piksel(KotakSel k) => (
-      x: k.x * warp.width,
-      y: k.y * warp.height,
-      w: k.w * warp.width,
-      h: k.h * warp.height,
-    );
+    // ---- 3. STRUKTUR & BUKTI VISUAL ----------------------------------------
+    //
+    // Alamat sel = templat (tabel, baris, Repeat, field: TUJUAN data di
+    // lembar). Batas kotaknya di foto = garis tabel yang terdeteksi ([rapi],
+    // `RapikanSel`), bukan koordinat perkiraan. Isi tiap kotak diputuskan dari
+    // bukti visual (`tetapkanIsiSel`): teks sehalaman yang pusatnya di kotak
+    // itu, tinta di bagian dalam kotak, dan coretan. Potongan sel hanya dibaca
+    // ML Kit bila bukti halaman belum cukup — bukan semua sel.
+    final jumlahSel = template.selAsli.length;
+    final kunciSemua = <String>[
+      for (final s in template.selAsli) s.kunci,
+      for (final i in template.isian) kunciPotonganIsian(i.kode),
+    ];
+    final formatSemua = <AturanFormatSel?>[
+      for (final s in template.selAsli) AturanFormatSel.dari(s.aturan),
+      for (final _ in template.isian) null,
+    ];
+    final batasSemua = <bool Function(double)?>[
+      for (final s in template.selAsli) s.aturan?.lolos,
+      for (final _ in template.isian) null,
+    ];
+    final n = kunciSemua.length;
 
-    // SEL tabel (usulan angka ukur) lalu ISIAN Env./header yang dibuka server.
-    // Kotak centang sengaja TIDAK dibaca: pilihan Thermohygro/Usage Check
-    // menentukan standar yang tercatat, jadi teknisi memilihnya sendiri.
     final gambar = <String, img.Image>{};
-    final gagalDibaca = <String>{};
-
-    // Potong dulu semuanya (murah, `copyCrop` kotak kecil), baru dibaca
-    // [bacaSelSerentak] sekaligus. Hasil dipasangkan menurut INDEKS — urutan
-    // selesai ML Kit tidak pernah menentukan sel mana mendapat bacaan mana.
-    final antrean =
-        <
-          ({
-            String kunci,
-            img.Image potong,
-            AturanFormatSel? format,
-            HasilPotongSel? potongMesin,
-          })
-        >[];
-
-    for (var k = 0; k < template.selAsli.length; k++) {
-      final s = template.selAsli[k];
-      final p = piksel(s.kotak!);
-      final potong = mesin.potongSel(warp, x: p.x, y: p.y, w: p.w, h: p.h);
-
-      gambar[s.kunci] = potong;
-      // Format sel (desimal, boleh negatif) dari templat, hanya dipakai pembaca
-      // berformat (mesin angka); `null` bila templat tidak menyebutnya.
-      antrean.add((
-        kunci: s.kunci,
-        potong: potong,
-        format: AturanFormatSel.dari(s.aturan),
-        potongMesin: potongPerSel[k],
-      ));
+    final tinta = List<bool>.filled(n, true);
+    for (var k = 0; k < n; k++) {
+      final potong = _potong(warp, rapi[k].dalam);
+      gambar[kunciSemua[k]] = potong;
+      tinta[k] = _adaTinta(potong);
     }
 
-    for (final i in template.isian) {
-      final p = piksel(i.kotak!);
-      final potong = mesin.potongSel(warp, x: p.x, y: p.y, w: p.w, h: p.h);
-      final kunci = kunciPotonganIsian(i.kode);
-
-      gambar[kunci] = potong;
-      antrean.add((
-        kunci: kunci,
-        potong: potong,
-        format: null,
-        potongMesin: null,
+    // Teks sehalaman → kanvas perataan (homografi yang SAMA dengan kanvas,
+    // jadi lengkung kertas yang ikut terbawa ke kanvas juga terbawa ke teks).
+    final sx = warp.width / halamanPt.w;
+    final sy = warp.height / halamanPt.h;
+    final elemen = <({String teks, KotakPx kotak, double? keyakinan})>[];
+    for (final t in terbaca) {
+      if (t.teks.trim().isEmpty) continue;
+      final r = t.kotak;
+      final pojok = [
+        fotoKeTemplate.terapkan((x: r.left, y: r.top)),
+        fotoKeTemplate.terapkan((x: r.right, y: r.top)),
+        fotoKeTemplate.terapkan((x: r.right, y: r.bottom)),
+        fotoKeTemplate.terapkan((x: r.left, y: r.bottom)),
+      ];
+      if (pojok.any((p) => p == null)) continue;
+      final xs = [for (final p in pojok) p!.x * sx];
+      final ys = [for (final p in pojok) p!.y * sy];
+      final x0 = xs.reduce(math.min), x1 = xs.reduce(math.max);
+      final y0 = ys.reduce(math.min), y1 = ys.reduce(math.max);
+      elemen.add((
+        teks: t.teks.trim(),
+        kotak: (x: x0, y: y0, w: x1 - x0, h: y1 - y0),
+        keyakinan: t.keyakinan,
       ));
     }
+    // Pemilik tiap elemen = kotak yang memuat PUSATNYA (tulisan yang keluar
+    // kotak tetap milik kotak asalnya).
+    final pemilik = List<int>.filled(elemen.length, -1);
+    for (var j = 0; j < elemen.length; j++) {
+      for (var k = 0; k < n; k++) {
+        if (pusatDiDalam(elemen[j].kotak, rapi[k].luar)) {
+          pemilik[j] = k;
+          break;
+        }
+      }
+    }
+    // Teks cetak templat di kanvas: tidak pernah calon pengganti coretan.
+    final teksCetak = <KotakPx>[
+      for (final j in template.jangkarTeks)
+        (
+          x: j.kotak.x * warp.width,
+          y: j.kotak.y * warp.height,
+          w: j.kotak.w * warp.width,
+          h: j.kotak.h * warp.height,
+        ),
+    ];
+    bool dekat(KotakPx e, KotakPx sel) =>
+        calonPenggantiDekat(e, sel, teksCetak: teksCetak);
 
     final pembacaLokal = pembaca;
-    // Sel bertinta yang tidak punya bacaan (bukan galat baca): lihat
-    // [HasilBacaAsli.gagalDibaca]. Dipisah dari [gagalDibaca] supaya TIDAK ikut
-    // hitungan "semua sel gagal = pengenal mati" di bawah.
     final perluCek = <String>{};
-    // Potongan yang tampak dicoret tidak dibaca sama sekali: tidak ada saran
-    // angka dari coretan (lihat [DeteksiCoretan]). Potongan yang DETEKTORNYA
-    // gagal bukan coretan: dicatat sebagai gagal dibaca dan ikut hitungan
-    // `pembacaMati` di bawah, supaya detektor yang mati total tidak lolos
-    // sebagai formulir kosong tanpa tanda.
+    final gagalDibaca = <String>{};
+
+    // Coretan per kotak (detektor yang sudah ada), lalu per ELEMEN di kotak
+    // yang dicoret: membedakan angka lama yang dibatalkan dari penggantinya.
     final deteksi = await cariCoretanFn(gambar);
     final kunciCoretan = deteksi.coretan;
     final detektorGagal = deteksi.gagal;
-    final bacaan =
-        await petaTerbatas<
-          ({
-            String kunci,
-            img.Image potong,
-            AturanFormatSel? format,
-            HasilPotongSel? potongMesin,
-          }),
-          BacaanSel
-        >(antrean, (a) async {
-          if (kunciCoretan.contains(a.kunci)) {
-            perluCek.add(a.kunci);
+    final elemenDicoret = <int>{};
+    final calonElemen = <String, img.Image>{};
+    for (var k = 0; k < n; k++) {
+      if (!kunciCoretan.contains(kunciSemua[k])) continue;
+      for (var j = 0; j < elemen.length; j++) {
+        if (pemilik[j] == k ||
+            (pemilik[j] == -1 && dekat(elemen[j].kotak, rapi[k].luar))) {
+          calonElemen['el|$j'] = _potong(warp, elemen[j].kotak);
+        }
+      }
+    }
+    if (calonElemen.isNotEmpty) {
+      final d = await cariCoretanFn(calonElemen);
+      for (final kunci in d.coretan) {
+        elemenDicoret.add(int.parse(kunci.substring(3)));
+      }
+    }
+    tandai('struktur');
 
-            return (teks: null, keyakinan: null, didalamKotak: true);
-          }
+    List<ElemenHalaman> milikDari(bool Function(int j) pilih) => [
+      for (var j = 0; j < elemen.length; j++)
+        if (pilih(j))
+          (
+            teks: elemen[j].teks,
+            kotak: elemen[j].kotak,
+            keyakinan: elemen[j].keyakinan,
+            dicoret: elemenDicoret.contains(j),
+          ),
+    ];
 
-          if (detektorGagal.contains(a.kunci)) {
-            // Detektor rusak, bukan coretan: sel tidak dibaca, dicatat gagal.
-            gagalDibaca.add(a.kunci);
+    IsiSel putuskan(int k, BacaanPotongan? bacaanSel) {
+      final dicoret = kunciCoretan.contains(kunciSemua[k]);
 
-            return (teks: null, keyakinan: null, didalamKotak: true);
-          }
+      return tetapkanIsiSel(
+        sel: rapi[k].luar,
+        milik: milikDari((j) => pemilik[j] == k),
+        sekitar: dicoret
+            ? milikDari(
+                (j) => pemilik[j] == -1 && dekat(elemen[j].kotak, rapi[k].luar),
+              )
+            : const [],
+        adaTinta: tinta[k],
+        selDicoret: dicoret,
+        bacaanSel: bacaanSel,
+        format: formatSemua[k],
+        bolehNilai: batasSemua[k],
+      );
+    }
 
-          try {
-            if (pembacaLokal is PembacaSelMesin) {
-              final r = await pembacaLokal.bacaMesin(
-                a.potong,
-                a.potongMesin,
-                a.format,
-              );
-              if (r.perluCekTanpaBacaan) perluCek.add(a.kunci);
+    final keputusan = List<IsiSel?>.filled(n, null);
+    final perluBaca = <int>[];
+    for (var k = 0; k < n; k++) {
+      if (detektorGagal.contains(kunciSemua[k])) {
+        // Detektor rusak, bukan coretan: sel tidak dibaca, dicatat gagal.
+        gagalDibaca.add(kunciSemua[k]);
+        continue;
+      }
+      final r = putuskan(k, null);
+      if (r.butuhBacaSel) {
+        perluBaca.add(k);
+      } else {
+        keputusan[k] = r;
+      }
+    }
+    final dariHalaman = keputusan
+        .where((r) => r != null && r.teks != null)
+        .length;
 
-              return r.bacaan;
-            }
+    // ---- 4. BACA POTONGAN: hanya sel yang butuh -----------------------------
+    // Hasil dipasangkan menurut INDEKS — urutan selesai ML Kit tidak pernah
+    // menentukan sel mana mendapat bacaan mana.
+    final gagalBaca = <int>{};
+    final bacaanPotong = await petaTerbatas<int, BacaanSel>(perluBaca, (
+      k,
+    ) async {
+      final potong = gambar[kunciSemua[k]]!;
+      try {
+        if (pembacaLokal is PembacaSelMesin) {
+          final r = await pembacaLokal.bacaMesin(
+            potong,
+            k < jumlahSel ? potongPerSel[k] : null,
+            formatSemua[k],
+          );
+          if (r.perluCekTanpaBacaan) perluCek.add(kunciSemua[k]);
 
-            return pembacaLokal is PembacaSelBerformat
-                ? await pembacaLokal.bacaBerformat(a.potong, a.format)
-                : await pembacaLokal.baca(a.potong);
-          } on ModulPembacaTeksBelumSiap {
-            // Bukan sel yang gagal: modul ML Kit belum ada. Seluruh pindai
-            // berhenti dengan pesannya sendiri.
-            rethrow;
-          } on LayananGooglePlayTidakSiap {
-            // Sama: tanpa Play Services tidak ada sel yang bisa dibaca.
-            rethrow;
-          } catch (_) {
-            // Satu sel gagal TIDAK menggugurkan sel lain. Sel ini jadi kosong
-            // (tanpa teks karangan, tanpa nol) dan dicatat di [gagalDibaca]
-            // supaya review menandainya MERAH.
-            gagalDibaca.add(a.kunci);
-            return (teks: null, keyakinan: null, didalamKotak: true);
-          }
-        });
+          return r.bacaan;
+        }
 
-    // Semua gagal = pengenalnya mati, bukan kertasnya. Satu layar penuh merah
-    // menyesatkan (seolah fotonya jelek) → pesan galat umum (keputusan
-    // orkestrator, 20 Okt).
-    // Sel dicoret tidak pernah dibaca, jadi tidak ikut dihitung. Sel yang
-    // detektornya gagal TETAP dihitung (ada di [gagalDibaca]).
-    final dibaca = antrean.length - kunciCoretan.length;
-    if (dibaca > 0 && gagalDibaca.length == dibaca) {
+        return pembacaLokal is PembacaSelBerformat
+            ? await pembacaLokal.bacaBerformat(potong, formatSemua[k])
+            : await pembacaLokal.baca(potong);
+      } on ModulPembacaTeksBelumSiap {
+        rethrow;
+      } on LayananGooglePlayTidakSiap {
+        rethrow;
+      } catch (_) {
+        // Satu sel gagal TIDAK menggugurkan sel lain: kosong, dicatat.
+        gagalBaca.add(k);
+
+        return (teks: null, keyakinan: null, didalamKotak: true);
+      }
+    });
+    for (var i = 0; i < perluBaca.length; i++) {
+      final k = perluBaca[i];
+      if (gagalBaca.contains(k)) {
+        gagalDibaca.add(kunciSemua[k]);
+        continue;
+      }
+      final b = bacaanPotong[i];
+      var r = putuskan(k, (teks: b.teks, keyakinan: b.keyakinan));
+      // Tulisan potongan yang menyentuh tepi potongan: tetap usulan, ragu.
+      if (!b.didalamKotak && r.status == StatusIsiSel.angka) {
+        r = (
+          status: StatusIsiSel.ragu,
+          teks: r.teks,
+          keyakinan: r.keyakinan == null
+              ? null
+              : math.min(r.keyakinan!, keyakinanRagu),
+          keluarKotak: true,
+          butuhBacaSel: false,
+        );
+      }
+      keputusan[k] = r;
+    }
+    tandai('baca_sel');
+
+    // Semua yang dicoba gagal = pengenalnya mati, bukan kertasnya — kecuali
+    // halaman sendiri sudah memberi angka.
+    final dicoba = perluBaca.length + detektorGagal.length;
+    final gagalSemua = gagalBaca.length + detektorGagal.length;
+    if (dicoba > 0 && gagalSemua == dicoba && dariHalaman == 0) {
       throw const PindaiAsliGagal(GagalPindaiAsli.pembacaMati);
     }
 
-    final jumlahSel = template.selAsli.length;
+    final statusIsi = <String, StatusIsiSel>{};
+    final bacaan = <BacaanSel>[];
+    final dicoret = <String>{...kunciCoretan};
+    for (var k = 0; k < n; k++) {
+      final r = keputusan[k];
+      if (r == null) {
+        bacaan.add((teks: null, keyakinan: null, didalamKotak: true));
+        continue;
+      }
+      statusIsi[kunciSemua[k]] = r.status;
+      switch (r.status) {
+        case StatusIsiSel.takTerbaca:
+          // Ada tulisan, tidak bisa dijadikan satu angka: field dibiarkan.
+          perluCek.add(kunciSemua[k]);
+        case StatusIsiSel.dicoretTanpaPengganti:
+          dicoret.add(kunciSemua[k]);
+          perluCek.add(kunciSemua[k]);
+        case StatusIsiSel.dicoretDenganPengganti:
+          dicoret.remove(kunciSemua[k]);
+        case StatusIsiSel.kosong || StatusIsiSel.angka || StatusIsiSel.ragu:
+          break;
+      }
+      bacaan.add((
+        teks: r.teks,
+        keyakinan: r.teks == null ? null : r.keyakinan,
+        didalamKotak: true,
+      ));
+    }
+
     final hasil = <SelAsliTerbaca>[
       for (var k = 0; k < jumlahSel; k++)
         (sel: template.selAsli[k], bacaan: bacaan[k]),
@@ -631,10 +817,48 @@ class JalankanPindaiAsli {
       isian: hasilIsian,
       potongan: potongan,
       gagalDibaca: {...gagalDibaca, ...perluCek},
-      dicoret: kunciCoretan,
+      dicoret: dicoret,
       pemotongGagal: potongGagal,
       geometriDariGrid: geometriDariGrid,
+      statusIsi: statusIsi,
+      ukur: UkurPindaiAsli(
+        bacaHalaman: dikenali.bacaHalaman,
+        bacaSel: perluBaca.length,
+        dariHalaman: dariHalaman,
+        selDirapikan: rapi.where((r) => r.garis > 0).length,
+        durasiMs: {...durasi, 'total': jam.elapsedMilliseconds},
+      ),
     );
+  }
+
+  /// Potongan bagian [k] kanvas (dijepit ke dalam citra).
+  static img.Image _potong(img.Image warp, KotakPx k) {
+    final x = k.x.round().clamp(0, warp.width - 1);
+    final y = k.y.round().clamp(0, warp.height - 1);
+    final w = k.w.round().clamp(1, warp.width - x);
+    final h = k.h.round().clamp(1, warp.height - y);
+
+    return img.copyCrop(warp, x: x, y: y, width: w, height: h);
+  }
+
+  /// Ada tinta di bagian dalam sel? Potongan tanpa kontras sama sekali (kertas
+  /// kosong, atau gelap seragam) tidak membuktikan tinta. Hanya membedakan
+  /// "kosong" dari "ada tulisan tetapi tak terbaca"; potongan tetap dibaca.
+  static bool _adaTinta(img.Image p) {
+    var min = 255.0, maks = 0.0, n = 0;
+    final langkah = math.max(1, (p.width * p.height) ~/ 4000);
+    var i = 0;
+    for (final px in p) {
+      if (i++ % langkah != 0) continue;
+      final l = (px.luminanceNormalized * 255).toDouble();
+      if (l < min) min = l;
+      if (l > maks) maks = l;
+      n++;
+    }
+    if (n == 0) return false;
+    if (maks - min < 24) return false;
+
+    return PagarTinta.adaTinta(PagarTinta.ukur(p));
   }
 
   /// Cari orientasi yang membuat formulir ini dikenali dari tulisan cetaknya:
@@ -645,12 +869,20 @@ class JalankanPindaiAsli {
   /// fotonya diputar dulu — kelipatan 90° saja, dipilih dari bentuk fotonya:
   /// foto yang bentuknya sama dengan halaman dicoba 0° lalu 180°, yang
   /// bentuknya beda dicoba 90° lalu 270°. Paling banyak dua kali baca.
-  Future<({img.Image citra, List<TeksTerbaca> terbaca, HasilKenaliTeks kenali})>
+  Future<
+    ({
+      img.Image citra,
+      List<TeksTerbaca> terbaca,
+      HasilKenaliTeks kenali,
+      int bacaHalaman,
+    })
+  >
   _kenali(
     img.Image foto,
     WorksheetTemplate template,
     ({double w, double h}) halamanPt,
     Uint8List? jpegAsli,
+    BacaanHalamanAwal? bacaanAwal,
   ) async {
     // EXIF orientasi harus dipanggang: `decodeImage` membiarkan piksel apa
     // adanya dan cuma mencatat orientasinya. Panggang & putar menyalin seluruh
@@ -681,9 +913,18 @@ class JalankanPindaiAsli {
     };
 
     final halamanLanskap = halamanPt.w >= halamanPt.h;
-    final sudut = halamanLanskap == tegakLanskap
+    final sudutBentuk = halamanLanskap == tegakLanskap
         ? const [0, 180]
         : const [90, 270];
+    // Sudut yang sudah dibaca di beranda dicoba PERTAMA dengan teksnya sendiri
+    // (bingkai citranya identik: EXIF dipanggang lalu diputar sudut itu).
+    final awal = bacaanAwal;
+    final sudut = [
+      ?awal?.sudut,
+      for (final s in sudutBentuk)
+        if (s != awal?.sudut) s,
+    ];
+    var bacaHalaman = 0;
 
     // Hasil gagal PERTAMA yang punya bukti (kode/judul formulir lain, atau
     // varian ambigu). Orientasi lain yang cocok tetap menang atasnya.
@@ -700,15 +941,21 @@ class JalankanPindaiAsli {
       }
       // JPEG asli + orientasi EXIF yang membuat ML Kit melihat bingkai yang
       // SAMA dengan [citra] (EXIF dipanggang lalu diputar [s]).
-      final terbaca = await halaman.baca(
-        citra,
-        asli: jpegAsli == null
-            ? null
-            : (
-                jpeg: jpegAsli,
-                orientasi: orientasiSetelahPutar(orientasiAsal, s),
-              ),
-      );
+      final List<TeksTerbaca> terbaca;
+      if (awal != null && s == awal.sudut) {
+        terbaca = awal.terbaca;
+      } else {
+        bacaHalaman++;
+        terbaca = await halaman.baca(
+          citra,
+          asli: jpegAsli == null
+              ? null
+              : (
+                  jpeg: jpegAsli,
+                  orientasi: orientasiSetelahPutar(orientasiAsal, s),
+                ),
+        );
+      }
       final kenali = kenaliFormulirDariTeks(
         terbaca: terbaca,
         template: template,
@@ -717,7 +964,12 @@ class JalankanPindaiAsli {
       );
 
       if (kenali.keputusan == KeputusanKenali.cocok) {
-        return (citra: citra, terbaca: terbaca, kenali: kenali);
+        return (
+          citra: citra,
+          terbaca: terbaca,
+          kenali: kenali,
+          bacaHalaman: bacaHalaman,
+        );
       }
 
       if (kenali.keputusan != KeputusanKenali.tidakTerbaca) {
@@ -971,6 +1223,7 @@ Future<
     ({double blur, double kecerahan, double glare}) mutu,
     List<HasilPotongSel> potong,
     bool potongGagal,
+    List<SelRapi> rapi,
   })
 >
 _ratakanDanUkurDiIsolate(
@@ -982,6 +1235,7 @@ _ratakanDanUkurDiIsolate(
     PindaiLembar mesin,
     List<KotakSel> kotakPotong,
     List<HasilPotongSel> Function(img.Image, List<KotakPiksel>) potongSemua,
+    List<KotakSel> kotakRapikan,
   })
   a,
 ) => Isolate.run(() => _ratakanDanUkur(a));
@@ -1042,6 +1296,7 @@ Map<String, Uint8List> _encodePotongan(Map<String, img.Image> gambar) => {
   ({double blur, double kecerahan, double glare}) mutu,
   List<HasilPotongSel> potong,
   bool potongGagal,
+  List<SelRapi> rapi,
 })
 _ratakanDanUkur(
   ({
@@ -1052,6 +1307,7 @@ _ratakanDanUkur(
     PindaiLembar mesin,
     List<KotakSel> kotakPotong,
     List<HasilPotongSel> Function(img.Image, List<KotakPiksel>) potongSemua,
+    List<KotakSel> kotakRapikan,
   })
   a,
 ) {
@@ -1085,10 +1341,24 @@ _ratakanDanUkur(
     potongGagal = true;
   }
 
+  // Struktur tabel dinamis: tepi tiap sel dicari dari garis tabel di kanvas
+  // ini (bukan dipercaya dari koordinat perkiraan). Di isolate yang sama:
+  // kanvas 4,4 MP tidak disalin lagi.
+  final rapi = RapikanSel.rapikan(warp, [
+    for (final k in a.kotakRapikan)
+      (
+        x: k.x * warp.width,
+        y: k.y * warp.height,
+        w: k.w * warp.width,
+        h: k.h * warp.height,
+      ),
+  ]);
+
   return (
     warp: warp,
     mutu: a.mesin.mutu(warp),
     potong: potong,
     potongGagal: potongGagal,
+    rapi: rapi,
   );
 }

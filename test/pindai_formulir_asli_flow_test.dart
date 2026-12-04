@@ -189,7 +189,7 @@ void main() {
 
   testWidgets(
     'tanpa layar review: bacaan masuk LANGSUNG ke lembar dan ditandai perlu '
-    'dicek; bacaan merah (keyakinan rendah) tetap kosong',
+    'dicek; bacaan RAGU (keyakinan rendah) tetap diisi dengan tanda',
     (tester) async {
       final isian = buatState();
       await jalankan(
@@ -199,7 +199,9 @@ void main() {
           bacaan: {
             // kuning: yakin tinggi tetapi tulisan tangan → tidak pernah hijau
             'sesudah_adjustment|1|1|pembacaan': ('4,01', 0.97),
-            // merah: keyakinan rendah → TIDAK masuk, kotak tetap kosong
+            // ragu: keyakinan rendah. Direktif pemilik 4 Des 2026 (Part 7/11):
+            // nilai ragu yang membentuk satu angka sah TETAP diisi dan ditandai
+            // di field itu sendiri (dulu: dikosongkan).
             'sesudah_adjustment|2|1|pembacaan': ('7,02', 0.40),
           },
         ),
@@ -217,12 +219,16 @@ void main() {
       final t7 = isian.titik[7.00]!;
       expect(t4.kotak('sesudah_adjustment', 'pembacaan', 0).text, '4,01');
       expect(isian.adaIsianDariFoto, isTrue);
-      // Tulisan tangan tidak pernah hijau: sel yang masuk ditandai "perlu
-      // dicek" (kuning) di lembar. Itu satu-satunya penanda; tidak ada
-      // gerbang yang menahan Kirim karena sel kuning.
-      expect(isian.selKamera, hasLength(1));
-      // Sel merah: tidak ada angka karangan, tidak ada nol.
-      expect(t7.kotak('sesudah_adjustment', 'pembacaan', 0).text, isEmpty);
+      expect(t7.kotak('sesudah_adjustment', 'pembacaan', 0).text, '7,02');
+      // Dua-duanya sel kamera (perlu dicek); yang ragu membawa keyakinannya
+      // yang rendah ke bacaan mesin field itu.
+      expect(isian.selKamera, hasLength(2));
+      expect(
+        isian.bacaanMesinSel.values
+            .singleWhere((b) => b.teksMentah == '7,02')
+            .keyakinan,
+        0.40,
+      );
       // Tabel "sebelum" tidak ikut terisi: kuncinya membawa tabel_id.
       expect(
         isian.titik[4.00]!.kotak('sebelum_adjustment', 'pembacaan', 0).text,
@@ -231,52 +237,30 @@ void main() {
     },
   );
 
-  group('status per sel (K4) sesudah foto', () {
-    const banner = ValueKey('status-sel-cadangan-grid');
+  group('tanpa lembar status terpisah (Part 12, 4 Des 2026)', () {
     final bacaan = {'sesudah_adjustment|1|1|pembacaan': ('4,01', 0.97)};
 
-    testWidgets('jalur jangkar: lembar bawah TIDAK terbuka sendiri; tombol '
-        '"Lihat status" di snackbar membukanya tanpa banner', (tester) async {
-      final isian = buatState();
-      await jalankan(
-        tester,
-        isian: isian,
-        mesin: _MesinPalsu(bacaan: bacaan),
-      );
-      await tester.pumpAndSettle();
+    for (final grid in [false, true]) {
+      testWidgets('${grid ? 'cadangan grid' : 'jalur jangkar'}: hasil hanya di '
+          'field lembar; tidak ada lembar status dan tidak ada tombol '
+          '"Lihat status"', (tester) async {
+        final isian = buatState();
+        await jalankan(
+          tester,
+          isian: isian,
+          mesin: _MesinPalsu(bacaan: bacaan, grid: grid),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(StatusSelHasilFoto), findsNothing);
-      expect(
-        isian.titik[4.00]!.kotak('sesudah_adjustment', 'pembacaan', 0).text,
-        '4,01',
-      );
-
-      await tester.tap(find.byKey(const ValueKey('lihat-status-sel')));
-      await tester.pumpAndSettle();
-      expect(find.byType(StatusSelHasilFoto), findsOneWidget);
-      expect(find.byKey(banner), findsNothing);
-      expect(find.text('4,01'), findsWidgets);
-    });
-
-    testWidgets('cadangan grid: lembar bawah status terbuka sendiri dengan '
-        'banner; angka tetap masuk lembar sebagai usulan', (tester) async {
-      final isian = buatState();
-      await jalankan(
-        tester,
-        isian: isian,
-        mesin: _MesinPalsu(bacaan: bacaan, grid: true),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.byType(StatusSelHasilFoto), findsOneWidget);
-      expect(find.byKey(banner), findsOneWidget);
-      expect(find.text('letak dari garis tabel'), findsWidgets);
-      expect(
-        isian.titik[4.00]!.kotak('sesudah_adjustment', 'pembacaan', 0).text,
-        '4,01',
-      );
-      expect(isian.selKamera, hasLength(1));
-    });
+        expect(find.byType(StatusSelHasilFoto), findsNothing);
+        expect(find.byKey(const ValueKey('lihat-status-sel')), findsNothing);
+        expect(
+          isian.titik[4.00]!.kotak('sesudah_adjustment', 'pembacaan', 0).text,
+          '4,01',
+        );
+        expect(isian.selKamera, hasLength(1));
+      });
+    }
   });
 
   group('bentuk angka dijaga: titik/koma dan jumlah digit', () {

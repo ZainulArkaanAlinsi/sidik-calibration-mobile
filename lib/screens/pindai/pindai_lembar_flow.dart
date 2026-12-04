@@ -26,6 +26,7 @@ import '../../services/pembaca_halaman.dart'
     show PembacaHalaman, TeksTerbaca, sapuBerkasPindaiLama;
 import '../../services/pesan_galat_pindai.dart';
 import '../../services/potong_sel_foto.dart' show decodeFotoDiIsolate;
+import '../../services/visual/bacaan_halaman_awal.dart';
 import '../../widgets/konfirmasi_foto_tertinggal.dart';
 import '../../widgets/pilih_jenis_ringkas_sheet.dart';
 import '../calibration/lembar_kerja_screen.dart';
@@ -240,9 +241,20 @@ Future<_Tentu?> _fotoDanJenis({
     );
     if (kenal == null || !context.mounted) return null;
 
+    // Identitas dibaca dari teks halaman yang SAMA dengan pengenalan jenis
+    // (tanpa pembacaan kedua). Nama alat di kepala kertas ikut memutuskan
+    // jenis bila kodenya dipakai bersama (0504: Bath/Furnace/Inkubator/...).
+    final identitas = bacaIdentitasKertas(
+      kenal.teks,
+      sekarang: ProviderScope.containerOf(
+        context,
+        listen: false,
+      ).read(jamProvider)(),
+    );
     final keputusan = putuskanPindaiLembar(
       kenal.petunjuk,
       boleh: kesiapan.bolehDipindai,
+      namaAlat: identitas.namaAlat,
     );
     unawaited(
       catatan.tulis(
@@ -274,13 +286,7 @@ Future<_Tentu?> _fotoDanJenis({
             jpeg: kenal.jpeg,
             // Dibaca dari teks halaman yang SAMA dengan pengenalan jenis; tidak
             // ada pembacaan kedua dan tidak ada citra yang keluar HP.
-            identitas: bacaIdentitasKertas(
-              kenal.teks,
-              sekarang: ProviderScope.containerOf(
-                context,
-                listen: false,
-              ).read(jamProvider)(),
-            ),
+            identitas: identitas,
             kodeCetak: kenal.petunjuk?.kodeFormulir,
             kandidatKode: kenal.petunjuk?.kandidat ?? const [],
           ),
@@ -587,6 +593,7 @@ Future<_Pengenalan?> _ambilDanKenali({
   PembacaHalaman? halaman;
   HasilJenisLembar? petunjuk;
   var teks = const <TeksTerbaca>[];
+  int? sudutTeks;
   String? galat;
 
   try {
@@ -597,6 +604,7 @@ Future<_Pengenalan?> _ambilDanKenali({
       halaman: halaman,
       dikenal: kesiapan.dikenal,
       padaTeksHalaman: (t) => teks = t,
+      padaSudutHalaman: (s) => sudutTeks = s,
     );
   } on ModulPembacaTeksBelumSiap {
     // ML Kit unbundled: modul `ocr` belum terunduh. Tidak ada yang berubah.
@@ -618,6 +626,13 @@ Future<_Pengenalan?> _ambilDanKenali({
   if (galat != null) {
     kabar(galat);
     return null;
+  }
+
+  // Bacaan sehalaman ini dipakai ulang saat lembar diisi dari foto yang SAMA
+  // (`JalankanPindaiAsli.bacaFoto`): satu foto, satu pembacaan halaman.
+  final s = sudutTeks;
+  if (s != null && teks.isNotEmpty) {
+    tempelBacaanHalaman(bita, (terbaca: teks, sudut: s));
   }
 
   return (petunjuk: petunjuk, jpeg: bita, teks: teks);

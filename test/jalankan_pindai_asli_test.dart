@@ -243,11 +243,11 @@ void main() {
       for (var k = 0; k < 60; k++) {
         if (k == 5) continue;
         expect(hasil.sel[k].sel.kunci, template.selAsli[k].kunci);
-        expect(hasil.sel[k].bacaan.teks, 'v$k', reason: 'sel $k');
+        expect(hasil.sel[k].bacaan.teks, '$k,5', reason: 'sel $k');
       }
       for (var j = 0; j < 4; j++) {
         expect(hasil.isian[j].isian.kode, template.isian[j].kode);
-        expect(hasil.isian[j].bacaan.teks, 'v${60 + j}');
+        expect(hasil.isian[j].bacaan.teks, '${60 + j},5');
       }
     });
 
@@ -1483,7 +1483,10 @@ class _PembacaLambat implements PembacaSel {
     try {
       await Future<void>.delayed(Duration(milliseconds: 70 - i));
       if (gagalDi.contains(i)) throw StateError('ML Kit gagal di $i');
-      return (teks: 'v$i', keyakinan: null, didalamKotak: true);
+      // Bacaan berbentuk angka (bukan 'v$i'): sejak 4 Des 2026 bacaan bukan
+      // angka diputuskan tak terbaca oleh mesin (normalisasi), jadi token
+      // pengenal urutan harus angka unik.
+      return (teks: '$i,5', keyakinan: null, didalamKotak: true);
     } finally {
       _jalan--;
     }
