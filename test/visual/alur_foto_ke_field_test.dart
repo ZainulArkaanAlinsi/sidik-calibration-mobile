@@ -198,6 +198,102 @@ void main() {
     });
   });
 
+  group(
+    'sel dicoret: pengganti hanya dari area sel itu (temuan #4 PR #270)',
+    () {
+      // Label (agen, bukan lab): sel "sesudah" baris 1 berisi 4,01 yang
+      // DICORET. Elemen tak bertuan di sekitarnya menentukan pengganti.
+      final kunciK1 = template.selAsli[k1].kunci;
+      final k = template.selAsli[k1].kotak!;
+
+      /// Elemen di atas sel k1, pusatnya [naik] x tinggi sel di atas tepi atas.
+      Rect diAtas(double naik) {
+        final atas = KotakSel(
+          x: k.x + k.w * 0.35,
+          y: k.y - k.h * naik - k.h * 0.15,
+          w: k.w * 0.3,
+          h: k.h * 0.3,
+        );
+        return kotakFoto(atas);
+      }
+
+      Future<HasilBacaAsli> jalankan(
+        List<TeksTerbaca> tambahan, {
+        WorksheetTemplate? templat,
+      }) async {
+        final t = templat ?? template;
+        final teks = <TeksTerbaca>[
+          for (final j in t.jangkarTeks)
+            (teks: j.teks, kotak: kotakFoto(j.kotak), keyakinan: null),
+          diSel(k1, '4,01', 0.95),
+          ...tambahan,
+        ];
+        // Indeks elemen 4,01 di daftar elemen mesin (urutan bacaan halaman).
+        final jCoret = t.jangkarTeks.length;
+        final jpeg = Uint8List.fromList([0xff, 0xd8, 9, 9]);
+        tempelBacaanHalaman(jpeg, (terbaca: teks, sudut: 0));
+        var kunciElemen = <String>{};
+
+        return JalankanPindaiAsli(
+          halaman: _HalamanTerlarang(),
+          pembaca: _PembacaHitung(),
+          cariCoretanFn: (gambar) async {
+            if (gambar.keys.any((g) => g.startsWith('el|'))) {
+              kunciElemen = gambar.keys.toSet();
+              expect(kunciElemen, contains('el|$jCoret'));
+              return (coretan: {'el|$jCoret'}, gagal: <String>{});
+            }
+            return (coretan: {kunciK1}, gagal: <String>{});
+          },
+        ).baca(foto(), template: t, jpegAsli: jpeg);
+      }
+
+      test('angka kepala kolom 0,55 sel di atas: BUKAN pengganti', () async {
+        final h = await jalankan([
+          (teks: '1', kotak: diAtas(0.55), keyakinan: 0.99),
+        ]);
+        expect(h.statusIsi[kunciK1], StatusIsiSel.dicoretTanpaPengganti);
+        expect(h.sel[k1].bacaan.teks, isNull);
+      });
+
+      test('teks cetak templat tepat di atas tepi: BUKAN pengganti', () async {
+        final json =
+            jsonDecode(
+                  File(
+                    'test/assets/template-asli-ph_meter-0509.json',
+                  ).readAsStringSync(),
+                )
+                as Map<String, dynamic>;
+        final cetak = KotakSel(
+          x: k.x + k.w * 0.35,
+          y: k.y - k.h * 0.2 - k.h * 0.15,
+          w: k.w * 0.3,
+          h: k.h * 0.3,
+        );
+        final geo =
+            (json['data'] as Map<String, dynamic>)['geometri']
+                as Map<String, dynamic>;
+        (geo['jangkar_teks'] as List).add({
+          'teks': '2',
+          'kotak': {'x': cetak.x, 'y': cetak.y, 'w': cetak.w, 'h': cetak.h},
+        });
+        final t = WorksheetTemplate.fromJson(json);
+        // Kata cetak terbaca sekali di halaman (lewat daftar jangkar templat).
+        final h = await jalankan(const [], templat: t);
+        expect(h.statusIsi[kunciK1], StatusIsiSel.dicoretTanpaPengganti);
+        expect(h.sel[k1].bacaan.teks, isNull);
+      });
+
+      test('tulisan tangan tepat di atas tepi sel: pengganti (ragu)', () async {
+        final h = await jalankan([
+          (teks: '4,05', kotak: diAtas(0.1), keyakinan: 0.9),
+        ]);
+        expect(h.statusIsi[kunciK1], StatusIsiSel.dicoretDenganPengganti);
+        expect(h.sel[k1].bacaan.teks, '4,05');
+      });
+    },
+  );
+
   testWidgets('alur → field state lembar: ragu diisi bertanda, tak terbaca '
       'dibiarkan, nilai lama tidak ditimpa, tanpa lembar status', (
     tester,

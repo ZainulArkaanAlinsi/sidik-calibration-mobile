@@ -611,12 +611,18 @@ class JalankanPindaiAsli {
         }
       }
     }
-    bool dekat(KotakPx e, KotakPx sel) => pusatDiDalam(e, (
-      x: sel.x - sel.w * 0.3,
-      y: sel.y - sel.h * 0.6,
-      w: sel.w * 1.6,
-      h: sel.h * 2.2,
-    ));
+    // Teks cetak templat di kanvas: tidak pernah calon pengganti coretan.
+    final teksCetak = <KotakPx>[
+      for (final j in template.jangkarTeks)
+        (
+          x: j.kotak.x * warp.width,
+          y: j.kotak.y * warp.height,
+          w: j.kotak.w * warp.width,
+          h: j.kotak.h * warp.height,
+        ),
+    ];
+    bool dekat(KotakPx e, KotakPx sel) =>
+        calonPenggantiDekat(e, sel, teksCetak: teksCetak);
 
     final pembacaLokal = pembaca;
     final perluCek = <String>{};

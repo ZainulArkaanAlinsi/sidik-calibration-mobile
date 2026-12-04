@@ -208,4 +208,54 @@ void main() {
     expect(r.status, StatusIsiSel.takTerbaca);
     expect(r.teks, isNull);
   });
+
+  group('temuan peninjau PR #270', () {
+    final s = kotak(0);
+
+    test('#1 halaman 25,5 + baris tak terbaca, potongan 26,5: tak terbaca '
+        '(dua saksi beda tidak pernah mengisi field)', () {
+      final r = tetapkanIsiSel(
+        sel: s,
+        milik: [el('25,5', 10, 4, h: 14), el('xx', 10, 22, h: 14)],
+        adaTinta: true,
+        bacaanSel: (teks: '26,5', keyakinan: 0.95),
+        format: f1,
+      );
+      expect(r.status, StatusIsiSel.takTerbaca);
+      expect(r.teks, isNull);
+    });
+
+    test('#1 halaman 25,5 + baris tak terbaca, potongan sepakat 25,5: ragu '
+        'terisi', () {
+      final r = tetapkanIsiSel(
+        sel: s,
+        milik: [el('25,5', 10, 4, h: 14), el('xx', 10, 22, h: 14)],
+        adaTinta: true,
+        bacaanSel: (teks: '25,5', keyakinan: 0.95),
+        format: f1,
+      );
+      expect(r.status, StatusIsiSel.ragu);
+      expect(r.teks, '25,5');
+    });
+
+    for (final (mentah, saksi) in [
+      ('5g', 'Bath'),
+      ('5g', ''),
+      ('b5', null),
+      ('g9', 'xx'),
+    ]) {
+      test('#2 "$mentah" (huruf di luar O/l/B/S) dengan saksi "$saksi": '
+          'tak terbaca, tidak diisi', () {
+        final r = tetapkanIsiSel(
+          sel: s,
+          milik: [el(mentah, 20, 9)],
+          adaTinta: true,
+          bacaanSel: saksi == null ? null : (teks: saksi, keyakinan: 0.9),
+        );
+        expect(r.teks, isNull, reason: r.status.name);
+        expect(r.status, isNot(StatusIsiSel.ragu));
+        expect(r.status, isNot(StatusIsiSel.angka));
+      });
+    }
+  });
 }

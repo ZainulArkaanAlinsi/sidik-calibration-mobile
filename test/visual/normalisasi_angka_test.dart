@@ -170,4 +170,48 @@ void main() {
       }
     });
   });
+
+  group('temuan peninjau PR #270', () {
+    test('#2 peta huruf hanya O/o→0, l/I/|→1, B→8, S→5', () {
+      expect(n('5g'), isNull);
+      expect(n('b5'), isNull);
+      expect(n('g9'), isNull);
+      expect(n('2Z.4'), isNull);
+      expect(n('G,5'), isNull);
+      expect(n('1Q.0'), isNull);
+      // Yang lazim tetap dipetakan.
+      expect(n('1OO.0', f: satuDesimal), '100.0');
+      expect(n('2o.4', f: satuDesimal), '20.4');
+      expect(n('B,8', f: satuDesimal), '8,8');
+      expect(n('2S.4', f: satuDesimal), '25.4');
+      expect(n('1l.5', f: satuDesimal), '11.5');
+    });
+
+    test('#3 em/en dash di kiri tidak menjadi minus', () {
+      // Sel boleh negatif: dash bisa minus atau garis tabel = ambigu.
+      expect(normalisasiAngka('—25,5', format: minusSatu).teks, isNull);
+      expect(normalisasiAngka('–25,5', format: minusSatu).teks, isNull);
+      expect(normalisasiAngka('—25,5').teks, isNull);
+      // Sel tidak boleh negatif: dash hanya bisa garis, dibuang (ragu).
+      final r = normalisasiAngka('—25,5', format: satuDesimal);
+      expect(r.teks, '25,5');
+      expect(r.diubah, isTrue);
+    });
+
+    test('#3 minus jelas tetap minus; minus terpisah spasi = ambigu', () {
+      expect(n('-25,5', f: minusSatu), '-25,5');
+      expect(n('−25,5', f: minusSatu), '-25,5');
+      expect(normalisasiAngka('- 25,5', format: minusSatu).teks, isNull);
+    });
+
+    test('#5 satuan di belakang angka dibuang (ragu)', () {
+      for (final s in ['25,5°C', '25,5 °C', '25,5 C', '25,5%', '25,5 %']) {
+        final r = normalisasiAngka(s, format: satuDesimal);
+        expect(r.teks, '25,5', reason: s);
+        expect(r.diubah, isTrue, reason: s);
+      }
+      // Huruf lain tetap ditolak.
+      expect(n('25,5 x', f: satuDesimal), isNull);
+    });
+  });
 }

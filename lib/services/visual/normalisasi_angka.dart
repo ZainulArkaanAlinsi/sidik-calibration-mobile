@@ -12,27 +12,18 @@ typedef HasilNormalisasiAngka = ({String? teks, bool diubah, String? alasan});
 /// bila bacaan itu sudah berisi sedikitnya satu digit asli (konteks angka):
 /// kata "Bath" tidak pernah menjadi "8ath".
 ///
-/// Sengaja TIDAK ada pemetaan ke 7: angka 1 tidak boleh sembarangan dianggap 7
-/// (dan sebaliknya). Huruf di luar daftar membuat bacaan ditolak, bukan
-/// ditebak.
+/// Hanya pasangan yang lazim (tinjauan PR #270): O/o→0, l/I/|→1, B→8, S→5.
+/// Pasangan lain (g→9, b→6, Z→2, ...) terlalu mudah mengarang angka; huruf di
+/// luar daftar membuat bacaan ditolak, bukan ditebak. Sengaja TIDAK ada
+/// pemetaan ke 7.
 const _miripDigit = <String, String>{
   'O': '0',
   'o': '0',
-  'Q': '0',
   'l': '1',
   'I': '1',
-  'i': '1',
   '|': '1',
-  '!': '1',
   'B': '8',
   'S': '5',
-  's': '5',
-  'Z': '2',
-  'z': '2',
-  'b': '6',
-  'G': '6',
-  'g': '9',
-  'q': '9',
 };
 
 /// Karakter garis tabel / derau yang menempel di TEPI bacaan sel (potongan
@@ -61,9 +52,18 @@ const _derauTepi = {
 /// Karakter tepi yang bisa berupa angka 1 ATAU garis tabel. Keduanya dicoba;
 /// hanya tafsiran yang lolos format/batas yang dipakai, dan bila keduanya
 /// lolos bacaan ditolak (ambigu), tidak ditebak.
-const _satuAtauGaris = {'(', ')', '[', ']', '{', '}', '|', 'l', 'I', 'i', '!'};
+const _satuAtauGaris = {'(', ')', '[', ']', '{', '}', '|', 'l', 'I'};
 
-const _minus = {'-', '–', '—', '−', '‐'};
+/// Minus yang jelas: tanda minus biasa dan tanda minus matematika.
+const _minusJelas = {'-', '−'};
+
+/// Garis mendatar yang bisa minus ATAU garis tabel/derau (en/em dash, hyphen
+/// tipografi): dua tafsiran dicoba, keduanya lolos = ambigu (ditolak).
+const _garisMendatar = {'–', '—', '‐', '‒', '―'};
+
+/// Satuan yang boleh menempel di belakang angka sel (DoD 9): dibuang, bacaan
+/// jadi ragu. Huruf lain tetap ditolak.
+final _akhiranSatuan = RegExp(r'(?<=\d)\s*(?:°\s*C|°|%|C)$');
 
 /// Normalisasi SADAR KONTEKS satu bacaan sel menjadi teks angka.
 ///
@@ -92,6 +92,25 @@ HasilNormalisasiAngka normalisasiAngka(
 
   var diubah = false;
 
+  final satuan = _akhiranSatuan.firstMatch(t);
+  if (satuan != null) {
+    t = t.substring(0, satuan.start);
+    diubah = true;
+  }
+
+  // Tanda di kiri. Minus jelas yang MENEMPEL pada angka = minus. Dash panjang
+  // atau minus yang berjarak = bisa minus, bisa garis tabel: dua tafsiran.
+  var tafsirMinus = const [false];
+  if (_minusJelas.contains(t[0]) || _garisMendatar.contains(t[0])) {
+    final menempel = t.length > 1 && !RegExp(r'\s').hasMatch(t[1]);
+    tafsirMinus = _minusJelas.contains(t[0]) && menempel
+        ? const [true]
+        : const [false, true];
+    if (t[0] != '-') diubah = true;
+    t = t.substring(1).trimLeft();
+    if (t.isEmpty) return (teks: null, diubah: diubah, alasan: 'derau');
+  }
+
   // Spasi di antara dua kelompok digit tanpa pemisah = dua nilai.
   if (RegExp(r'\d\s+\d').hasMatch(t)) {
     return (teks: null, diubah: false, alasan: 'dua_nilai');
@@ -104,13 +123,6 @@ HasilNormalisasiAngka normalisasiAngka(
   // "99.8/99.7": garis miring di antara dua kelompok digit.
   if (RegExp(r'\d[/\\][^\d]*\d').hasMatch(t)) {
     return (teks: null, diubah: false, alasan: 'dua_nilai');
-  }
-
-  // Minus tipografi → '-'.
-  final awalMinus = _minus.contains(t[0]);
-  if (awalMinus) {
-    if (t[0] != '-') diubah = true;
-    t = t.substring(1);
   }
 
   // Derau murni (bukan kandidat angka 1) di kedua tepi.
@@ -147,15 +159,17 @@ HasilNormalisasiAngka normalisasiAngka(
 
   final lolos = <String>{};
   String? alasanTerakhir;
-  for (final ki in kiri) {
-    for (final ka in kanan) {
-      // Tepi yang dipakai sebagai digit hanya boleh 1 (atau huruf mirip 1).
-      final calon = '${ki.isEmpty ? '' : '1'}$t${ka.isEmpty ? '' : '1'}';
-      final r = _periksa(calon, awalMinus, format, bolehNilai);
-      if (r.teks != null) {
-        lolos.add(r.teks!);
-      } else {
-        alasanTerakhir = r.alasan;
+  for (final minus in tafsirMinus) {
+    for (final ki in kiri) {
+      for (final ka in kanan) {
+        // Tepi yang dipakai sebagai digit hanya boleh 1 (atau huruf mirip 1).
+        final calon = '${ki.isEmpty ? '' : '1'}$t${ka.isEmpty ? '' : '1'}';
+        final r = _periksa(calon, minus, format, bolehNilai);
+        if (r.teks != null) {
+          lolos.add(r.teks!);
+        } else {
+          alasanTerakhir = r.alasan;
+        }
       }
     }
   }

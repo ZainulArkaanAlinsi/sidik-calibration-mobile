@@ -220,6 +220,11 @@ IsiSel tetapkanIsiSel({
           : StatusIsiSel.takTerbaca,
     );
   }
+  // Halaman memberi SATU angka (plus baris tak terbaca): potongan hanya saksi.
+  // Dua saksi berbeda = tidak terbaca (DoD 18), tidak memilih salah satu.
+  if (beda.isNotEmpty && !_samaNilai(t, beda.single)) {
+    return jadi(StatusIsiSel.takTerbaca);
+  }
   final k = bacaanSel.keyakinan;
   final raguPot =
       dariPotongan!.diubah || k == null || k < 0.7 || beda.isNotEmpty;
@@ -235,6 +240,35 @@ IsiSel tetapkanIsiSel({
 /// tidak melapor) TETAP `null` — mengisinya dengan angka berarti mengarang
 /// keyakinan; field tetap menandai bacaan foto yang keyakinannya tak diketahui.
 double? _ragu(double? k) => k == null ? null : math.min(k, keyakinanRagu);
+
+/// Elemen tak bertuan [e] boleh menjadi calon pengganti sel dicoret [sel]
+/// hanya bila pusatnya di area sel itu sendiri plus tepi terdekatnya
+/// (kolom sel +-15% lebar, baris sel +-35% tinggi) DAN tidak menumpang teks
+/// cetak templat ([teksCetak], mis. angka kepala kolom "1"/"Ulang 1").
+bool calonPenggantiDekat(
+  KotakPx e,
+  KotakPx sel, {
+  List<KotakPx> teksCetak = const [],
+}) {
+  final area = (
+    x: sel.x - sel.w * 0.15,
+    y: sel.y - sel.h * 0.35,
+    w: sel.w * 1.3,
+    h: sel.h * 1.7,
+  );
+  if (!pusatDiDalam(e, area)) return false;
+  for (final c in teksCetak) {
+    final longgar = (
+      x: c.x - c.w * 0.25,
+      y: c.y - c.h * 0.25,
+      w: c.w * 1.5,
+      h: c.h * 1.5,
+    );
+    if (pusatDiDalam(e, longgar) || pusatDiDalam(c, e)) return false;
+  }
+
+  return true;
+}
 
 bool _samaNilai(String a, String b) =>
     a.replaceAll(',', '.') == b.replaceAll(',', '.');
