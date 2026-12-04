@@ -51,12 +51,14 @@ Future<HasilJenisLembar?> kenaliJenisLembar({
   PutarFoto putar = putarFotoDiIsolate,
   List<int> sudut = urutanSudutKenali,
   void Function(List<TeksTerbaca> terbaca)? padaTeksHalaman,
+  void Function(int sudut)? padaSudutHalaman,
 }) async {
   final ifd = foto.exif.imageIfd;
   final orientasiAsal = ifd.hasOrientation ? ifd.orientation ?? 1 : 1;
 
   HasilJenisLembar? terbaik;
   List<TeksTerbaca>? teksTerbaik;
+  int? sudutTerbaik;
 
   for (final s in sudut) {
     // Citra yang dibaca = EXIF dipanggang lalu diputar [s]; foto asli dipakai
@@ -77,6 +79,7 @@ Future<HasilJenisLembar?> kenaliJenisLembar({
     if (hasil == null) continue;
     if (_cukupUntukBerhenti(hasil)) {
       padaTeksHalaman?.call(terbaca);
+      padaSudutHalaman?.call(s);
 
       return hasil;
     }
@@ -84,10 +87,14 @@ Future<HasilJenisLembar?> kenaliJenisLembar({
     if (terbaik == null || _lebihBaik(hasil, terbaik)) {
       terbaik = hasil;
       teksTerbaik = terbaca;
+      sudutTerbaik = s;
     }
   }
 
-  if (teksTerbaik != null) padaTeksHalaman?.call(teksTerbaik);
+  if (teksTerbaik != null) {
+    padaTeksHalaman?.call(teksTerbaik);
+    padaSudutHalaman?.call(sudutTerbaik!);
+  }
 
   return terbaik;
 }
