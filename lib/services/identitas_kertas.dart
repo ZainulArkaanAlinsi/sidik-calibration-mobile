@@ -634,6 +634,62 @@ IdentitasKertas bacaIdentitasKertas(
       i++;
     }
 
+    // Tulisan tangan sering lebih besar dan terangkat dari garis isian, jadi
+    // pusat vertikalnya jatuh ke "baris" lain daripada label cetaknya
+    // (penyebab "Identitas di kertas belum terbaca", video 4 Des 2026). Bila
+    // baris label tidak memberi nilai: elemen di baris tetangga yang pita
+    // vertikalnya masih menumpang label, di kanan label dan sebelum label
+    // berikutnya di baris label, dan BUKAN nilai label lain di barisnya sendiri.
+    if (hasil.isEmpty) {
+      var batasKanan = double.infinity;
+      for (var k = c.akhirLabel + 1; k < b.el.length; k++) {
+        if (awalSel(b, k) && labelDi(b, k) != null) {
+          batasKanan = b.el[k].kotak.left;
+          break;
+        }
+      }
+      final label = b.el[c.akhirLabel].kotak;
+      final calon = <_El>[];
+      for (final r in [c.baris - 1, c.baris + 1]) {
+        if (r < 0 || r >= baris.length) continue;
+        final bb = baris[r];
+        for (var k = 0; k < bb.el.length; k++) {
+          final e = bb.el[k];
+          if (e.kotak.left < tepiLabel - h * 0.5) continue;
+          if (e.kotak.left - tepiLabel > jarakNilaiMaks) continue;
+          if (e.kotak.left >= batasKanan) continue;
+          // Pita vertikal: menumpang rentang label (diperlebar setengah h).
+          if (e.kotak.bottom < label.top - h * 0.5 ||
+              e.kotak.top > label.bottom + h * 0.5) {
+            continue;
+          }
+          if (awalSel(bb, k) && labelDi(bb, k) != null) continue;
+          // Elemen yang punya label sendiri di kirinya pada barisnya = nilai
+          // label itu, bukan nilai label ini.
+          var milikLabelLain = false;
+          for (var m = 0; m < k; m++) {
+            if (awalSel(bb, m) &&
+                labelDi(bb, m) != null &&
+                bb.el[m].kotak.right <= e.kotak.left &&
+                e.kotak.left - bb.el[m].kotak.right <= jarakNilaiMaks) {
+              milikLabelLain = true;
+              break;
+            }
+          }
+          if (milikLabelLain) continue;
+          calon.add(e);
+        }
+      }
+      calon.sort((a, z) => a.kotak.left.compareTo(z.kotak.left));
+      for (final e in calon) {
+        if (hasil.isNotEmpty &&
+            e.kotak.left - hasil.last.kotak.right > jedaKolom) {
+          break;
+        }
+        hasil.add(_El(e.teks, e.kotak, e.keyakinan));
+      }
+    }
+
     var barisAkhir = c.baris;
 
     // Alamat bisa turun ke baris di bawahnya: hanya teks yang berada di bawah

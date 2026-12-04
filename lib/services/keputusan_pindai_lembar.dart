@@ -1,4 +1,5 @@
 import 'jenis_lembar.dart';
+import 'visual/kenali_alat_dari_nama.dart';
 
 /// KEPUTUSAN alur foto beranda sesudah foto dikenali (`identifikasiLembar`):
 /// buka lembar sendiri, minta SATU ketukan, atau jujur bilang tidak yakin.
@@ -115,10 +116,18 @@ class TakDikenali extends KeputusanPindai {
 /// [boleh] = `kesiapan.bolehDipindai`: satu-satunya gerbang kesiapan, dipakai
 /// APA ADANYA (saklar `siap_pindai`, mode uji, `perlu_konfirmasi_lab`, dan
 /// daftar tanpa Temperatur Indikator semuanya sudah terwakili di sana).
+///
+/// [namaAlat] = nama alat yang TERTULIS di kepala kertas (`bacaIdentitasKertas`
+/// dari teks halaman yang sama). Bila kandidatnya lebih dari satu (kode
+/// bersama 0504, bacaan samar, ...) dan nama itu cocok dengan TEPAT SATU
+/// kandidat yang boleh dipindai (`pilihDariNamaAlat`), lembar dibuka tanpa
+/// bertanya — kode formulir bukan patokan utama identitas alat. Tidak cocok
+/// atau cocok lebih dari satu = tetap [PilihSatu].
 KeputusanPindai putuskanPindaiLembar(
   HasilJenisLembar? hasil, {
   required bool Function(String templateId) boleh,
   double ambang = ambangAutoBuka,
+  String? namaAlat,
 }) {
   if (hasil == null) {
     return const TakDikenali(AlasanTakDikenali.tidakTerbaca);
@@ -191,6 +200,18 @@ KeputusanPindai putuskanPindaiLembar(
       kode: hasil.kodeFormulir,
       jenis: namaPendekJudul(peringkat.first.formulir.judul),
     );
+  }
+
+  // ---- 2a. nama alat di kepala kertas memutuskan ----------------------------
+  final dariNama = pilihDariNamaAlat(namaAlat, [
+    for (final k in dapat) k.formulir,
+  ]);
+  if (dariNama != null) {
+    final skor = dapat
+        .firstWhere((k) => k.formulir.templateId == dariNama.templateId)
+        .skor;
+
+    return BukaOtomatis(dariNama, skor);
   }
 
   return PilihSatu([
