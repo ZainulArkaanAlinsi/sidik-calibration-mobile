@@ -11,6 +11,7 @@ import '../../l10n/app_localizations.dart';
 import '../../models/worksheet_template.dart';
 import '../../providers/catatan_identifikasi_provider.dart';
 import '../../providers/kesiapan_pindai_lembar_provider.dart';
+import '../../providers/pindai_lembar_awan_provider.dart';
 import '../../providers/sumber_foto_provider.dart';
 import '../../providers/worksheet_scan_provider.dart';
 import '../../services/aturan_formulir_asli.dart';
@@ -19,13 +20,17 @@ import '../../services/foto_untuk_ocr.dart';
 import '../../services/jalankan_pindai.dart' show GagalPindai;
 import '../../services/modul_pembaca_teks.dart';
 import '../../services/jalankan_pindai_asli.dart';
+import '../../services/jenis_lembar.dart' show namaPendekJudul;
 import '../../services/ocr_angka/aturan_format_sel.dart' show AturanFormatSel;
 import '../../services/pembaca_halaman.dart'
     show PembacaHalaman, sapuBerkasPindaiLama;
 import '../../services/pembaca_sel.dart' show PembacaSel;
 import '../../services/urutan_kertas.dart';
+import '../../services/visual/bacaan_halaman_awal.dart';
+import '../../services/visual/lembar_awan_ke_lembar.dart';
 import '../../services/visual/tetapkan_isi_sel.dart' show StatusIsiSel;
 import '../../services/pesan_galat_pindai.dart';
+import '../../services/pindai_lembar_awan_service.dart' show JenisGalatAwan;
 import '../../services/peta_tabel_foto.dart' show SelTabelFoto;
 import '../../services/potong_sel_foto.dart' show decodeFotoDiIsolate;
 import '../../widgets/dialog_foto_ulang.dart';
@@ -233,6 +238,34 @@ Future<int> _pindaiSekali({
     }
   }
 
+  // ---- Jalur UTAMA: pembaca awan (keputusan pemilik 4 Des 2026) -------------
+  // Foto dikirim ke server Sidik yang meneruskannya ke Gemini; hasilnya
+  // dipetakan ke sel templat lalu masuk field lewat penerapan yang SAMA dengan
+  // jalur ML Kit. Gagal apa pun (fitur mati 503, Gemini gagal 502, offline,
+  // bentuk tabel tidak cocok) = ML Kit di bawah, tanpa dialog. [mesinUji]
+  // (tes) selalu memakai mesin suntikan.
+  final mesinUji = mesin ?? ref.read(mesinPindaiAsliProvider);
+  if (mesinUji == null) {
+    // Kamera (bila dibuka) baru saja kembali: pastikan layar masih ada.
+    if (!context.mounted) return 0;
+    final dariAwan = await _bacaDariAwan(
+      context: context,
+      ref: ref,
+      bita: bita,
+      template: template,
+    );
+    if (!context.mounted) return 0;
+    if (dariAwan != null) {
+      return _terapkanHasil(
+        context: context,
+        ref: ref,
+        isian: isian,
+        template: template,
+        hasil: dariAwan,
+      );
+    }
+  }
+
   // Decode 4200 px = puluhan MB RGB. Di HP RAM kecil bisa kehabisan memori
   // (OutOfMemoryError dari isolate): dulu galat ini lolos tanpa pesan dan
   // alurnya berhenti diam-diam. Sekarang teknisi diberi tahu dan diminta
@@ -253,22 +286,7 @@ Future<int> _pindaiSekali({
   if (!context.mounted) return 0;
 
   // Dialog progres: pekerjaan berat jalan di Isolate, layar tetap hidup.
-  showDialog<void>(
-    context: context,
-    barrierDismissible: false,
-    builder: (_) => PopScope(
-      canPop: false,
-      child: AlertDialog(
-        content: Row(
-          children: [
-            const CircularProgressIndicator(),
-            const SizedBox(width: 16),
-            Expanded(child: Text(l10n.lkAsliMemproses)),
-          ],
-        ),
-      ),
-    ),
-  );
+  _tampilkanProgres(context, l10n);
 
   // Pembaca ML Kit memegang sumber daya native: dibuat hanya kalau perlu dan
   // SELALU ditutup. [mesin] disuntik hanya oleh test.
@@ -282,7 +300,6 @@ Future<int> _pindaiSekali({
     JalankanPindaiAsli pakai;
     // [mesin] = parameter (tes yang memanggil langsung); `mesinPindaiAsliProvider`
     // = tes yang lewat layar lembar kerja. Produksi: keduanya null.
-    final mesinUji = mesin ?? ref.read(mesinPindaiAsliProvider);
     if (mesinUji != null) {
       pakai = mesinUji;
     } else {
@@ -339,6 +356,103 @@ Future<int> _pindaiSekali({
   }
 
   if (!context.mounted) return 0;
+
+  return _terapkanHasil(
+    context: context,
+    ref: ref,
+    isian: isian,
+    template: template,
+    hasil: hasil,
+  );
+}
+
+/// Dialog progres yang tidak bisa ditutup sendiri; pemanggil menutupnya.
+void _tampilkanProgres(BuildContext context, AppLocalizations l10n) {
+  showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => PopScope(
+      canPop: false,
+      child: AlertDialog(
+        content: Row(
+          children: [
+            const CircularProgressIndicator(),
+            const SizedBox(width: 16),
+            Expanded(child: Text(l10n.lkAsliMemproses)),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Pembaca awan untuk [bita]: hasil yang sudah dibaca di beranda untuk foto
+/// yang SAMA dipakai ulang (tanpa unggah kedua); selain itu foto dikirim
+/// sekarang. `null` = pakai ML Kit (galat apa pun, atau tidak ada tabel/isian
+/// yang bentuknya bisa dipetakan ke templat ini).
+Future<HasilBacaAsli?> _bacaDariAwan({
+  required BuildContext context,
+  required WidgetRef ref,
+  required Uint8List bita,
+  required WorksheetTemplate template,
+}) async {
+  var awan = ambilBacaanAwan(bita);
+  // Beranda sudah mencoba dan gagal (502/429/timeout): jangan unggah ulang.
+  if (awan == null &&
+      !awanSudahDicoba(bita) &&
+      ref.read(pembacaAwanAktifProvider)) {
+    tandaiAwanDicoba(bita);
+    final l10n = AppLocalizations.of(context);
+    final navigator = Navigator.of(context);
+    _tampilkanProgres(context, l10n);
+    final jam = Stopwatch()..start();
+    try {
+      final r = await ref.read(bacaLembarAwanProvider)(
+        bita,
+        petunjukAlat: namaPendekJudul(template.judul),
+      );
+      awan = r.bacaan;
+      // Hanya jenis galat dan durasi (tanpa teks/citra) ke catatan lokal HP.
+      if (r.galat?.jenis != JenisGalatAwan.dimatikan) {
+        unawaited(
+          ref
+              .read(catatanIdentifikasiLembarProvider)
+              .tulis('baca_awan', template.templateId, {
+                'galat': r.galat?.jenis.name,
+                'status': r.galat?.status,
+                'durasi_ms': jam.elapsedMilliseconds,
+              })
+              .then<void>((_) {}, onError: (Object _) {}),
+        );
+      }
+    } catch (e, st) {
+      // Pembaca awan tidak boleh menghentikan pindai: cadangan ML Kit.
+      catatGalatPindai('asli-awan', e, st);
+      awan = null;
+    } finally {
+      if (navigator.mounted) navigator.pop(); // tutup dialog progres
+    }
+    if (awan != null) tempelBacaanAwan(bita, awan);
+  }
+  if (awan == null) return null;
+
+  return bacaanAwanKeHasilAsli(awan, template);
+}
+
+/// Hasil baca (awan atau ML Kit) -> usulan sel -> field lembar. Satu jalur
+/// penerapan untuk keduanya.
+int _terapkanHasil({
+  required BuildContext context,
+  required WidgetRef ref,
+  required LembarKerjaState isian,
+  required WorksheetTemplate template,
+  required HasilBacaAsli hasil,
+}) {
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+
+  void kabar(String pesan) =>
+      messenger.showSnackBar(SnackBar(content: Text(pesan)));
 
   // ---- Susun usulan sel -----------------------------------------------------
   //

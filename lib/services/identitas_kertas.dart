@@ -851,3 +851,61 @@ IdentitasKertas bacaIdentitasKertas(
     tanggalTerima: tglTerima,
   );
 }
+
+/// Identitas dari pasangan LABEL : NILAI yang sudah terstruktur (pembaca awan
+/// `POST /v1/pindai-lembar`), memakai kamus label yang SAMA dengan
+/// [bacaIdentitasKertas]. Label tak dikenal diabaikan; label pertama yang
+/// cocok menang; nilai noise cetak/satuan dibuang ([_bukanNilai]); tanggal
+/// lewat [parseTanggalKertas]. "Name" polos dianggap nama alat bila muncul
+/// sebelum label pemilik, nama pemilik bila sesudahnya. Tidak pernah melempar.
+IdentitasKertas identitasDariLabel(
+  List<({String label, String? nilai})> pasangan, {
+  DateTime? sekarang,
+}) {
+  final nilai = <_Bidang, String>{};
+  var sesudahPemilik = false;
+
+  for (final p in pasangan) {
+    final norm = _normalLabel(p.label);
+    if (norm.isEmpty) continue;
+    _Bidang? bidang;
+    for (final e in _labelBidang.entries) {
+      if (e.value.hasMatch(norm)) {
+        bidang = e.key;
+        break;
+      }
+    }
+    if (bidang == _Bidang.pemilik || norm == 'owner') sesudahPemilik = true;
+    if (bidang == null) continue;
+    if (bidang == _Bidang.namaUmum) {
+      bidang = sesudahPemilik ? _Bidang.pemilik : _Bidang.namaAlat;
+    }
+
+    var t = (p.nilai ?? '').replaceAll(RegExp(r'\s+'), ' ').trim();
+    t = t.replaceAll(RegExp(r'^[:\s]+'), '').trim();
+    if (_bukanNilai(t) || !RegExp(r'[A-Za-z0-9]').hasMatch(t)) continue;
+    if (bidang == _Bidang.seri &&
+        (!RegExp(r'\d').hasMatch(t) || kunciSeri(t).length < 3)) {
+      continue;
+    }
+    nilai.putIfAbsent(bidang, () => t);
+  }
+
+  DateTime? tanggal(_Bidang b) {
+    final t = nilai[b];
+    return t == null ? null : parseTanggalKertas(t, sekarang: sekarang);
+  }
+
+  return IdentitasKertas(
+    namaAlat: nilai[_Bidang.namaAlat],
+    merk: nilai[_Bidang.merk],
+    model: nilai[_Bidang.model],
+    seri: nilai[_Bidang.seri],
+    idAlat: nilai[_Bidang.idAlat],
+    pemilik: nilai[_Bidang.pemilik],
+    alamat: nilai[_Bidang.alamat],
+    lokasi: nilai[_Bidang.lokasi],
+    tanggalKalibrasi: tanggal(_Bidang.tglKalibrasi),
+    tanggalTerima: tanggal(_Bidang.tglTerima),
+  );
+}

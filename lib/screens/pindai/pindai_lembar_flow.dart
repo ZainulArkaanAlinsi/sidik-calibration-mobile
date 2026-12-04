@@ -8,11 +8,13 @@ import 'package:image/image.dart' as img show Image;
 import 'package:path_provider/path_provider.dart';
 
 import '../../core/theme/app_spacing.dart';
+import '../../models/bacaan_lembar_awan.dart';
 import '../../core/theme/beku_lembar_kerja.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/catatan_identifikasi_provider.dart';
 import '../../providers/jam_provider.dart';
 import '../../providers/kesiapan_pindai_lembar_provider.dart';
+import '../../providers/pindai_lembar_awan_provider.dart';
 import '../../providers/sumber_foto_provider.dart';
 import '../../providers/worksheet_scan_provider.dart';
 import '../../services/catatan_identifikasi_lembar.dart';
@@ -25,8 +27,10 @@ import '../../services/modul_pembaca_teks.dart';
 import '../../services/pembaca_halaman.dart'
     show PembacaHalaman, TeksTerbaca, sapuBerkasPindaiLama;
 import '../../services/pesan_galat_pindai.dart';
+import '../../services/pindai_lembar_awan_service.dart' show JenisGalatAwan;
 import '../../services/potong_sel_foto.dart' show decodeFotoDiIsolate;
 import '../../services/visual/bacaan_halaman_awal.dart';
+import '../../services/visual/lembar_awan_ke_lembar.dart';
 import '../../widgets/konfirmasi_foto_tertinggal.dart';
 import '../../widgets/pilih_jenis_ringkas_sheet.dart';
 import '../calibration/lembar_kerja_screen.dart';
@@ -77,9 +81,11 @@ import 'dari_foto_lembar.dart';
 ///
 /// Hasil OCR tetap HANYA saran: tidak ada sel yang terisi sebagai nilai
 /// tersahkan, sel kosong tetap kosong, dan keputusan membuka lembar tidak
-/// pernah mengunci jenisnya (banner "Ganti jenis" selalu ada). Foto tidak
-/// diunggah dan tidak disimpan ke disk: hanya ada di memori, dan berkas
-/// kameranya dihapus begitu bitanya terbaca. Yang dicatat ke HP hanya skor,
+/// pernah mengunci jenisnya (banner "Ganti jenis" selalu ada). Sejak 4 Des
+/// 2026 (keputusan pemilik) foto yang dikecilkan dikirim SEKALI ke server
+/// Sidik (`POST /v1/pindai-lembar`, Gemini di server) sebagai jalur utama;
+/// gagal = ML Kit di HP. Foto tidak disimpan ke disk: hanya ada di memori, dan
+/// berkas kameranya dihapus begitu bitanya terbaca. Yang dicatat ke HP hanya skor,
 /// kode cetak, dan keputusan (`catatan_identifikasi_lembar.dart`, tanpa
 /// citra).
 ///
@@ -244,18 +250,26 @@ Future<_Tentu?> _fotoDanJenis({
     // Identitas dibaca dari teks halaman yang SAMA dengan pengenalan jenis
     // (tanpa pembacaan kedua). Nama alat di kepala kertas ikut memutuskan
     // jenis bila kodenya dipakai bersama (0504: Bath/Furnace/Inkubator/...).
-    final identitas = bacaIdentitasKertas(
-      kenal.teks,
-      sekarang: ProviderScope.containerOf(
-        context,
-        listen: false,
-      ).read(jamProvider)(),
-    );
-    final keputusan = putuskanPindaiLembar(
-      kenal.petunjuk,
-      boleh: kesiapan.bolehDipindai,
-      namaAlat: identitas.namaAlat,
-    );
+    // Pembaca awan (jalur utama) menang per bidang; ML Kit mengisi yang kosong.
+    final sekarang = ProviderScope.containerOf(
+      context,
+      listen: false,
+    ).read(jamProvider)();
+    final identitasMl = bacaIdentitasKertas(kenal.teks, sekarang: sekarang);
+    final awan = kenal.awan;
+    final identitas = awan == null
+        ? identitasMl
+        : gabungIdentitas(
+            identitasDariAwan(awan, sekarang: sekarang),
+            identitasMl,
+          );
+    final keputusan =
+        kenal.keputusanAwan ??
+        putuskanPindaiLembar(
+          kenal.petunjuk,
+          boleh: kesiapan.bolehDipindai,
+          namaAlat: identitas.namaAlat,
+        );
     unawaited(
       catatan.tulis(
         'identifikasi',
@@ -495,10 +509,17 @@ Future<Route<void>?> _gantiJenis(
 /// adanya, untuk dibawa ke lembar kerja (satu-satunya salinan foto). [teks] =
 /// elemen teks halaman (tegak) dari pembacaan yang sama, bahan identitas kertas;
 /// kosong bila tidak ada petunjuk.
+///
+/// [awan] = hasil pembaca awan untuk foto yang sama (`null` = tidak tersedia,
+/// ML Kit saja). [keputusanAwan] terisi HANYA bila pembaca awan sudah
+/// membuka jenisnya sendiri dari nama alat ([BukaOtomatis]); ML Kit lalu tidak
+/// dijalankan sama sekali.
 typedef _Pengenalan = ({
   HasilJenisLembar? petunjuk,
   Uint8List jpeg,
   List<TeksTerbaca> teks,
+  BacaanLembarAwan? awan,
+  KeputusanPindai? keputusanAwan,
 });
 
 /// Kamera -> decode -> pembaca halaman. `null` = berhenti (dibatalkan atau
@@ -553,6 +574,76 @@ Future<_Pengenalan?> _ambilDanKenali({
   } catch (_) {
     // Sampah yang tak terhapus bukan alasan menolak foto.
   }
+
+  if (!context.mounted) return null;
+
+  // ---- Jalur UTAMA: pembaca awan (keputusan pemilik 4 Des 2026) ------------
+  // Foto dikecilkan lalu dikirim ke server Sidik (Gemini di server). Nama alat
+  // yang terbaca membuka jenisnya tanpa dialog. Gagal apa pun (503/502/
+  // offline/timeout) atau nama tidak menentukan = ML Kit di bawah, tanpa
+  // dialog tambahan. Hasilnya ditempel pada byte foto yang sama, jadi lembar
+  // kerja tidak mengunggah ulang.
+  BacaanLembarAwan? awan;
+  if (ref.read(pembacaAwanAktifProvider)) {
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          content: Row(
+            children: [
+              const CircularProgressIndicator(),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(child: Text(l10n.pindaiLembarMembaca)),
+            ],
+          ),
+        ),
+      ),
+    );
+    final jamAwan = Stopwatch()..start();
+    try {
+      final r = await ref.read(bacaLembarAwanProvider)(bita);
+      awan = r.bacaan;
+      if (r.galat?.jenis != JenisGalatAwan.dimatikan) {
+        unawaited(
+          ref
+              .read(catatanIdentifikasiLembarProvider)
+              .tulis('baca_awan', 'beranda', {
+                'galat': r.galat?.jenis.name,
+                'status': r.galat?.status,
+                'durasi_ms': jamAwan.elapsedMilliseconds,
+              })
+              .then<void>((_) {}, onError: (Object _) {}),
+        );
+      }
+    } catch (e, st) {
+      catatGalatPindai('pindai-lembar-awan', e, st);
+      awan = null;
+    } finally {
+      if (navigator.mounted) navigator.pop(); // tutup dialog progres
+    }
+    // Berhasil atau gagal: lembar kerja tidak mengunggah foto ini lagi.
+    tandaiAwanDicoba(bita);
+  }
+  if (awan != null) {
+    tempelBacaanAwan(bita, awan);
+    final k = putuskanAlatDariAwan(
+      awan,
+      dikenal: kesiapan.dikenal,
+      boleh: kesiapan.bolehDipindai,
+    );
+    if (k is BukaOtomatis) {
+      return (
+        petunjuk: null,
+        jpeg: bita,
+        teks: const <TeksTerbaca>[],
+        awan: awan,
+        keputusanAwan: k,
+      );
+    }
+  }
+  if (!context.mounted) return null;
 
   final img.Image? citra;
   try {
@@ -635,5 +726,11 @@ Future<_Pengenalan?> _ambilDanKenali({
     tempelBacaanHalaman(bita, (terbaca: teks, sudut: s));
   }
 
-  return (petunjuk: petunjuk, jpeg: bita, teks: teks);
+  return (
+    petunjuk: petunjuk,
+    jpeg: bita,
+    teks: teks,
+    awan: awan,
+    keputusanAwan: null,
+  );
 }

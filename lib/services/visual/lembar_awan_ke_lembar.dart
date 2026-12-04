@@ -1,0 +1,607 @@
+import '../../models/bacaan_lembar_awan.dart';
+import '../../models/worksheet_template.dart';
+import '../identifikasi_lembar.dart' show identifikasiLembar;
+import '../identitas_kertas.dart';
+import '../jalankan_pindai_asli.dart';
+import '../jenis_lembar.dart' show FormulirDikenal;
+import '../kenali_formulir_teks.dart' show DasarKenali;
+import '../keputusan_pindai_lembar.dart';
+import '../ocr_angka/aturan_format_sel.dart' show AturanFormatSel;
+import '../pembaca_sel.dart' show BacaanSel;
+import 'kenali_alat_dari_nama.dart';
+import 'rapikan_sel.dart' show KotakPx;
+import 'tetapkan_isi_sel.dart';
+
+/// ADAPTER pembaca awan (`POST /v1/pindai-lembar`) -> struktur masukan pipeline
+/// lembar yang SUDAH ada. Tidak ada aturan isi sel baru di sini:
+///
+///  - identitas: kamus label [identitasDariLabel] (sama dengan jalur ML Kit);
+///  - jenis alat: [identifikasiLembar] + [putuskanPindaiLembar] atas judul &
+///    NAMA ALAT, lalu [pilihDariNamaAlat]; kode formulir bukan patokan;
+///  - isi sel: [tetapkanIsiSel] (normalisasi angka, format & batas sel,
+///    kosong / ragu / tak terbaca / coretan) dengan bukti dari pembaca awan;
+///  - keluaran: [HasilBacaAsli], bentuk yang sama dengan [JalankanPindaiAsli],
+///    jadi penerapan ke field (`pindaiFormulirAsli`: tidak menimpa field yang
+///    sudah terisi, ragu ditandai di field) tidak berubah sama sekali.
+///
+/// Tanpa template koordinat: kolom & baris tabel foto dipetakan ke sel templat
+/// dari STRUKTUR (urutan tabel, kolom data, baris), bukan dari posisi piksel.
+/// Bentuk yang tidak cocok persis = tabel itu tidak diisi (tidak pernah
+/// digeser ke kotak lain).
+
+/// Keyakinan yang dibawa nilai yang TIDAK ditandai ragu oleh pembaca awan.
+/// Pembaca awan tidak memberi probabilitas; ini pemetaan kategori (tidak
+/// ragu -> di atas ambang kuning 0,70, ragu -> [keyakinanRagu]), bukan angka
+/// terukur. Field tetap ditandai "dari foto" seperti semua bacaan foto.
+const keyakinanAwanTidakRagu = 0.9;
+
+// ---------------------------------------------------------------------------
+// Identitas & jenis alat
+// ---------------------------------------------------------------------------
+
+/// Identitas kertas dari pembaca awan. Nama alat: label identitas, atau
+/// `nama_alat` dari kepala kertas bila label tidak memuatnya.
+IdentitasKertas identitasDariAwan(BacaanLembarAwan b, {DateTime? sekarang}) {
+  final id = identitasDariLabel([
+    for (final i in b.identitas) (label: i.label, nilai: i.nilai),
+  ], sekarang: sekarang);
+
+  return id.namaAlat == null && b.namaAlat != null
+      ? id.salin(namaAlat: b.namaAlat)
+      : id;
+}
+
+/// Bidang [utama] (pembaca awan) menang; yang kosong diisi [cadangan] (bacaan
+/// ML Kit dari foto yang sama). Tidak ada nilai yang dikarang.
+IdentitasKertas gabungIdentitas(
+  IdentitasKertas utama,
+  IdentitasKertas cadangan,
+) => IdentitasKertas(
+  namaAlat: utama.namaAlat ?? cadangan.namaAlat,
+  merk: utama.merk ?? cadangan.merk,
+  model: utama.model ?? cadangan.model,
+  seri: utama.seri ?? cadangan.seri,
+  idAlat: utama.idAlat ?? cadangan.idAlat,
+  pemilik: utama.pemilik ?? cadangan.pemilik,
+  alamat: utama.alamat ?? cadangan.alamat,
+  lokasi: utama.lokasi ?? cadangan.lokasi,
+  tanggalKalibrasi: utama.tanggalKalibrasi ?? cadangan.tanggalKalibrasi,
+  tanggalTerima: utama.tanggalTerima ?? cadangan.tanggalTerima,
+);
+
+/// Jenis lembar dari NAMA ALAT dan judul yang dibaca pembaca awan.
+///
+/// 1. Teks judul + nama alat dinilai [identifikasiLembar] lalu
+///    [putuskanPindaiLembar] (aturan buka-otomatis yang sama dengan beranda).
+/// 2. Belum terbuka: [pilihDariNamaAlat] atas SEMUA jenis yang boleh dipindai
+///    (tepat satu cocok = dibuka; nol atau lebih = tidak ditebak).
+///
+/// Mengembalikan [BukaOtomatis] atau keputusan lain (pemanggil lalu memakai
+/// pengenal ML Kit sebagai cadangan, dengan nama alat ini sebagai petunjuk).
+KeputusanPindai putuskanAlatDariAwan(
+  BacaanLembarAwan b, {
+  required List<FormulirDikenal> dikenal,
+  required bool Function(String templateId) boleh,
+}) {
+  final nama = identitasDariAwan(b).namaAlat;
+  final teks = [?b.judul, ?nama].join('\n');
+  final hasil = teks.trim().isEmpty
+      ? null
+      : identifikasiLembar(teks, dikenal: dikenal);
+  final k = putuskanPindaiLembar(hasil, boleh: boleh, namaAlat: nama);
+  if (k is BukaOtomatis) return k;
+
+  final dariNama = pilihDariNamaAlat(nama, [
+    for (final d in dikenal)
+      if (boleh(d.templateId)) d,
+  ]);
+  if (dariNama != null) return BukaOtomatis(dariNama, 0);
+
+  return k;
+}
+
+// ---------------------------------------------------------------------------
+// Satu sel
+// ---------------------------------------------------------------------------
+
+const KotakPx _kotakSel = (x: 0, y: 0, w: 100, h: 40);
+const KotakPx _kotakTulisan = (x: 10, y: 10, w: 80, h: 20);
+
+/// Putuskan isi SATU sel pembaca awan lewat [tetapkanIsiSel] (aturan yang sama
+/// dengan jalur ML Kit). Bukti dari pembaca awan diterjemahkan apa adanya:
+///  - `kosong` tanpa teks -> tanpa tinta -> [StatusIsiSel.kosong];
+///  - tanpa teks, tidak kosong -> ada tinta tak terbaca ->
+///    [StatusIsiSel.takTerbaca] (field dibiarkan);
+///  - `dicoret` -> elemen lama dicoret, `teks` (nilai akhir) sebagai satu-
+///    satunya pengganti -> [StatusIsiSel.dicoretDenganPengganti] (ragu) atau
+///    [StatusIsiSel.dicoretTanpaPengganti] (kosong);
+///  - `ragu` -> keyakinan [keyakinanRagu] (ditandai di field).
+IsiSel putuskanSelAwan(
+  SelAwan s, {
+  AturanFormatSel? format,
+  bool Function(double nilai)? bolehNilai,
+}) {
+  final keyakinan = s.ragu ? keyakinanRagu : keyakinanAwanTidakRagu;
+  final teks = s.teks;
+  final milik = <ElemenHalaman>[
+    // Angka lama yang dibatalkan: isinya tidak dikirim server dan tidak
+    // pernah dipakai, hanya bukti "ada yang dicoret".
+    if (s.dicoret)
+      (teks: '', kotak: _kotakTulisan, keyakinan: null, dicoret: true),
+    if (teks != null)
+      (teks: teks, kotak: _kotakTulisan, keyakinan: keyakinan, dicoret: false),
+  ];
+
+  return tetapkanIsiSel(
+    sel: _kotakSel,
+    milik: milik,
+    adaTinta: !(s.kosong && teks == null && !s.dicoret),
+    selDicoret: s.dicoret,
+    // Tidak ada saksi kedua (potongan sel): keputusan final, tanpa baca ulang.
+    bacaanSel: (teks: null, keyakinan: null),
+    format: format,
+    bolehNilai: bolehNilai,
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Tabel -> sel templat
+// ---------------------------------------------------------------------------
+
+/// Judul kolom yang dicetak sebagai LABEL, bukan isian teknisi.
+final _kolomLabel = RegExp(
+  r'^\s*(no\.?|nomor|#|setting|set\s*-?point|titik(\s*ukur)?|nominal|'
+  r'point|unit|satuan|parameter|keterangan|uraian|label|range|rentang)\b',
+  caseSensitive: false,
+);
+
+/// Judul ulangan ("Repeat 1", "R2", "Ulangan 3").
+final _judulUlangan = RegExp(
+  r'^\s*(repeat|rep|r|ulangan|pengulangan|pembacaan|reading|bacaan)\s*\.?\s*\d+\s*$',
+  caseSensitive: false,
+);
+
+/// Baris ringkasan yang dicetak di bawah tabel (bukan baris data templat).
+final _barisRingkasan = RegExp(
+  r'(rata|average|mean|koreksi|correction|stdev|std\.?\s*dev|'
+  r'ketidakpastian|uncertainty|jumlah|total)',
+  caseSensitive: false,
+);
+
+/// Susunan sel templat satu tabel seperti di KERTAS: baris atas ke bawah, di
+/// dalam baris kiri ke kanan. Dari kotak sel bila SEMUA sel berkotak (aturan
+/// sebaris sama dengan `urutanKertas`); tanpa kotak = susunan logis (baris
+/// templat, lalu Repeat, lalu urutan kolom).
+List<List<SelTemplateAsli>> _gridKertas(
+  List<SelTemplateAsli> sel,
+  TabelTemplate? tabel,
+) {
+  if (sel.isEmpty) return const [];
+  if (sel.every((s) => s.kotak != null)) {
+    double tengah(SelTemplateAsli s) => s.kotak!.y + s.kotak!.h / 2;
+    final urut = [...sel]..sort((a, b) => tengah(a).compareTo(tengah(b)));
+    final baris = <List<SelTemplateAsli>>[];
+    for (final s in urut) {
+      if (baris.isNotEmpty) {
+        final acuan = baris.last.first.kotak!;
+        final k = s.kotak!;
+        final tinggi = k.h < acuan.h ? k.h : acuan.h;
+        if ((tengah(s) - (acuan.y + acuan.h / 2)).abs() < tinggi / 2) {
+          baris.last.add(s);
+          continue;
+        }
+      }
+      baris.add([s]);
+    }
+    for (final b in baris) {
+      b.sort((a, c) => a.kotak!.x.compareTo(c.kotak!.x));
+    }
+
+    return baris;
+  }
+
+  final urutKolom = {
+    for (var i = 0; i < (tabel?.kolom.length ?? 0); i++)
+      tabel!.kolom[i].fieldId: i,
+  };
+  final perBaris = <int, List<SelTemplateAsli>>{};
+  for (final s in sel) {
+    perBaris.putIfAbsent(s.barisKe, () => []).add(s);
+  }
+  final kunci = perBaris.keys.toList()..sort();
+
+  return [
+    for (final k in kunci)
+      perBaris[k]!..sort((a, b) {
+        final r = a.repeatNo.compareTo(b.repeatNo);
+        if (r != 0) return r;
+        return (urutKolom[a.fieldId] ?? 999).compareTo(
+          urutKolom[b.fieldId] ?? 999,
+        );
+      }),
+  ];
+}
+
+bool _adaDigit(String? t) => t != null && RegExp(r'\d').hasMatch(t);
+
+String _norm(String s) =>
+    s.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]+'), ' ').trim();
+
+/// Judul kolom nomor ulangan/baris TANPA angka ("Repeat", "No").
+final _kolomNomor = RegExp(
+  r'^\s*(repeat|ulangan|pengulangan|n|no|nomor)\s*\.?\s*$',
+  caseSensitive: false,
+);
+
+/// Kolom label tercetak dari isinya: semua sel terisi dan masing-masing sama
+/// dengan label atau titik ukur baris templat, atau nomor urut 1..n (bukan
+/// tulisan teknisi).
+bool _kolomBerisiLabelCetak(
+  List<List<SelAwan>> baris,
+  int j,
+  List<TabelTemplate> tabel,
+) {
+  if (baris.length < 2) return false;
+  final label = {
+    for (final t in tabel)
+      for (final b in t.baris) _norm(b.label),
+  }..remove('');
+  final titik = {
+    for (final t in tabel)
+      for (final b in t.baris)
+        if (b.titikUkur != 0) b.titikUkur,
+  };
+  var urut = true;
+  var cetak = true;
+  for (var r = 0; r < baris.length; r++) {
+    final t = j < baris[r].length ? baris[r][j].teks : null;
+    if (t == null) return false;
+    final angka = double.tryParse(t.replaceAll(',', '.').trim());
+    if (int.tryParse(t.trim()) != r + 1) urut = false;
+    if (!(label.contains(_norm(t)) ||
+        (angka != null && titik.contains(angka)))) {
+      cetak = false;
+    }
+    if (!urut && !cetak) return false;
+  }
+
+  return true;
+}
+
+/// Baris judul bagian di tengah tabel foto ("After adjustment"): tidak ada
+/// angka, sedikitnya satu teks, sisanya kosong.
+bool _barisJudulBagian(List<SelAwan> b) =>
+    b.any((s) => s.teks != null) &&
+    b.every((s) => s.teks == null ? s.kosong : !_adaDigit(s.teks));
+
+/// Bentuk data satu tabel foto terhadap [grid] (satu tabel templat, atau
+/// beberapa yang berdampingan/bertumpuk di kertas): indeks kolom data dan baris
+/// data. `null` = bentuknya tidak cocok persis (tidak diisi).
+({List<int> kolom, List<List<SelAwan>> baris})? _bentukData(
+  TabelAwan t,
+  List<List<SelTemplateAsli>> grid,
+  List<TabelTemplate> tabel,
+) {
+  if (grid.isEmpty || t.baris.isEmpty) return null;
+
+  // Baris judul di ATAS tabel (semua sel berisi teks bukan angka, atau judul
+  // ulangan). Hanya di atas: baris data di tengah tidak dibuang di sini.
+  var baris = [...t.baris];
+  while (baris.isNotEmpty &&
+      baris.first.isNotEmpty &&
+      baris.first.every(
+        (s) =>
+            s.teks != null &&
+            (!_adaDigit(s.teks) || _judulUlangan.hasMatch(s.teks!)),
+      )) {
+    baris = baris.sublist(1);
+  }
+  if (baris.isEmpty) return null;
+
+  // Jumlah baris berlebih: buang judul bagian di tengah, lalu baris ringkasan
+  // cetak. Hanya dipakai bila hasilnya PAS; selain itu tabel tidak diisi.
+  if (baris.length > grid.length) {
+    final tanpaJudul = [
+      for (final b in baris)
+        if (!_barisJudulBagian(b)) b,
+    ];
+    if (tanpaJudul.length >= grid.length) baris = tanpaJudul;
+  }
+
+  final lebar = baris.map((b) => b.length).reduce((a, b) => a > b ? a : b);
+  // Label dari JUDUL kolom: di mana pun. Label dari ISI (nomor urut, nama
+  // titik/lokasi tercetak): hanya kolom paling kiri berturut-turut, supaya
+  // kolom data yang kebetulan sama dengan titik ukur ("4,00" lima kali) tidak
+  // pernah dibuang.
+  final kolomLabel = <int>{
+    for (var j = 0; j < lebar; j++)
+      if (j < t.kolom.length &&
+          (_kolomLabel.hasMatch(t.kolom[j]) ||
+              _kolomNomor.hasMatch(t.kolom[j])))
+        j,
+  };
+  for (var j = 0; j < lebar; j++) {
+    if (kolomLabel.contains(j)) continue;
+    if (!_kolomBerisiLabelCetak(baris, j, tabel)) break;
+    kolomLabel.add(j);
+  }
+  final kolom = [
+    for (var j = 0; j < lebar; j++)
+      if (!kolomLabel.contains(j)) j,
+  ];
+
+  if (baris.length > grid.length && kolomLabel.isNotEmpty) {
+    baris = [
+      for (final b in baris)
+        if (!kolomLabel.any(
+          (j) => j < b.length && _barisRingkasan.hasMatch(b[j].teks ?? ''),
+        ))
+          b,
+    ];
+  }
+
+  if (baris.length != grid.length) return null;
+  for (final g in grid) {
+    if (g.length != kolom.length) return null;
+  }
+
+  return (kolom: kolom, baris: baris);
+}
+
+Set<String> _kata(String? s) => {
+  for (final w in _norm(s ?? '').split(' '))
+    if (w.length >= 3) w,
+};
+
+double _tengahY(SelTemplateAsli s) => s.kotak!.y + s.kotak!.h / 2;
+
+/// Beberapa tabel templat yang BERDAMPINGAN di kertas (baris-barisnya segaris:
+/// UP | DOWN tekanan) digabung per baris, kiri ke kanan. `null` = tidak
+/// segaris / tanpa kotak.
+List<List<SelTemplateAsli>>? _gabungDatar(List<List<List<SelTemplateAsli>>> g) {
+  final n = g.first.length;
+  if (g.any((x) => x.length != n)) return null;
+  if (g.any((x) => x.any((b) => b.any((s) => s.kotak == null)))) return null;
+  for (var r = 0; r < n; r++) {
+    final acuan = g.first[r].first;
+    for (final x in g.skip(1)) {
+      final s = x[r].first;
+      final tinggi = s.kotak!.h < acuan.kotak!.h ? s.kotak!.h : acuan.kotak!.h;
+      if ((_tengahY(s) - _tengahY(acuan)).abs() >= tinggi / 2) return null;
+    }
+  }
+
+  return [
+    for (var r = 0; r < n; r++)
+      [for (final x in g) ...x[r]]
+        ..sort((a, b) => a.kotak!.x.compareTo(b.kotak!.x)),
+  ];
+}
+
+/// Beberapa tabel templat yang BERTUMPUK di kertas (Before di atas After)
+/// digabung atas ke bawah. `null` = tanpa kotak / tidak berurutan ke bawah.
+List<List<SelTemplateAsli>>? _gabungTegak(List<List<List<SelTemplateAsli>>> g) {
+  if (g.any((x) => x.any((b) => b.any((s) => s.kotak == null)))) return null;
+  for (var i = 1; i < g.length; i++) {
+    if (_tengahY(g[i].first.first) <= _tengahY(g[i - 1].last.first)) {
+      return null;
+    }
+  }
+
+  return [for (final x in g) ...x];
+}
+
+/// Isi sel templat dari tabel foto. Kunci sel -> sel pembaca awan.
+///
+/// Tiap tabel foto dicocokkan dengan SATU calon yang bentuknya pas persis:
+/// satu tabel templat, atau 2-3 tabel templat berurutan yang berdampingan /
+/// bertumpuk di kertas. Judul yang sepakat menang, lalu urutan di kertas.
+Map<String, SelAwan> _petakanTabel(
+  BacaanLembarAwan b,
+  WorksheetTemplate template,
+) {
+  final tabelTemplat = {for (final t in template.tabel) t.tabelId: t};
+  final urutId = [
+    for (final t in template.tabel)
+      if (template.selAsli.any((s) => s.tabelId == t.tabelId)) t.tabelId,
+    ...{
+      for (final s in template.selAsli)
+        if (!tabelTemplat.containsKey(s.tabelId)) s.tabelId,
+    },
+  ];
+  final grid = {
+    for (final id in urutId)
+      id: _gridKertas([
+        for (final s in template.selAsli)
+          if (s.tabelId == id) s,
+      ], tabelTemplat[id]),
+  };
+
+  // Calon: satu tabel, atau 2-3 tabel berurutan yang digabung.
+  final calonSemua =
+      <({int i, List<String> id, List<List<SelTemplateAsli>> grid})>[];
+  for (var i = 0; i < urutId.length; i++) {
+    calonSemua.add((i: i, id: [urutId[i]], grid: grid[urutId[i]]!));
+    for (var n = 2; n <= 3 && i + n <= urutId.length; n++) {
+      final ids = urutId.sublist(i, i + n);
+      final gs = [for (final id in ids) grid[id]!];
+      final datar = _gabungDatar(gs);
+      if (datar != null) calonSemua.add((i: i, id: ids, grid: datar));
+      final tegak = _gabungTegak(gs);
+      if (tegak != null) calonSemua.add((i: i, id: ids, grid: tegak));
+    }
+  }
+
+  final hasil = <String, SelAwan>{};
+  final dipakai = <String>{};
+  var indeksTerakhir = -1;
+
+  for (final t in b.tabel) {
+    final calon =
+        <
+          ({
+            int i,
+            List<String> id,
+            List<List<SelTemplateAsli>> grid,
+            int skorJudul,
+            ({List<int> kolom, List<List<SelAwan>> baris}) bentuk,
+          })
+        >[];
+    for (final c in calonSemua) {
+      if (c.id.any(dipakai.contains)) continue;
+      final tabel = [
+        for (final id in c.id)
+          if (tabelTemplat[id] != null) tabelTemplat[id]!,
+      ];
+      final bentuk = _bentukData(t, c.grid, tabel);
+      if (bentuk == null) continue;
+      final skor = _kata(
+        t.judul,
+      ).intersection({for (final x in tabel) ..._kata(x.judul)}).length;
+      calon.add((
+        i: c.i,
+        id: c.id,
+        grid: c.grid,
+        skorJudul: skor,
+        bentuk: bentuk,
+      ));
+    }
+    if (calon.isEmpty) continue;
+
+    calon.sort((a, c) {
+      final s = c.skorJudul.compareTo(a.skorJudul);
+      if (s != 0) return s;
+      final ma = a.i > indeksTerakhir ? 0 : 1;
+      final mc = c.i > indeksTerakhir ? 0 : 1;
+      if (ma != mc) return ma.compareTo(mc);
+      final u = a.i.compareTo(c.i);
+      if (u != 0) return u;
+      return a.id.length.compareTo(c.id.length);
+    });
+    final pilih = calon.first;
+    dipakai.addAll(pilih.id);
+    indeksTerakhir = pilih.i + pilih.id.length - 1;
+
+    final g = pilih.grid;
+    for (var r = 0; r < g.length; r++) {
+      final barisFoto = pilih.bentuk.baris[r];
+      for (var c = 0; c < g[r].length; c++) {
+        final j = pilih.bentuk.kolom[c];
+        // Sel yang tidak dikirim di baris pendek = tidak terbaca (tidak
+        // dianggap kosong, tidak pernah mengambil sel tetangga).
+        hasil[g[r][c].kunci] = j < barisFoto.length
+            ? barisFoto[j]
+            : SelAwan.takTerbaca;
+      }
+    }
+  }
+
+  return hasil;
+}
+
+/// Isian lingkungan (suhu/kelembaban/tekanan awal/akhir) dari label identitas.
+/// Hanya bila label menunjuk TEPAT SATU kode isian templat.
+Map<String, SelAwan> _petakanIsian(
+  BacaanLembarAwan b,
+  WorksheetTemplate template,
+) {
+  final hasil = <String, SelAwan>{};
+  for (final i in b.identitas) {
+    final l = i.label.toLowerCase();
+    final keluarga = RegExp(r'suhu|temp').hasMatch(l)
+        ? 'suhu_'
+        : RegExp(r'kelembab|humid|\brh\b').hasMatch(l)
+        ? 'kelembaban_'
+        : RegExp(r'tekanan|press').hasMatch(l)
+        ? 'tekanan_'
+        : null;
+    if (keluarga == null) continue;
+    final fase = RegExp(r'awal|start|before|mulai').hasMatch(l)
+        ? 'awal'
+        : RegExp(r'akhir|end|after|selesai').hasMatch(l)
+        ? 'akhir'
+        : null;
+    final cocok = [
+      for (final s in template.isian)
+        if (_ujung(s.kode).startsWith(keluarga) &&
+            (fase == null || _ujung(s.kode).contains(fase)))
+          s.kode,
+    ];
+    if (cocok.length != 1 || hasil.containsKey(cocok.single)) continue;
+    hasil[cocok.single] = SelAwan(
+      teks: i.nilai,
+      kosong: i.nilai == null,
+      ragu: i.ragu,
+    );
+  }
+
+  return hasil;
+}
+
+String _ujung(String kode) => kode.contains('.') ? kode.split('.').last : kode;
+
+/// Hasil pembaca awan -> [HasilBacaAsli] untuk [template], atau `null` bila
+/// tidak ada satu pun tabel/isian yang bentuknya bisa dipetakan (pemanggil
+/// memakai ML Kit). Sel templat yang tidak terpetakan dibiarkan tanpa bacaan:
+/// field-nya tidak disentuh.
+HasilBacaAsli? bacaanAwanKeHasilAsli(
+  BacaanLembarAwan b,
+  WorksheetTemplate template,
+) {
+  final selAwan = _petakanTabel(b, template);
+  final isianAwan = _petakanIsian(b, template);
+  if (selAwan.isEmpty && isianAwan.isEmpty) return null;
+
+  final statusIsi = <String, StatusIsiSel>{};
+  final perluCek = <String>{};
+  final dicoret = <String>{};
+
+  BacaanSel bacaan(String kunci, SelAwan? s, {AturanSelAsli? aturan}) {
+    if (s == null) return (teks: null, keyakinan: null, didalamKotak: true);
+    final r = putuskanSelAwan(
+      s,
+      format: AturanFormatSel.dari(aturan),
+      bolehNilai: aturan?.lolos,
+    );
+    statusIsi[kunci] = r.status;
+    switch (r.status) {
+      case StatusIsiSel.takTerbaca:
+        perluCek.add(kunci);
+      case StatusIsiSel.dicoretTanpaPengganti:
+        dicoret.add(kunci);
+        perluCek.add(kunci);
+      case StatusIsiSel.kosong ||
+          StatusIsiSel.angka ||
+          StatusIsiSel.ragu ||
+          StatusIsiSel.dicoretDenganPengganti:
+        break;
+    }
+
+    return (
+      teks: r.teks,
+      keyakinan: r.teks == null ? null : r.keyakinan,
+      didalamKotak: !r.keluarKotak,
+    );
+  }
+
+  return HasilBacaAsli(
+    sel: [
+      for (final s in template.selAsli)
+        (sel: s, bacaan: bacaan(s.kunci, selAwan[s.kunci], aturan: s.aturan)),
+    ],
+    isian: [
+      for (final i in template.isian)
+        (
+          isian: i,
+          bacaan: bacaan(kunciPotonganIsian(i.kode), isianAwan[i.kode]),
+        ),
+    ],
+    kodeTerbaca: null,
+    dasarKenali: DasarKenali.judul,
+    statusRevisi: StatusRevisiAsli.tidakTerbaca,
+    gagalDibaca: perluCek,
+    dicoret: dicoret,
+    statusIsi: statusIsi,
+    ukur: UkurPindaiAsli(durasiMs: {'awan': b.durasiMs}),
+  );
+}
