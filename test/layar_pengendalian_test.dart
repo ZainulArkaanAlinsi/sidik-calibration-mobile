@@ -654,6 +654,8 @@ void main() {
       'Pelanggan',
       'Standar Acuan',
       'Data Teknisi',
+      // Akun daftar sendiri menunggu persetujuan (kontrak 5 Des 2026).
+      'Akun menunggu',
       // Tiga pintu layar lab baru (12 Nov 2026) — admin memegang ketiganya.
       'Buat akun teknisi',
       'Metode Kalibrasi',
@@ -666,7 +668,7 @@ void main() {
       'Riwayat perubahan',
     ];
 
-    testWidgets('dua belas pintu dalam empat grup', (tester) async {
+    testWidgets('tiga belas pintu dalam empat grup', (tester) async {
       await _pasang(tester, _app(const KelolaLabScreen()));
 
       expect(find.text('Kelola lab'), findsOneWidget);
@@ -681,7 +683,7 @@ void main() {
       for (final judul in judulPintu) {
         expect(find.text(judul), findsOneWidget, reason: judul);
       }
-      expect(find.byIcon(Icons.chevron_right), findsNWidgets(12));
+      expect(find.byIcon(Icons.chevron_right), findsNWidgets(13));
     });
 
     testWidgets('mengetuk pintu mendorong layar tujuan', (tester) async {

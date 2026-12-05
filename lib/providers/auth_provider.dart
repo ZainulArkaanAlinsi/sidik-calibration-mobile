@@ -14,8 +14,9 @@ import 'simpanan_pelanggan_provider.dart';
 
 /// `bangunkanDulu` nyala: server produksi di Render paket gratis, yang tidur
 /// sesudah ~15 menit nganggur. Lihat `ApiClient._pastikanBangun`.
-final apiClientProvider =
-    Provider<ApiClient>((ref) => ApiClient(bangunkanDulu: true));
+final apiClientProvider = Provider<ApiClient>(
+  (ref) => ApiClient(bangunkanDulu: true),
+);
 
 /// Sekarang **nembak API asli** (endpoint auth-nya udah live sejak 14 Jul).
 ///
@@ -121,10 +122,31 @@ class AuthController extends AsyncNotifier<User?> {
   /// tetap belum login; abis ini dia login pakai password barunya.
   Future<void> resetPassword({
     required String email,
+    required String token,
     required String newPassword,
   }) async {
-    await _auth.resetPassword(email: email, newPassword: newPassword);
+    await _auth.resetPassword(
+      email: email,
+      token: token,
+      newPassword: newPassword,
+    );
   }
+
+  /// Daftar akun lab baru. Nggak nyentuh `state` — akunnya `pending`, belum
+  /// bisa masuk sampai admin menyetujui.
+  Future<void> daftar({
+    required String name,
+    required String email,
+    required String password,
+    String? employeeId,
+    String? departemen,
+  }) => _auth.daftar(
+    name: name,
+    email: email,
+    password: password,
+    employeeId: employeeId,
+    departemen: departemen,
+  );
 
   Future<void> logout() async {
     final token = await _storage.read();

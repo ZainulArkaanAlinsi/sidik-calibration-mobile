@@ -121,8 +121,11 @@ class MockAuthService implements AuthService {
     // Akun pending ditolak di sini. Kalau ini cuma disembunyiin di UI,
     // orang masih bisa nembak API langsung — makanya backend WAJIB nolak juga.
     if (user.status == UserStatus.pending) {
-      throw const AuthException(
-        'Akun kamu belum disetujui admin. Tunggu konfirmasi dulu ya.',
+      // Sama dengan server (kontrak 5 Des 2026): 403 berkode.
+      throw const ApiException(
+        pesanAkunMenungguPersetujuan,
+        status: 403,
+        body: {'kode': kodeAkunMenungguPersetujuan},
       );
     }
     if (user.status == UserStatus.nonaktif) {
@@ -132,8 +135,38 @@ class MockAuthService implements AuthService {
     return AuthSession(token: 'mock-token-${json['id']}', user: user);
   }
 
-  // Nggak ada `register()` — lihat `auth_service.dart`. Mock-nya ikut dicabut
-  // supaya dia nggak terus menjanjikan alur yang servernya sendiri sudah tolak.
+  @override
+  Future<void> daftar({
+    required String name,
+    required String email,
+    required String password,
+    String? employeeId,
+    String? departemen,
+  }) async {
+    await Future<void>.delayed(jeda);
+    if (_cariAkun(email) != null) {
+      throw const ApiException(
+        'Email ini sudah terdaftar.',
+        status: 422,
+        body: {
+          'errors': {
+            'email': ['Email ini sudah terdaftar.'],
+          },
+        },
+      );
+    }
+    _akun.add({
+      'id': _akun.length + 100,
+      'nama': name.trim(),
+      'email': email.trim(),
+      'employee_id': employeeId?.trim() ?? '',
+      'role': 'teknisi',
+      'status': 'pending',
+      'department': departemen?.trim(),
+      'organization_id': 1,
+      'password': password,
+    });
+  }
 
   @override
   Future<void> requestPasswordReset(String email) async {
@@ -147,9 +180,16 @@ class MockAuthService implements AuthService {
   @override
   Future<void> resetPassword({
     required String email,
+    required String token,
     required String newPassword,
   }) async {
     await Future<void>.delayed(jeda);
+
+    if (token.trim().isEmpty) {
+      throw const AuthException(
+        'Token reset nggak valid atau udah kadaluarsa. Minta link baru ya.',
+      );
+    }
 
     final akun = _cariAkun(email);
     if (akun == null) {

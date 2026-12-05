@@ -12,6 +12,7 @@ import '../../services/auth_service.dart';
 import '../../widgets/biru_awan/isian_sidik.dart';
 import '../../widgets/biru_awan/kartu_sidik24.dart';
 import '../../widgets/biru_awan/tombol_sidik.dart';
+import 'daftar_akun_screen.dart';
 import 'forgot_password_screen.dart';
 import 'widgets/kerangka_masuk.dart';
 
@@ -94,6 +95,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         .login(identifier: _identifier.text, password: _password.text);
   }
 
+  void _bukaDaftar() => Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => const DaftarAkunScreen()));
+
   void _bukaLupaPassword() => Navigator.of(
     context,
   ).push(MaterialPageRoute<void>(builder: (_) => const ForgotPasswordScreen()));
@@ -109,6 +114,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     // [_pesanGagalLogin] — lihat catatan di sana kenapa nggak boleh main tuduh
     // server.
     final errorLogin = switch (auth) {
+      // Akun daftar sendiri yang belum disetujui (403 berkode): kalimat app,
+      // apa pun pesan servernya.
+      AsyncError(:final ApiException error)
+          when error.body['kode'] == kodeAkunMenungguPersetujuan =>
+        pesanAkunMenungguPersetujuan,
       AsyncError(:final AuthException error) => error.message,
       AsyncError(:final error) => _pesanGagalLogin(error),
       _ => null,
@@ -146,9 +156,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             onTap: () => setState(() => _sandiTampak = !_sandiTampak),
           ),
         ),
-        // Tanpa link "Daftar": akun dibuat admin, bukan didaftarkan sendiri.
-        // Backend menjawab 404 buat `POST /register`, jadi tombolnya cuma bakal
-        // nganterin orang ke jalan buntu.
         Align(
           alignment: Alignment.centerRight,
           child: TombolSidik(
@@ -164,7 +171,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           onPressed: _submit,
         ),
       ],
-      bawahKartu: const _DevHint(),
+      bawahKartu: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Karyawan lab baru boleh mendaftar sendiri (keputusan pemilik
+          // 5 Des 2026); akunnya menunggu persetujuan admin.
+          Center(
+            child: TombolSidik(
+              label: DaftarAkunScreen.labelTautan,
+              ragam: RagamTombolSidik.teks,
+              onPressed: loading ? null : _bukaDaftar,
+            ),
+          ),
+          const _DevHint(),
+        ],
+      ),
     );
   }
 }

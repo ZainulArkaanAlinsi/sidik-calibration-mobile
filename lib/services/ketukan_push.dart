@@ -26,10 +26,20 @@ class KetukanPush {
 
     // `tujuan` (K-50-10) didahulukan; `tautan_tipe`/`tautan_id` tetap dibaca
     // untuk server yang belum memancarkannya.
+    // Akun baru menunggu persetujuan (kontrak 5 Des 2026): layarnya daftar,
+    // jadi id boleh tidak ada. Dicek duluan: `tujuan` `akun-menunggu/5`
+    // juga cocok dengan bentuk umum `tipe/id` di bawah.
+    final akunBaru = tautanAkunMenunggu(
+      '${pesan.data['tujuan'] ?? ''}',
+      pesan.data['tautan_tipe'],
+    );
+    if (akunBaru != null) return akunBaru;
+
     final dariTujuan = bacaTujuan('${pesan.data['tujuan'] ?? ''}');
     if (dariTujuan != null) return dariTujuan;
 
     final tipe = pesan.data['tautan_tipe'];
+
     final id = int.tryParse('${pesan.data['tautan_id']}');
 
     if (tipe is! String || tipe.isEmpty || id == null) return null;
