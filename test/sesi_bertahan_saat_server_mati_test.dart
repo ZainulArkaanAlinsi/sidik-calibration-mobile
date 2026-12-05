@@ -52,7 +52,17 @@ class _AuthGagalJaringan implements AuthService {
   @override
   Future<void> resetPassword({
     required String email,
+    required String token,
     required String newPassword,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> daftar({
+    required String name,
+    required String email,
+    required String password,
+    String? employeeId,
+    String? departemen,
   }) => throw UnimplementedError();
 
   @override

@@ -119,6 +119,9 @@ Future<void> _pasang(
 Future<void> _isiLogin(WidgetTester tester, String id, String sandi) async {
   await tester.enterText(find.byType(TextField).first, id);
   await tester.enterText(find.byType(TextField).last, sandi);
+  // Mengetik menggulir kolom ke layar (animasi); tunggu selesai sebelum
+  // mengetuk, supaya titik ketuk tidak basi.
+  await tester.pumpAndSettle();
 }
 
 Future<void> _ketuk(WidgetTester tester, Finder f) async {

@@ -11,10 +11,14 @@ import '../../widgets/biru_awan/isian_sidik.dart';
 import '../../widgets/biru_awan/tombol_bulat.dart';
 import '../../widgets/biru_awan/tombol_sidik.dart';
 import '../../widgets/biru_awan/ubin_ikon.dart';
+import 'atur_sandi_baru_screen.dart';
 import 'widgets/kerangka_masuk.dart';
 
 /// Reset password — 3 state sesuai catatan harian 20 Jul:
-/// `normal` (form) · `sukses` (email terkirim) · `error` (email nggak terdaftar).
+/// `normal` (form) · `sukses` (email terkirim) · `error` (gagal kirim).
+///
+/// Langkah kedua ada di [AturSandiBaruScreen]: tempel link dari email, isi
+/// sandi baru (`POST /reset-password` dengan token).
 ///
 /// Desain Biru Awan, kepalanya sama dengan layar Login (artboard E0): hero
 /// langit + kartu putih (lihat `widgets/kerangka_masuk.dart`).
@@ -86,6 +90,12 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
   void _kembali() => Navigator.of(context).pop();
 
+  void _bukaAturSandi() => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => AturSandiBaruScreen(emailAwal: _email.text.trim()),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     return _terkirim ? _panelSukses() : _form();
@@ -135,6 +145,13 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           sibuk: _loading,
           onPressed: _submit,
         ),
+        Center(
+          child: TombolSidik(
+            label: 'Sudah punya link reset?',
+            ragam: RagamTombolSidik.teks,
+            onPressed: _loading ? null : _bukaAturSandi,
+          ),
+        ),
       ],
       bawahKartu: Center(
         child: TombolSidik(
@@ -167,12 +184,19 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           ),
         ),
         Text(
-          'Kami udah kirim link reset password ke $email.\n\n'
-          'Cek juga folder spam kalau nggak nemu. Link-nya berlaku terbatas, '
-          'jadi jangan kelamaan.',
+          'Kalau $email terdaftar, link reset sandi sudah dikirim ke sana.\n\n'
+          'Buka email itu, salin link-nya, lalu ketuk ATUR SANDI BARU dan '
+          'tempel link-nya. Cek juga folder spam. Link berlaku 60 menit.',
           style: HurufBiruAwan.keterangan.copyWith(color: m.tinta2),
         ),
-        TombolSidik(label: 'BALIK KE LOGIN', onPressed: _kembali),
+        TombolSidik(label: 'ATUR SANDI BARU', onPressed: _bukaAturSandi),
+        Center(
+          child: TombolSidik(
+            label: 'BALIK KE LOGIN',
+            ragam: RagamTombolSidik.teks,
+            onPressed: _kembali,
+          ),
+        ),
       ],
     );
   }

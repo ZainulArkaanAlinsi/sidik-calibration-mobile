@@ -64,6 +64,57 @@ bool gagalJaringan(Object? galat) =>
     galat is KoneksiException ||
     (galat is ApiException && const {502, 503, 504}.contains(galat.status));
 
+/// `kode` 403 dari `POST /login` untuk akun yang mendaftar sendiri dan belum
+/// disetujui admin (kontrak 5 Des 2026).
+const kodeAkunMenungguPersetujuan = 'akun_menunggu_persetujuan';
+
+/// Pesan app untuk [kodeAkunMenungguPersetujuan]. Kalimat app, bukan pesan
+/// server, supaya selalu jelas apa yang harus ditunggu.
+const pesanAkunMenungguPersetujuan =
+    'Akun kamu sudah terdaftar, tapi belum disetujui admin. Kamu bisa '
+    'masuk setelah admin menyetujui dan memilih peranmu.';
+
+/// Isi link reset sandi dari email: `token` dan `email`.
+///
+/// Server membentuk link `sidik://reset-password?token=...&email=...`
+/// (`RESET_PASSWORD_URL` di API). Pengguna menyalin link itu dari email lalu
+/// menempelnya di layar "Atur sandi baru"; yang ditempel boleh link utuh
+/// (skema apa pun, termasuk `https://...?...`) atau tokennya saja.
+class TautanReset {
+  const TautanReset({required this.token, this.email});
+
+  final String token;
+  final String? email;
+
+  /// `null` kalau [teks] kosong atau link tanpa `token`.
+  static TautanReset? baca(String teks) {
+    final t = teks.trim();
+    if (t.isEmpty) return null;
+    if (!t.contains('token=')) {
+      // Token saja. Token Laravel = 64 heksadesimal; yang lain (spasi, link
+      // tanpa `token=`) ditolak supaya tidak terkirim sebagai token.
+      return RegExp(r'^[A-Za-z0-9]+$').hasMatch(t)
+          ? TautanReset(token: t)
+          : null;
+    }
+    final tanya = t.indexOf('?');
+    final kueri = tanya >= 0 ? t.substring(tanya + 1) : t;
+    final Map<String, String> p;
+    try {
+      p = Uri.splitQueryString(kueri.split('#').first);
+    } on FormatException {
+      return null;
+    }
+    final token = p['token']?.trim();
+    if (token == null || token.isEmpty) return null;
+    final email = p['email']?.trim();
+    return TautanReset(
+      token: token,
+      email: email == null || email.isEmpty ? null : email,
+    );
+  }
+}
+
 /// Kontrak auth. UI & provider ngomongnya ke sini, bukan ke implementasi —
 /// jadi ganti dari mock ke API asli cukup ganti satu baris di
 /// `authServiceProvider`.
@@ -76,9 +127,19 @@ abstract class AuthService {
     required String password,
   });
 
-  // Nggak ada `register()`. Akun dibuat admin di panel, bukan didaftarkan
-  // sendiri lewat aplikasi — backend menjawab 404 buat `POST /register`.
-  // Alasannya di AGENTS.md repo backend, §Akun Lahir dari Undangan.
+  /// Daftar akun lab baru (`POST /daftar`, keputusan pemilik 5 Des 2026:
+  /// karyawan lab boleh mendaftar sendiri). Akunnya lahir `pending`; admin /
+  /// super admin yang menyetujui dan memilih perannya. Tidak ada token yang
+  /// diterima — orangnya baru bisa masuk sesudah disetujui.
+  ///
+  /// Lempar [ApiException] (422 berisi `errors` per kolom, 429 throttle).
+  Future<void> daftar({
+    required String name,
+    required String email,
+    required String password,
+    String? employeeId,
+    String? departemen,
+  });
 
   /// Minta link reset password dikirim ke email.
   ///
@@ -91,15 +152,15 @@ abstract class AuthService {
   /// udah dikirim". Sementara ini ngikutin catatan harian dulu.
   Future<void> requestPasswordReset(String email);
 
-  /// Set password baru buat akun [email].
+  /// Set password baru buat akun [email] (`POST /reset-password`).
   ///
-  /// Di alur produksi, kepemilikan email diverifikasi lewat token yang dikirim
-  /// ke email, dan halaman "atur password baru" dibuka dari link di email itu.
-  /// Di mock (nggak ada infra email) langkah verifikasi di-skip — ini
-  /// nyimulasiin halaman tersebut biar reset-nya beneran kepakai, bukan cuma
-  /// numpuk di layar "link terkirim".
+  /// [token] = token reset dari link di email
+  /// (`sidik://reset-password?token=...&email=...`, lihat [TautanReset]).
+  /// Tanpa token server menjawab 422 — kepemilikan email dibuktikan oleh
+  /// token itu. Token salah/kedaluwarsa juga 422.
   Future<void> resetPassword({
     required String email,
+    required String token,
     required String newPassword,
   });
 
