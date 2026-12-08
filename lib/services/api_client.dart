@@ -9,16 +9,53 @@ import 'package:http/http.dart' as http;
 import '../core/config/app_config.dart';
 import 'auth_service.dart';
 
+/// Pengamat jawaban gagal: `(status, jalur, body, tokenYangDipakai)`.
+typedef PengamatGagal =
+    void Function(
+      int status,
+      String jalur,
+      Map<String, dynamic> body,
+      String? token,
+    );
+
 /// Pembungkus HTTP buat semua panggilan ke `sidik-calibration-api`.
 ///
 /// Tugasnya cuma dua: nempelin header yang bener (termasuk token Sanctum),
 /// dan **nerjemahin error HTTP jadi pesan yang layak dibaca manusia**.
 /// Layar nggak boleh lihat status code mentah — itu tugas file ini.
 class ApiClient {
-  ApiClient({http.Client? client, String? baseUrl, bool bangunkanDulu = false})
-    : _client = client ?? http.Client(),
-      _baseUrl = baseUrl ?? AppConfig.apiBaseUrl,
-      _bangunkanDulu = bangunkanDulu;
+  ApiClient({
+    http.Client? client,
+    String? baseUrl,
+    bool bangunkanDulu = false,
+    this.pengamatGagal,
+  }) : _client = client ?? http.Client(),
+       _baseUrl = baseUrl ?? AppConfig.apiBaseUrl,
+       _bangunkanDulu = bangunkanDulu;
+
+  /// Dipanggil untuk setiap jawaban non-2xx yang SAMPAI dari server (bukan
+  /// galat koneksi), sebelum [ApiException] dilempar. Pemanggil tetap
+  /// menerima exception yang sama persis; ini hanya jalur samping supaya
+  /// aplikasi bisa bereaksi pada `401` (sesi dicabut) dan `503
+  /// fitur_dimatikan` tanpa tiap layar menanganinya sendiri.
+  ///
+  /// Tidak boleh melempar: galat di pengamat ditelan.
+  final PengamatGagal? pengamatGagal;
+
+  void _beritahu(
+    int status,
+    String? jalur,
+    Map<String, dynamic> body,
+    String? token,
+  ) {
+    final pengamat = pengamatGagal;
+    if (pengamat == null || status < 300) return;
+    try {
+      pengamat(status, jalur ?? '', body, token);
+    } catch (e) {
+      debugPrint('ApiClient: pengamat gagal: $e');
+    }
+  }
 
   final http.Client _client;
   final String _baseUrl;
@@ -57,6 +94,8 @@ class ApiClient {
     return _kirim(
       () => _client.get(_uri(path), headers: _headers(token)),
       bolehUlang: true,
+      jalur: path,
+      token: token,
     );
   }
 
@@ -85,6 +124,8 @@ class ApiClient {
       ),
       timeout: timeout,
       bolehUlang: body != null && body['client_request_id'] != null,
+      jalur: path,
+      token: token,
     );
   }
 
@@ -103,6 +144,8 @@ class ApiClient {
         body: jsonEncode(body ?? {}),
       ),
       bolehUlang: true,
+      jalur: path,
+      token: token,
     );
   }
 
@@ -119,6 +162,8 @@ class ApiClient {
         headers: _headers(token),
         body: jsonEncode(body ?? {}),
       ),
+      jalur: path,
+      token: token,
     );
   }
 
@@ -136,6 +181,8 @@ class ApiClient {
         headers: _headers(token),
         body: body == null ? null : jsonEncode(body),
       ),
+      jalur: path,
+      token: token,
     );
   }
 
@@ -179,6 +226,8 @@ class ApiClient {
       // menang dan unggahan >20 detik selalu mati duluan dengan "Server nggak
       // nyaut" — persis di sinyal lapangan yang bikin batas 60 detik ini ada.
       timeout: timeout,
+      jalur: path,
+      token: token,
     );
   }
 
@@ -197,28 +246,33 @@ class ApiClient {
     String? token,
     Duration timeout = const Duration(seconds: 90),
   }) async {
-    return _kirim(() async {
-      final request = http.MultipartRequest('POST', _uri(path))
-        ..headers.addAll({
-          'Accept': 'application/json',
-          if (token != null) 'Authorization': 'Bearer $token',
-        })
-        ..fields.addAll(ratakanUntukMultipart(body));
+    return _kirim(
+      () async {
+        final request = http.MultipartRequest('POST', _uri(path))
+          ..headers.addAll({
+            'Accept': 'application/json',
+            if (token != null) 'Authorization': 'Bearer $token',
+          })
+          ..fields.addAll(ratakanUntukMultipart(body));
 
-      for (final e in berkas.entries) {
-        request.files.add(
-          http.MultipartFile.fromBytes(
-            e.key,
-            e.value.isi,
-            filename: e.value.namaBerkas,
-          ),
-        );
-      }
+        for (final e in berkas.entries) {
+          request.files.add(
+            http.MultipartFile.fromBytes(
+              e.key,
+              e.value.isi,
+              filename: e.value.namaBerkas,
+            ),
+          );
+        }
 
-      final streamed = await _client.send(request);
+        final streamed = await _client.send(request);
 
-      return http.Response.fromStream(streamed);
-    }, timeout: timeout);
+        return http.Response.fromStream(streamed);
+      },
+      timeout: timeout,
+      jalur: path,
+      token: token,
+    );
   }
 
   /// Ambil **byte mentah**, bukan JSON — buat gambar yang dilayani di balik
@@ -236,9 +290,10 @@ class ApiClient {
 
     try {
       res = await _client
-          .get(_uri(path), headers: {
-            if (token != null) 'Authorization': 'Bearer $token',
-          })
+          .get(
+            _uri(path),
+            headers: {if (token != null) 'Authorization': 'Bearer $token'},
+          )
           .timeout(const Duration(seconds: 20));
     } on SocketException {
       throw const KoneksiException(
@@ -251,6 +306,8 @@ class ApiClient {
     if (res.statusCode == 404) return null;
 
     if (res.statusCode >= 200 && res.statusCode < 300) return res.bodyBytes;
+
+    _beritahu(res.statusCode, path, _decode(res), token);
 
     throw ApiException(
       _pesanError(res.statusCode, _decode(res)),
@@ -302,6 +359,8 @@ class ApiClient {
         },
       ),
       bolehUlang: true,
+      jalur: path,
+      token: token,
     );
 
     // `package:http` menyimpan nama header dalam huruf kecil.
@@ -339,11 +398,15 @@ class ApiClient {
     Future<http.Response> Function() request, {
     Duration? timeout,
     bool bolehUlang = false,
+    String? jalur,
+    String? token,
   }) async {
     final res = await _kirimMentah(
       request,
       timeout: timeout,
       bolehUlang: bolehUlang,
+      jalur: jalur,
+      token: token,
     );
 
     final json = _decode(res);
@@ -367,13 +430,19 @@ class ApiClient {
     Future<http.Response> Function() request, {
     Duration? timeout,
     bool bolehUlang = false,
+    String? jalur,
+    String? token,
   }) async {
     final http.Response res;
 
     if (!bolehUlang && _bangunkanDulu) await _pastikanBangun();
 
     try {
-      res = await _dengarUlang(request, timeout: timeout, bolehUlang: bolehUlang);
+      res = await _dengarUlang(
+        request,
+        timeout: timeout,
+        bolehUlang: bolehUlang,
+      );
     } on SocketException {
       // Paling sering kejadian: teknisi di lapangan sinyalnya ilang, atau
       // `php artisan serve` di laptop belum dinyalain.
@@ -405,6 +474,10 @@ class ApiClient {
         'Permintaan gagal sebelum dijawab server (${e.runtimeType}). '
         'Kirim tangkapan layar pesan ini ke admin.',
       );
+    }
+
+    if (res.statusCode >= 400) {
+      _beritahu(res.statusCode, jalur, _decode(res), token);
     }
 
     return res;
@@ -452,7 +525,8 @@ class ApiClient {
     // - Yang TIDAK boleh diulang (kirim lembar kerja, approve, email): 60 detik.
     //   Menyerah terlalu cepat di sini paling mahal — servernya mungkin sudah
     //   menyimpan, sementara teknisi melihat "gagal" dan mengirim ulang.
-    final batas = timeout ??
+    final batas =
+        timeout ??
         (bolehUlang
             ? const Duration(seconds: 30)
             : const Duration(seconds: 60));
@@ -463,7 +537,11 @@ class ApiClient {
       try {
         final res = await request().timeout(batas);
 
-        final belumSiap = _kodeServerBelumSiap.contains(res.statusCode);
+        // 503 `fitur_dimatikan` = keputusan Super Admin, bukan server yang
+        // lagi bangun: diulang pun jawabannya sama. Langsung dikembalikan.
+        final belumSiap =
+            _kodeServerBelumSiap.contains(res.statusCode) &&
+            !(res.statusCode == 503 && _fiturDimatikan(res));
 
         if (!belumSiap) _terakhirTersambung = DateTime.now();
 
@@ -563,6 +641,9 @@ class ApiClient {
 
     return hasil;
   }
+
+  bool _fiturDimatikan(http.Response res) =>
+      _decode(res)['kode'] == 'fitur_dimatikan';
 
   Map<String, dynamic> _decode(http.Response res) {
     if (res.body.isEmpty) return {};
