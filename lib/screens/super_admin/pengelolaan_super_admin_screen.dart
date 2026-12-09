@@ -24,9 +24,11 @@ class PengelolaanSuperAdminScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final boleh = ref.bolehPengelolaanSa;
+    // Pengguna & Pelanggan sudah dikelola di Sidik Studio (keputusan 9 Des).
+    final disembunyikan = ref.dikelolaDiStudio;
 
     final pintu = <_Pintu>[
-      if (boleh && ref.bolehLihatPengguna)
+      if (boleh && !disembunyikan && ref.bolehLihatPengguna)
         _Pintu(
           key: const Key('pintu-pengguna'),
           ikon: Icons.manage_accounts_outlined,
@@ -34,7 +36,7 @@ class PengelolaanSuperAdminScreen extends ConsumerWidget {
           keterangan: l10n.saHubPenggunaSub,
           layar: () => const PenggunaScreen(),
         ),
-      if (boleh && ref.bolehLihatAnggota)
+      if (boleh && !disembunyikan && ref.bolehLihatAnggota)
         _Pintu(
           key: const Key('pintu-pelanggan'),
           ikon: Icons.business_outlined,

@@ -124,17 +124,15 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    for (final (token, nama) in [
-      ('mock-token-1', 'admin'),
-      ('mock-token-5', 'super_admin'),
-    ]) {
-      testWidgets('$nama melihat menu Pelanggan', (tester) async {
-        await buka(tester, token);
-        expect(find.text('Pelanggan'), findsOneWidget);
-      });
-    }
+    testWidgets('admin melihat menu Pelanggan', (tester) async {
+      await buka(tester, 'mock-token-1');
+      expect(find.text('Pelanggan'), findsOneWidget);
+    });
 
+    // Keputusan pemilik 9 Des 2026: Pelanggan untuk super_admin dikelola di
+    // Sidik Studio, jadi menu itu tidak tampil lagi di panel desktop mobile.
     for (final (token, nama) in [
+      ('mock-token-5', 'super_admin'),
       ('mock-token-2', 'teknisi'),
       ('mock-token-3', 'viewer'),
     ]) {

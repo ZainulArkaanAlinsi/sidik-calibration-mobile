@@ -54,6 +54,14 @@ enum UserRole {
   /// Server tetap penjaganya.
   bool get hakAdmin => this == UserRole.admin || this == UserRole.superAdmin;
 
+  /// Pengelolaan yang sudah dikerjakan di Sidik Studio (Pelanggan, Standar,
+  /// Teknisi, Rumus, Ruangan, Metode, Impor Excel, Alur Acuan, Pengguna,
+  /// setujui akun) tidak ditampilkan di aplikasi lab untuk Super Admin
+  /// (keputusan pemilik 9 Des 2026). Admin & teknisi tidak berubah. SATU
+  /// predikat dipakai semua pintu masuk; menyembunyikan menu bukan kontrol
+  /// akses, server tetap penjaganya.
+  bool get dikelolaDiStudio => this == UserRole.superAdmin;
+
   /// Boleh input alat & kalibrasi. Viewer read-only; super admin boleh
   /// (K-49-14) — tapi sesi yang dia isi harus disetujui orang lain.
   bool get bisaInput =>

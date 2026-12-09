@@ -8466,7 +8466,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saHubJudul => 'Super Admin management';
 
   @override
-  String get saHubKelolaSub => 'Users, customer members, and your own password';
+  String get saHubKelolaSub => 'Your own account password';
 
   @override
   String get saHubPenggunaJudul => 'Users';
