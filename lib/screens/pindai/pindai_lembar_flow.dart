@@ -19,6 +19,7 @@ import '../../providers/sumber_foto_provider.dart';
 import '../../providers/worksheet_scan_provider.dart';
 import '../../services/catatan_identifikasi_lembar.dart';
 import '../../services/foto_tertinggal.dart';
+import '../../services/hapus_berkas_foto.dart';
 import '../../services/identitas_kertas.dart';
 import '../../services/jenis_lembar.dart';
 import '../../services/kenali_jenis_lembar.dart';
@@ -568,12 +569,16 @@ Future<_Pengenalan?> _ambilDanKenali({
   }
   if (berkas == null) return null; // Teknisi mundur dari kamera.
 
-  final bita = await berkas.readAsBytes();
+  final Uint8List bita;
   try {
-    await berkas.delete();
-  } catch (_) {
-    // Sampah yang tak terhapus bukan alasan menolak foto.
+    bita = await berkas.readAsBytes();
+  } catch (e, st) {
+    catatGalatPindai('pindai-lembar-baca-berkas', e, st);
+    await hapusBerkasFoto(berkas);
+    kabar(pesanGalatPindai(l10n, e, umum: l10n.lkPindaiGagalFoto));
+    return null;
   }
+  await hapusBerkasFoto(berkas);
 
   if (!context.mounted) return null;
 
@@ -626,34 +631,51 @@ Future<_Pengenalan?> _ambilDanKenali({
     // Berhasil atau gagal: lembar kerja tidak mengunggah foto ini lagi.
     tandaiAwanDicoba(bita);
   }
+  KeputusanPindai? keputusanAwan;
   if (awan != null) {
     tempelBacaanAwan(bita, awan);
-    final k = putuskanAlatDariAwan(
+    keputusanAwan = putuskanAlatDariAwan(
       awan,
       dikenal: kesiapan.dikenal,
       boleh: kesiapan.bolehDipindai,
     );
-    if (k is BukaOtomatis) {
+    if (keputusanAwan is BukaOtomatis) {
       return (
         petunjuk: null,
         jpeg: bita,
         teks: const <TeksTerbaca>[],
         awan: awan,
-        keputusanAwan: k,
+        keputusanAwan: keputusanAwan,
       );
     }
   }
   if (!context.mounted) return null;
+
+  // Bacaan awan SUDAH berhasil tetapi belum menentukan jenis, lalu sisi ML Kit
+  // (decode, modul belum terunduh, pembaca gagal) tidak jalan: hasil awan tidak
+  // dibuang. Alur lanjut tanpa petunjuk ML Kit; keputusan awan (kandidat dari
+  // nama alat, atau pilihan jenis) yang dipakai.
+  final lanjutDariAwan = awan == null
+      ? null
+      : (
+          petunjuk: null,
+          jpeg: bita,
+          teks: const <TeksTerbaca>[],
+          awan: awan,
+          keputusanAwan: keputusanAwan,
+        );
 
   final img.Image? citra;
   try {
     citra = await decodeFotoDiIsolate(bita);
   } catch (e, st) {
     catatGalatPindai('pindai-lembar-decode', e, st);
+    if (lanjutDariAwan != null) return lanjutDariAwan;
     kabar(pesanGalatPindai(l10n, e, umum: l10n.lkPindaiGagalFoto));
     return null;
   }
   if (citra == null) {
+    if (lanjutDariAwan != null) return lanjutDariAwan;
     kabar(l10n.lkPindaiGagalFoto);
     return null;
   }
@@ -715,6 +737,7 @@ Future<_Pengenalan?> _ambilDanKenali({
   }
 
   if (galat != null) {
+    if (lanjutDariAwan != null) return lanjutDariAwan;
     kabar(galat);
     return null;
   }

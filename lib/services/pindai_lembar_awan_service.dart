@@ -25,6 +25,9 @@ const pathPindaiLembar = '/v1/pindai-lembar';
 /// belasan piksel tingginya di 2000 px; di atas itu hanya menambah unggahan.
 const sisiPanjangAwan = 2000;
 
+/// Panjang paling banyak `petunjuk_alat` yang diterima server.
+const batasPetunjukAlat = 120;
+
 /// Mutu JPEG unggahan.
 const mutuJpegAwan = 85;
 
@@ -123,7 +126,12 @@ class ApiPindaiLembarAwanService implements PindaiLembarAwanService {
     required Uint8List jpeg,
     String? petunjukAlat,
   }) async {
-    final petunjuk = petunjukAlat?.trim();
+    var petunjuk = petunjukAlat?.trim();
+    // Server menolak `petunjuk_alat` > 120 karakter dengan 422 (seluruh bacaan
+    // awan hilang): petunjuk hanya konteks, jadi dipotong, bukan menggagalkan.
+    if (petunjuk != null && petunjuk.length > batasPetunjukAlat) {
+      petunjuk = petunjuk.substring(0, batasPetunjukAlat).trim();
+    }
     // Tidak diulang otomatis: tiap panggilan memakai jatah Gemini.
     final json = await _api.unggahBanyak(
       pathPindaiLembar,

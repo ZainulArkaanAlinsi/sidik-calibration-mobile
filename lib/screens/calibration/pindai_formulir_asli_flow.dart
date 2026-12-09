@@ -16,6 +16,7 @@ import '../../providers/sumber_foto_provider.dart';
 import '../../providers/worksheet_scan_provider.dart';
 import '../../services/aturan_formulir_asli.dart';
 import '../../services/foto_tertinggal.dart';
+import '../../services/hapus_berkas_foto.dart';
 import '../../services/foto_untuk_ocr.dart';
 import '../../services/jalankan_pindai.dart' show GagalPindai;
 import '../../services/modul_pembaca_teks.dart';
@@ -230,12 +231,15 @@ Future<int> _pindaiSekali({
     }
     if (berkas == null) return 0;
 
-    bita = await berkas.readAsBytes();
     try {
-      await berkas.delete();
-    } catch (_) {
-      // Sampah yang tak terhapus bukan alasan menolak foto.
+      bita = await berkas.readAsBytes();
+    } catch (e, st) {
+      catatGalatPindai('asli-baca-berkas', e, st);
+      await hapusBerkasFoto(berkas);
+      kabar(pesanGalatPindai(l10n, e, umum: l10n.lkPindaiGagalFoto));
+      return 0;
     }
+    await hapusBerkasFoto(berkas);
   }
 
   // ---- Jalur UTAMA: pembaca awan (keputusan pemilik 4 Des 2026) -------------
