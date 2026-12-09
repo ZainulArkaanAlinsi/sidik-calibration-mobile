@@ -11899,6 +11899,60 @@ abstract class AppLocalizations {
   /// **'{terisi} fields filled from the photo. Checkboxes (thermohygro, standards used) stay manual. Check again before sending.'**
   String lkAsliTerisiCentangManual(int terisi);
 
+  /// No description provided for @lkCatatanLihat.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get lkCatatanLihat;
+
+  /// No description provided for @lkCatatanJudul.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo result notes'**
+  String get lkCatatanJudul;
+
+  /// No description provided for @lkCatatanPetunjuk.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything read from the photo is a suggestion. Check the paper sheet before sending.'**
+  String get lkCatatanPetunjuk;
+
+  /// No description provided for @lkCatatanRagu.
+  ///
+  /// In en, this message translates to:
+  /// **'Doubtful readings'**
+  String get lkCatatanRagu;
+
+  /// No description provided for @lkCatatanTakTerpetakan.
+  ///
+  /// In en, this message translates to:
+  /// **'Not recognized on this sheet'**
+  String get lkCatatanTakTerpetakan;
+
+  /// No description provided for @lkCatatanPeringatan.
+  ///
+  /// In en, this message translates to:
+  /// **'Warnings'**
+  String get lkCatatanPeringatan;
+
+  /// No description provided for @lkCatatanJenisField.
+  ///
+  /// In en, this message translates to:
+  /// **'Field'**
+  String get lkCatatanJenisField;
+
+  /// No description provided for @lkCatatanJenisKolom.
+  ///
+  /// In en, this message translates to:
+  /// **'Column'**
+  String get lkCatatanJenisKolom;
+
+  /// No description provided for @lkCatatanJenisTabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Table'**
+  String get lkCatatanJenisTabel;
+
   /// No description provided for @lkAsliCatatanPemetaan.
   ///
   /// In en, this message translates to:

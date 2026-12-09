@@ -112,6 +112,7 @@ class SelAwan {
     this.kosong = false,
     this.dicoret = false,
     this.ragu = false,
+    this.alasan = const [],
   });
 
   /// Sel yang bentuknya tidak dikenali: ada sesuatu, tidak terbaca.
@@ -121,6 +122,9 @@ class SelAwan {
   final bool kosong;
   final bool dicoret;
   final bool ragu;
+
+  /// Alasan server menandai sel ini ragu (teks apa adanya; hanya jalur semantik).
+  final List<String> alasan;
 
   factory SelAwan.fromJson(Map<String, dynamic> json) {
     final teks = _teks(json['teks']);

@@ -36,6 +36,7 @@ import '../../services/peta_tabel_foto.dart' show SelTabelFoto;
 import '../../services/potong_sel_foto.dart' show decodeFotoDiIsolate;
 import '../../widgets/dialog_foto_ulang.dart';
 import '../../widgets/konfirmasi_foto_tertinggal.dart';
+import '../../widgets/panel_catatan_pindai.dart';
 import 'lembar_kerja_state.dart';
 
 /// Batas sisi foto lembar asli (px) — lihat komentar di [pindaiFormulirAsli].
@@ -664,6 +665,12 @@ int _terapkanHasil({
       : l10n.lkAsliTerisiCentangManual(terisi);
   // Catatan pemetaan semantik (kolom/judul tak dikenal, peringatan server):
   // saluran snackbar yang sama, tanpa elemen baru.
+  // Tombol "Lihat" membuka panel rincian bila ada yang bisa dirinci.
+  final raguPanel = susunBarisRaguPindai(template, hasil);
+  final adaRincian =
+      raguPanel.isNotEmpty ||
+      hasil.takTerpetakan.isNotEmpty ||
+      hasil.peringatan.isNotEmpty;
   messenger.showSnackBar(
     SnackBar(
       content: Text(
@@ -671,6 +678,17 @@ int _terapkanHasil({
             ? '$kabarUtama\n${l10n.lkAsliCatatanPemetaan(hasil.catatanPemetaan)}'
             : kabarUtama,
       ),
+      action: adaRincian
+          ? SnackBarAction(
+              label: l10n.lkCatatanLihat,
+              onPressed: () => tampilkanPanelCatatanPindai(
+                context,
+                ragu: raguPanel,
+                takTerpetakan: hasil.takTerpetakan,
+                peringatan: hasil.peringatan,
+              ),
+            )
+          : null,
     ),
   );
 

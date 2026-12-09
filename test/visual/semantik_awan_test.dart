@@ -24,6 +24,7 @@ import 'package:sidik_calibration/services/pembaca_halaman.dart';
 import 'package:sidik_calibration/services/pembaca_sel.dart';
 import 'package:sidik_calibration/services/pindai_lembar_awan_service.dart';
 import 'package:sidik_calibration/services/visual/lembar_awan_ke_lembar.dart';
+import 'package:sidik_calibration/widgets/panel_catatan_pindai.dart';
 
 /// `data.semantik` (API PR #362): parse, pemetaan kunci skema -> sel templat,
 /// dan alur ujung ke ujung. Fixture = jawaban server SINTETIS berbentuk
@@ -580,6 +581,14 @@ void main() {
       expect(find.byType(SnackBar), findsOneWidget);
       expect(find.textContaining('1 catatan pemetaan'), findsOneWidget);
       expect(find.byType(AlertDialog), findsNothing);
+
+      // Aksi "Lihat" pada snackbar membuka panel rincian.
+      // (snackbar sudah meluncur keluar layar di jam tes: panggil aksinya.)
+      tester.widget<SnackBarAction>(find.byType(SnackBarAction)).onPressed();
+      await tester.pumpAndSettle();
+      expect(find.byType(PanelCatatanPindai), findsOneWidget);
+      expect(find.text('Keyakinan rendah'), findsOneWidget);
+      expect(find.text('Catatan'), findsOneWidget);
     });
   });
 }

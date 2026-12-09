@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:image/image.dart' as img;
 
+import '../models/semantik_awan.dart' show TakTerpetakan;
 import '../models/worksheet_template.dart';
 import 'jalankan_pindai.dart' show AmbangMutu, GagalPindai;
 import 'baca_paralel.dart';
@@ -150,7 +151,18 @@ class HasilBacaAsli {
     this.statusIsi = const {},
     this.ukur = UkurPindaiAsli.kosong,
     this.catatanPemetaan = 0,
+    this.alasanRagu = const {},
+    this.takTerpetakan = const [],
+    this.peringatan = const [],
   });
+
+  /// Alasan server per kunci sel / [kunciPotonganIsian] yang ditandai ragu
+  /// (teks apa adanya; hanya jalur semantik).
+  final Map<String, List<String>> alasanRagu;
+
+  /// Judul/kolom di foto yang tidak dikenal skema dan peringatan server/tabel.
+  final List<TakTerpetakan> takTerpetakan;
+  final List<String> peringatan;
 
   /// Jumlah catatan pemetaan semantik pembaca awan (kolom/judul tak dikenal,
   /// peringatan server, sel tanpa tempat di lembar). 0 = tidak ada / jalur lama.

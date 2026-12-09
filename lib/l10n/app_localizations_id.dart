@@ -6761,6 +6761,34 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get lkCatatanLihat => 'Lihat';
+
+  @override
+  String get lkCatatanJudul => 'Catatan hasil foto';
+
+  @override
+  String get lkCatatanPetunjuk =>
+      'Semua isi dari foto adalah usulan. Periksa lembar kertasnya sebelum dikirim.';
+
+  @override
+  String get lkCatatanRagu => 'Bacaan ragu';
+
+  @override
+  String get lkCatatanTakTerpetakan => 'Tidak dikenal di lembar ini';
+
+  @override
+  String get lkCatatanPeringatan => 'Peringatan';
+
+  @override
+  String get lkCatatanJenisField => 'Isian';
+
+  @override
+  String get lkCatatanJenisKolom => 'Kolom';
+
+  @override
+  String get lkCatatanJenisTabel => 'Tabel';
+
+  @override
   String lkAsliCatatanPemetaan(int jumlah) {
     return '$jumlah catatan pemetaan dari foto (kolom atau judul tak dikenal, peringatan, atau sel tanpa tempat). Periksa lembar kertasnya.';
   }

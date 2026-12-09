@@ -572,11 +572,15 @@ HasilBacaAsli? bacaanAwanKeHasilAsli(
   if (selAwan.isEmpty && isianAwan.isEmpty) return null;
 
   final statusIsi = <String, StatusIsiSel>{};
+  final alasanRagu = <String, List<String>>{};
   final perluCek = <String>{};
   final dicoret = <String>{};
 
   BacaanSel bacaan(String kunci, SelAwan? s, {AturanSelAsli? aturan}) {
     if (s == null) return (teks: null, keyakinan: null, didalamKotak: true);
+    if (s.ragu && s.teks != null && s.alasan.isNotEmpty) {
+      alasanRagu[kunci] = s.alasan;
+    }
     final r = putuskanSelAwan(
       s,
       format: AturanFormatSel.dari(aturan),
@@ -623,6 +627,12 @@ HasilBacaAsli? bacaanAwanKeHasilAsli(
     statusIsi: statusIsi,
     ukur: UkurPindaiAsli(durasiMs: {'awan': b.durasiMs}),
     catatanPemetaan: catatanPemetaan,
+    alasanRagu: alasanRagu,
+    takTerpetakan: sem?.takTerpetakan ?? const [],
+    peringatan: [
+      ...?sem?.peringatan,
+      for (final t in sem?.tabel ?? const <TabelSemantik>[]) ...t.peringatan,
+    ],
   );
 }
 
@@ -642,8 +652,12 @@ typedef PetaSemantik = ({
 /// (`status=kosong` / tanpa `nilai` = field dibiarkan). Teks yang dituang =
 /// tulisan asli (`raw_text`), bukan double, supaya "4,0" tidak berubah bentuk;
 /// normalisasi, format, dan batas sel tetap lewat [putuskanSelAwan].
-SelAwan _selDariBukti(BuktiAwan v) =>
-    SelAwan(teks: v.teks, dicoret: v.dicoretDiganti, ragu: v.ragu);
+SelAwan _selDariBukti(BuktiAwan v) => SelAwan(
+  teks: v.teks,
+  dicoret: v.dicoretDiganti,
+  ragu: v.ragu,
+  alasan: v.alasan,
+);
 
 /// Peta isi lembar dari `data.semantik`.
 ///

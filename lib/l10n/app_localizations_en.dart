@@ -6839,6 +6839,34 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get lkCatatanLihat => 'View';
+
+  @override
+  String get lkCatatanJudul => 'Photo result notes';
+
+  @override
+  String get lkCatatanPetunjuk =>
+      'Everything read from the photo is a suggestion. Check the paper sheet before sending.';
+
+  @override
+  String get lkCatatanRagu => 'Doubtful readings';
+
+  @override
+  String get lkCatatanTakTerpetakan => 'Not recognized on this sheet';
+
+  @override
+  String get lkCatatanPeringatan => 'Warnings';
+
+  @override
+  String get lkCatatanJenisField => 'Field';
+
+  @override
+  String get lkCatatanJenisKolom => 'Column';
+
+  @override
+  String get lkCatatanJenisTabel => 'Table';
+
+  @override
   String lkAsliCatatanPemetaan(int jumlah) {
     return '$jumlah mapping notes from the photo (unknown columns or titles, warnings, or cells with no place). Check the paper sheet.';
   }
