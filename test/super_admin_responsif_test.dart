@@ -45,6 +45,8 @@ void main() {
       bungkusSa(
         k.layar(),
         lapisan: k.lapisan(),
+        token: k.token,
+        izin: k.izin,
         skalaHuruf: skalaHuruf,
         gelap: gelap,
       ),
@@ -171,7 +173,13 @@ void main() {
         addTearDown(tester.view.resetPadding);
         addTearDown(tester.view.resetViewPadding);
         await tester.pumpWidget(
-          bungkusSa(k.layar(), lapisan: k.lapisan(), skalaHuruf: 1.3),
+          bungkusSa(
+            k.layar(),
+            lapisan: k.lapisan(),
+            token: k.token,
+            izin: k.izin,
+            skalaHuruf: 1.3,
+          ),
         );
         await selesaikan(tester);
         expect(tester.takeException(), isNull);

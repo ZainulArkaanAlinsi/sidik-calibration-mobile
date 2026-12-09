@@ -99,17 +99,28 @@ void main() {
       ('mock-token-1', 'admin'),
       ('mock-token-5', 'super admin'),
     ]) {
-      testWidgets('$siapa: ketiga pintu baru ada, di grup yang benar', (
+      testWidgets('$siapa: pintu baru ada, di grup yang benar', (
         tester,
       ) async {
         await _pasangKelolaLab(tester, token);
 
+        // Super admin: "Buat akun teknisi" dikelola di Sidik Studio
+        // (keputusan 9 Des 2026), dua pintu lainnya tetap.
         for (final judul in _pintuBaru) {
-          expect(find.text(judul), findsOneWidget, reason: judul);
+          final disembunyikan =
+              siapa == 'super admin' && judul == 'Buat akun teknisi';
+          expect(
+            find.text(judul),
+            disembunyikan ? findsNothing : findsOneWidget,
+            reason: judul,
+          );
         }
         // Grup baru khusus pengawasan; pintu lama tidak dipindah.
         expect(find.text('PENGAWASAN'), findsOneWidget);
-        expect(find.text('Data Teknisi'), findsOneWidget);
+        expect(
+          find.text('Data Teknisi'),
+          siapa == 'super admin' ? findsNothing : findsOneWidget,
+        );
         expect(find.text('Tanda Tangan Sertifikat'), findsOneWidget);
         expect(find.text('Data Organisasi'), findsOneWidget);
       });
@@ -214,7 +225,7 @@ void main() {
     // K-49-14: super admin memegang semua aksi admin, termasuk ketiganya.
     // Izin dari server tetap penjaganya; di sini cadangan `hakAdmin` yang
     // dipakai karena izin mock kosong.
-    testWidgets('super admin: sidebar memuat ketiganya dan layarnya terbuka', (
+    testWidgets('super admin: sidebar memuat dua pintu (Buat akun teknisi ke Studio)', (
       tester,
     ) async {
       await tester.binding.setSurfaceSize(const Size(1440, 1600));
@@ -228,7 +239,11 @@ void main() {
       await tester.pumpAndSettle();
 
       for (final judul in _pintuBaru) {
-        expect(find.text(judul), findsOneWidget, reason: judul);
+        expect(
+          find.text(judul),
+          judul == 'Buat akun teknisi' ? findsNothing : findsOneWidget,
+          reason: judul,
+        );
       }
 
       await tester.tap(find.text('Riwayat perubahan'));

@@ -64,6 +64,8 @@ void main() {
               bungkusSa(
                 k.layar(),
                 lapisan: k.lapisan(),
+                token: k.token,
+                izin: k.izin,
                 gelap: gelap,
                 skalaHuruf: skala,
                 kunciLatar: kunci,

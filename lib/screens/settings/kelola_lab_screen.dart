@@ -51,6 +51,7 @@ class KelolaLabScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final bolehAlurAcuan = bolehBukaAlurAcuan(ref);
     final hakAdmin = ref.watch(authProvider).value?.role.hakAdmin ?? false;
+    final disembunyikan = ref.dikelolaDiStudio;
     // Tiga pintu baru ikut izin SERVER (`/me/permissions`), cadangannya aturan
     // admin lama — pola yang sama dengan `desktop_shell.dart`.
     final bolehBuatTeknisi = ref.bolehkah(
@@ -72,13 +73,15 @@ class KelolaLabScreen extends ConsumerWidget {
       (
         l10n.kelolaGrupDataMaster,
         [
-          _Pintu(Icons.people_outline, l10n.profCustomers, l10n.profCustomersSub,
-              () => const CustomerListScreen()),
-          _Pintu(Icons.science_outlined, l10n.profStandards, l10n.profStandardsSub,
-              () => const StandardListScreen()),
-          _Pintu(Icons.badge_outlined, l10n.teknisiTitle, l10n.kelolaPenggunaSub,
-              () => const TechnicianListScreen()),
-          if (bolehBuatTeknisi)
+          if (!disembunyikan) ...[
+            _Pintu(Icons.people_outline, l10n.profCustomers,
+                l10n.profCustomersSub, () => const CustomerListScreen()),
+            _Pintu(Icons.science_outlined, l10n.profStandards,
+                l10n.profStandardsSub, () => const StandardListScreen()),
+            _Pintu(Icons.badge_outlined, l10n.teknisiTitle,
+                l10n.kelolaPenggunaSub, () => const TechnicianListScreen()),
+          ],
+          if (bolehBuatTeknisi && !disembunyikan)
             _Pintu(
               Icons.person_add_alt_1_outlined,
               l10n.buatTekJudul,
@@ -104,12 +107,14 @@ class KelolaLabScreen extends ConsumerWidget {
       (
         l10n.kelolaGrupMetode,
         [
-          _Pintu(Icons.menu_book_outlined, l10n.profMetode, l10n.profMetodeSub,
-              () => const MetodeListScreen()),
-          _Pintu(Icons.functions, l10n.profRumus, l10n.profRumusSub,
-              () => const RumusListScreen()),
-          _Pintu(Icons.meeting_room_outlined, l10n.profRuangan, l10n.profRuanganSub,
-              () => const RuanganListScreen()),
+          if (!disembunyikan) ...[
+            _Pintu(Icons.menu_book_outlined, l10n.profMetode,
+                l10n.profMetodeSub, () => const MetodeListScreen()),
+            _Pintu(Icons.functions, l10n.profRumus, l10n.profRumusSub,
+                () => const RumusListScreen()),
+            _Pintu(Icons.meeting_room_outlined, l10n.profRuangan,
+                l10n.profRuanganSub, () => const RuanganListScreen()),
+          ],
         ],
       ),
       (
@@ -126,9 +131,10 @@ class KelolaLabScreen extends ConsumerWidget {
               l10n.logoOrgSub,
               () => const LogoOrganisasiScreen(),
             ),
-          _Pintu(Icons.upload_file_outlined, l10n.importTitle, l10n.kelolaImportSub,
-              () => const ImportExcelScreen()),
-          if (bolehAlurAcuan)
+          if (!disembunyikan)
+            _Pintu(Icons.upload_file_outlined, l10n.importTitle,
+                l10n.kelolaImportSub, () => const ImportExcelScreen()),
+          if (bolehAlurAcuan && !disembunyikan)
             _Pintu(Icons.dataset_outlined, l10n.alurAcuanJudul,
                 l10n.alurAcuanKelolaSub, () => const PaketAlurAcuanScreen()),
         ],
@@ -153,7 +159,7 @@ class KelolaLabScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.md),
           children: [
-            for (final (judul, pintu) in grup) ...[
+            for (final (judul, pintu) in grup.where((g) => g.$2.isNotEmpty)) ...[
               _JudulGrup(judul),
               Card(
                 child: Column(

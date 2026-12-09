@@ -141,61 +141,64 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           ),
                         ),
                       ),
-                      const _GarisPemisah(),
-                      _BarisMenu(
-                        icon: Icons.people_outline,
-                        title: l10n.profCustomers,
-                        subtitle: l10n.profCustomersSub,
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const CustomerListScreen(),
+                      // Dikelola di Sidik Studio: disembunyikan untuk super admin.
+                      if (!user.role.dikelolaDiStudio) ...[
+                        const _GarisPemisah(),
+                        _BarisMenu(
+                          icon: Icons.people_outline,
+                          title: l10n.profCustomers,
+                          subtitle: l10n.profCustomersSub,
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const CustomerListScreen(),
+                            ),
                           ),
                         ),
-                      ),
-                      const _GarisPemisah(),
-                      _BarisMenu(
-                        icon: Icons.straighten_outlined,
-                        title: l10n.profStandards,
-                        subtitle: l10n.profStandardsSub,
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const StandardListScreen(),
+                        const _GarisPemisah(),
+                        _BarisMenu(
+                          icon: Icons.straighten_outlined,
+                          title: l10n.profStandards,
+                          subtitle: l10n.profStandardsSub,
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const StandardListScreen(),
+                            ),
                           ),
                         ),
-                      ),
-                      const _GarisPemisah(),
-                      _BarisMenu(
-                        icon: Icons.functions_outlined,
-                        title: l10n.profRumus,
-                        subtitle: l10n.profRumusSub,
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const RumusListScreen(),
+                        const _GarisPemisah(),
+                        _BarisMenu(
+                          icon: Icons.functions_outlined,
+                          title: l10n.profRumus,
+                          subtitle: l10n.profRumusSub,
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const RumusListScreen(),
+                            ),
                           ),
                         ),
-                      ),
-                      const _GarisPemisah(),
-                      _BarisMenu(
-                        icon: Icons.meeting_room_outlined,
-                        title: l10n.profRuangan,
-                        subtitle: l10n.profRuanganSub,
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const RuanganListScreen(),
+                        const _GarisPemisah(),
+                        _BarisMenu(
+                          icon: Icons.meeting_room_outlined,
+                          title: l10n.profRuangan,
+                          subtitle: l10n.profRuanganSub,
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const RuanganListScreen(),
+                            ),
                           ),
                         ),
-                      ),
-                      const _GarisPemisah(),
-                      _BarisMenu(
-                        icon: Icons.menu_book_outlined,
-                        title: l10n.profMetode,
-                        subtitle: l10n.profMetodeSub,
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const MetodeListScreen(),
+                        const _GarisPemisah(),
+                        _BarisMenu(
+                          icon: Icons.menu_book_outlined,
+                          title: l10n.profMetode,
+                          subtitle: l10n.profMetodeSub,
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const MetodeListScreen(),
+                            ),
                           ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                   const SizedBox(height: AppSpacing.lg),
@@ -528,26 +531,28 @@ class _MobileProfileCarouselState extends State<_MobileProfileCarousel> {
             subjudul: l10n.profAdminMenuSub,
             jarak: jarak,
             item: [
-              _Pintasan(
-                Icons.people_outline,
-                l10n.profCustomers,
-                l10n.profCustomersSub,
-                () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const CustomerListScreen(),
+              if (!widget.user.role.dikelolaDiStudio)
+                _Pintasan(
+                  Icons.people_outline,
+                  l10n.profCustomers,
+                  l10n.profCustomersSub,
+                  () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const CustomerListScreen(),
+                    ),
                   ),
                 ),
-              ),
-              _Pintasan(
-                Icons.science_outlined,
-                l10n.profStandards,
-                l10n.profStandardsSub,
-                () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const StandardListScreen(),
+              if (!widget.user.role.dikelolaDiStudio)
+                _Pintasan(
+                  Icons.science_outlined,
+                  l10n.profStandards,
+                  l10n.profStandardsSub,
+                  () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const StandardListScreen(),
+                    ),
                   ),
                 ),
-              ),
               _Pintasan(
                 Icons.draw_outlined,
                 l10n.profTandaTangan,

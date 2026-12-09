@@ -137,12 +137,11 @@ void main() {
   });
 
   group('hub Pengelolaan Super Admin', () {
-    testWidgets('super admin: tiga pintu, masing-masing membuka layarnya', (
-      tester,
-    ) async {
+    testWidgets('super admin: hanya Ganti sandi (Pengguna & Pelanggan di '
+        'Studio), membuka layarnya', (tester) async {
       await pasang(tester, const PengelolaanSuperAdminScreen());
-      expect(find.text('Pengguna'), findsOneWidget);
-      expect(find.text('Pelanggan & anggota'), findsOneWidget);
+      expect(find.text('Pengguna'), findsNothing);
+      expect(find.text('Pelanggan & anggota'), findsNothing);
       expect(find.text('Ganti sandi saya'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('pintu-ganti-sandi')));
@@ -510,7 +509,16 @@ void main() {
       );
     });
 
-    testWidgets('pendaftar pending: Setujui memilih peran; tombol bernama', (
+    testWidgets('super admin: tombol Setujui/Tolak akun disembunyikan', (
+      tester,
+    ) async {
+      await pasang(tester, const PenggunaScreen());
+      expect(find.text('Eko Prasetyo'), findsOneWidget);
+      expect(find.text('Setujui'), findsNothing);
+      expect(find.text('Tolak'), findsNothing);
+    });
+
+    testWidgets('admin pendaftar pending: Setujui memilih peran; tombol bernama', (
       tester,
     ) async {
       final handle = tester.ensureSemantics();
@@ -519,6 +527,8 @@ void main() {
         tester,
         const PenggunaScreen(),
         lapisan: LapisanUjiSa(pengguna: layanan),
+        token: tokenAdmin,
+        izin: izinAdmin,
       );
 
       // Tombol bernama: terbaca "Setujui Eko Prasetyo" di pembaca layar.
@@ -542,6 +552,8 @@ void main() {
           tester,
           const PenggunaScreen(),
           lapisan: LapisanUjiSa(pengguna: layanan),
+          token: tokenAdmin,
+          izin: izinAdmin,
         );
 
         await tester.tap(find.text('Tolak'));
