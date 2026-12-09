@@ -1435,6 +1435,68 @@ void main() {
         await _tunggu(tester, () => _adaSnack(), maks: 60);
         expect(panggilan - 1, 0, reason: 'lembar tidak memanggil awan lagi');
       });
+
+      testWidgets('awan berhasil tetapi nama alat tak dikenal, lalu ML Kit '
+          'gagal: hasil awan TIDAK dibuang (pilihan jenis, identitas awan '
+          'terbawa)', (tester) async {
+        final pembaca = _PembacaPutaran(const [], melempar: true);
+        await pasangAwan(
+          tester,
+          BacaanLembarAwan.fromJson({
+            'data': {
+              'nama_alat': 'ZZ Alat Tak Terdaftar',
+              'judul': 'Calibration Worksheet',
+              'identitas': [
+                {'label': 'Merk', 'nilai': 'Memmert', 'ragu': false},
+              ],
+              'tabel': <Object>[],
+              'model': 'uji',
+              'durasi_ms': 1,
+            },
+          }),
+          pembaca: pembaca,
+        );
+        await _pindai(tester);
+
+        expect(
+          _adaSheetJenis(),
+          isTrue,
+          reason: 'bukan berhenti dengan pesan galat ML Kit',
+        );
+        expect(_adaLembar(), isFalse);
+        expect(pembaca.jumlahTutup, 1, reason: 'pembaca ML Kit tetap ditutup');
+
+        await tester.ensureVisible(
+          find.byKey(PilihJenisRingkasSheet.kunciJenisLain),
+        );
+        await tester.tap(find.byKey(PilihJenisRingkasSheet.kunciJenisLain));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(_baris('ph_meter'));
+        await tester.tap(_baris('ph_meter'));
+        await tester.pump();
+        await _tunggu(tester, _adaLembar);
+        await tester.pump(const Duration(milliseconds: 600));
+
+        expect(_lembar(tester).profil, 'ph_meter');
+        expect(_lembar(tester).dariFoto!.identitas.merk, 'Memmert');
+      });
+
+      testWidgets('berkas foto tak terbaca (hilang): pesan, tanpa galat tak '
+          'tertangani, tidak ada lembar', (tester) async {
+        final uji = await pasangAwan(
+          tester,
+          null,
+          pembaca: _PembacaPutaran([_kakiPh]),
+        );
+        uji.berkas.deleteSync();
+        await _pindai(tester);
+
+        expect(tester.takeException(), isNull);
+        expect(_adaSnack(), isTrue);
+        expect(_adaLembar(), isFalse);
+        expect(_adaSheetJenis(), isFalse);
+        expect(uji.pembacaDibuat, 0);
+      });
     },
   );
 }
