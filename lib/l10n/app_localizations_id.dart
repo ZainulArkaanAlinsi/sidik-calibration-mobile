@@ -8319,8 +8319,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get saHubJudul => 'Pengelolaan Super Admin';
 
   @override
-  String get saHubKelolaSub =>
-      'Pengguna, anggota pelanggan, dan sandi akun Anda';
+  String get saHubKelolaSub => 'Sandi akun Anda';
 
   @override
   String get saHubPenggunaJudul => 'Pengguna';

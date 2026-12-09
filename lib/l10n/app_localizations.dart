@@ -14513,7 +14513,7 @@ abstract class AppLocalizations {
   /// No description provided for @saHubKelolaSub.
   ///
   /// In en, this message translates to:
-  /// **'Users, customer members, and your own password'**
+  /// **'Your own account password'**
   String get saHubKelolaSub;
 
   /// No description provided for @saHubPenggunaJudul.
