@@ -2916,6 +2916,7 @@
   "lkAsliTerisi": "{terisi} sel terisi dari foto. Periksa lagi sebelum dikirim.",
   "lkAsliKondisiLingkungan": "Kondisi lingkungan",
   "lkAsliTerisiCentangManual": "{terisi} isian terisi dari foto. Kotak centang (Thermohygro, standar dipakai) tetap diisi manual. Periksa lagi sebelum dikirim.",
+  "lkAsliCatatanPemetaan": "{jumlah} catatan pemetaan dari foto (kolom atau judul tak dikenal, peringatan, atau sel tanpa tempat). Periksa lembar kertasnya.",
   "lkAsliTakAdaSel": "Tidak ada angka yang bisa dimasukkan dari foto ini.",
   "lkAsliGagalUmum": "Foto gagal diproses. Isi manual atau coba foto ulang.",
   "lkAsliFotoTerbalik": "Lembar tampak terbalik di foto. Ulangi foto dengan lembar tegak.",

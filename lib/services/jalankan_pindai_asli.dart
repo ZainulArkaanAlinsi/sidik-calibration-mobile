@@ -149,7 +149,12 @@ class HasilBacaAsli {
     this.geometriDariGrid = false,
     this.statusIsi = const {},
     this.ukur = UkurPindaiAsli.kosong,
+    this.catatanPemetaan = 0,
   });
+
+  /// Jumlah catatan pemetaan semantik pembaca awan (kolom/judul tak dikenal,
+  /// peringatan server, sel tanpa tempat di lembar). 0 = tidak ada / jalur lama.
+  final int catatanPemetaan;
 
   /// Keadaan isi tiap kotak (kunci sel / [kunciPotonganIsian]): kosong, angka,
   /// ragu, tak terbaca, dicoret tanpa/dengan pengganti (`tetapkanIsiSel`).

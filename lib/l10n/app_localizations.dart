@@ -11899,6 +11899,12 @@ abstract class AppLocalizations {
   /// **'{terisi} fields filled from the photo. Checkboxes (thermohygro, standards used) stay manual. Check again before sending.'**
   String lkAsliTerisiCentangManual(int terisi);
 
+  /// No description provided for @lkAsliCatatanPemetaan.
+  ///
+  /// In en, this message translates to:
+  /// **'{jumlah} mapping notes from the photo (unknown columns or titles, warnings, or cells with no place). Check the paper sheet.'**
+  String lkAsliCatatanPemetaan(int jumlah);
+
   /// No description provided for @lkAsliTakAdaSel.
   ///
   /// In en, this message translates to:

@@ -6839,6 +6839,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String lkAsliCatatanPemetaan(int jumlah) {
+    return '$jumlah mapping notes from the photo (unknown columns or titles, warnings, or cells with no place). Check the paper sheet.';
+  }
+
+  @override
   String get lkAsliTakAdaSel => 'No numbers could be taken from this photo.';
 
   @override

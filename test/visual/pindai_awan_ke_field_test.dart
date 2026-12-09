@@ -138,6 +138,7 @@ void main() {
           bacaLembarAwanProvider.overrideWithValue((
             jpeg, {
             petunjukAlat,
+            kodeProfil,
           }) async {
             petunjuk.add(petunjukAlat);
             return awan();

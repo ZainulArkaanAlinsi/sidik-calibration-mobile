@@ -6761,6 +6761,11 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String lkAsliCatatanPemetaan(int jumlah) {
+    return '$jumlah catatan pemetaan dari foto (kolom atau judul tak dikenal, peringatan, atau sel tanpa tempat). Periksa lembar kertasnya.';
+  }
+
+  @override
   String get lkAsliTakAdaSel =>
       'Tidak ada angka yang bisa dimasukkan dari foto ini.';
 
