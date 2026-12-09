@@ -414,6 +414,7 @@ Future<HasilBacaAsli?> _bacaDariAwan({
       final r = await ref.read(bacaLembarAwanProvider)(
         bita,
         petunjukAlat: namaPendekJudul(template.judul),
+        kodeProfil: template.templateId,
       );
       awan = r.bacaan;
       // Hanya jenis galat dan durasi (tanpa teks/citra) ke catatan lokal HP.
@@ -656,14 +657,17 @@ int _terapkanHasil({
 
   // Hasil langsung di field lembar; tidak ada lembar status/review terpisah
   // (Part 12 pemilik, 4 Des 2026). Hanya satu kabar singkat jumlah isian.
+  final kabarUtama = terisi == 0
+      ? l10n.lkAsliTakAdaSel
+      : template.centang.isEmpty
+      ? l10n.lkAsliTerisi(terisi)
+      : l10n.lkAsliTerisiCentangManual(terisi);
+  // Catatan pemetaan semantik sengaja tidak ditampilkan (pemilik 9 Des 2026: foto langsung
+  // masuk lembar, tanpa kabar tambahan). Sel ragu tetap ditandai di field.
   messenger.showSnackBar(
     SnackBar(
       content: Text(
-        terisi == 0
-            ? l10n.lkAsliTakAdaSel
-            : template.centang.isEmpty
-            ? l10n.lkAsliTerisi(terisi)
-            : l10n.lkAsliTerisiCentangManual(terisi),
+        kabarUtama,
       ),
     ),
   );

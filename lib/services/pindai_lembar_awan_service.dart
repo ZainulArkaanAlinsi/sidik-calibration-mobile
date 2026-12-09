@@ -28,6 +28,9 @@ const sisiPanjangAwan = 2000;
 /// Panjang paling banyak `petunjuk_alat` yang diterima server.
 const batasPetunjukAlat = 120;
 
+/// Panjang paling banyak `kode_profil` yang diterima server.
+const batasKodeProfil = 60;
+
 /// Mutu JPEG unggahan.
 const mutuJpegAwan = 85;
 
@@ -112,6 +115,7 @@ abstract class PindaiLembarAwanService {
     String token, {
     required Uint8List jpeg,
     String? petunjukAlat,
+    String? kodeProfil,
   });
 }
 
@@ -125,12 +129,19 @@ class ApiPindaiLembarAwanService implements PindaiLembarAwanService {
     String token, {
     required Uint8List jpeg,
     String? petunjukAlat,
+    String? kodeProfil,
   }) async {
     var petunjuk = petunjukAlat?.trim();
     // Server menolak `petunjuk_alat` > 120 karakter dengan 422 (seluruh bacaan
     // awan hilang): petunjuk hanya konteks, jadi dipotong, bukan menggagalkan.
     if (petunjuk != null && petunjuk.length > batasPetunjukAlat) {
       petunjuk = petunjuk.substring(0, batasPetunjukAlat).trim();
+    }
+    // Kode profil lembar yang aktif (`ph_meter`): skema sasaran pemetaan di
+    // server. Tanpa itu server hanya menebak dari `petunjuk_alat`.
+    var kode = kodeProfil?.trim();
+    if (kode != null && kode.length > batasKodeProfil) {
+      kode = kode.substring(0, batasKodeProfil);
     }
     // Tidak diulang otomatis: tiap panggilan memakai jatah Gemini.
     final json = await _api.unggahBanyak(
@@ -139,6 +150,7 @@ class ApiPindaiLembarAwanService implements PindaiLembarAwanService {
       timeout: batasTungguAwan,
       body: {
         if (petunjuk != null && petunjuk.isNotEmpty) 'petunjuk_alat': petunjuk,
+        if (kode != null && kode.isNotEmpty) 'kode_profil': kode,
       },
       berkas: {'foto': (namaBerkas: 'lembar.jpg', isi: jpeg)},
     );
@@ -158,13 +170,18 @@ class MockPindaiLembarAwanService implements PindaiLembarAwanService {
   /// Petunjuk alat tiap panggilan (urut).
   final List<String?> petunjukDiterima = [];
 
+  /// Kode profil tiap panggilan (urut).
+  final List<String?> kodeProfilDiterima = [];
+
   @override
   Future<BacaanLembarAwan> baca(
     String token, {
     required Uint8List jpeg,
     String? petunjukAlat,
+    String? kodeProfil,
   }) async {
     petunjukDiterima.add(petunjukAlat);
+    kodeProfilDiterima.add(kodeProfil);
     final g = galat;
     if (g != null) throw g;
     final h = hasil;
@@ -190,6 +207,7 @@ Future<HasilBacaAwan> bacaLembarAwanAman({
   required Future<String?> Function() bacaToken,
   required Uint8List jpeg,
   String? petunjukAlat,
+  String? kodeProfil,
   Future<Uint8List> Function(Uint8List jpeg)? kecilkan,
 }) async {
   try {
@@ -214,8 +232,10 @@ Future<HasilBacaAwan> bacaLembarAwanAman({
       token,
       jpeg: kecil,
       petunjukAlat: petunjukAlat,
+      kodeProfil: kodeProfil,
     );
     if (bacaan.tabel.isEmpty &&
+        !(bacaan.semantik?.adaIsi ?? false) &&
         bacaan.identitas.isEmpty &&
         bacaan.namaAlat == null &&
         bacaan.judul == null) {
