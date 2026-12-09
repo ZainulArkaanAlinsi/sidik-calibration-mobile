@@ -3787,14 +3787,6 @@
       }
     }
   },
-  "lkAsliCatatanPemetaan": "{jumlah} mapping notes from the photo (unknown columns or titles, warnings, or cells with no place). Check the paper sheet.",
-  "@lkAsliCatatanPemetaan": {
-    "placeholders": {
-      "jumlah": {
-        "type": "int"
-      }
-    }
-  },
   "lkAsliTakAdaSel": "No numbers could be taken from this photo.",
   "lkAsliGagalUmum": "The photo could not be processed. Fill in manually or retake it.",
   "lkAsliFotoTerbalik": "The sheet appears upside down in the photo. Retake it with the sheet upright.",

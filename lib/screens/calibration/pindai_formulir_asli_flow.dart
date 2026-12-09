@@ -662,14 +662,12 @@ int _terapkanHasil({
       : template.centang.isEmpty
       ? l10n.lkAsliTerisi(terisi)
       : l10n.lkAsliTerisiCentangManual(terisi);
-  // Catatan pemetaan semantik (kolom/judul tak dikenal, peringatan server):
-  // saluran snackbar yang sama, tanpa elemen baru.
+  // Catatan pemetaan semantik sengaja tidak ditampilkan (pemilik 9 Des 2026: foto langsung
+  // masuk lembar, tanpa kabar tambahan). Sel ragu tetap ditandai di field.
   messenger.showSnackBar(
     SnackBar(
       content: Text(
-        hasil.catatanPemetaan > 0
-            ? '$kabarUtama\n${l10n.lkAsliCatatanPemetaan(hasil.catatanPemetaan)}'
-            : kabarUtama,
+        kabarUtama,
       ),
     ),
   );

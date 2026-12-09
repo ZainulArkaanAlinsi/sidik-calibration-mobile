@@ -524,7 +524,7 @@ void main() {
     );
 
     testWidgets('mengisi field menurut kunci, nilai lama tidak ditimpa, '
-        'ragu ditandai, catatan lewat snackbar, ML Kit tidak dipanggil', (
+        'ragu ditandai, tanpa kabar catatan tambahan, ML Kit tidak dipanggil', (
       tester,
     ) async {
       final isian = lembar();
@@ -578,7 +578,8 @@ void main() {
       expect(yakin.keyakinan, greaterThanOrEqualTo(0.7));
 
       expect(find.byType(SnackBar), findsOneWidget);
-      expect(find.textContaining('1 catatan pemetaan'), findsOneWidget);
+      // Pemilik 9 Des 2026: foto langsung masuk lembar, tanpa kabar catatan tambahan.
+      expect(find.textContaining('catatan pemetaan'), findsNothing);
       expect(find.byType(AlertDialog), findsNothing);
     });
   });
