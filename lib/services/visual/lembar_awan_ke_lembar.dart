@@ -566,17 +566,17 @@ HasilBacaAsli? bacaanAwanKeHasilAsli(
     final tabelDiganti = <String>{
       for (final id in p.tabelDisentuh)
         if ((() {
-              final baru = [
-                for (final s in template.selAsli)
-                  if (s.tabelId == id && p.sel.containsKey(s.kunci)) s,
-              ].length;
-              final lama = [
-                for (final s in template.selAsli)
-                  if (s.tabelId == id && selAwan.containsKey(s.kunci)) s,
-              ].length;
+          final baru = [
+            for (final s in template.selAsli)
+              if (s.tabelId == id && p.sel.containsKey(s.kunci)) s,
+          ].length;
+          final lama = [
+            for (final s in template.selAsli)
+              if (s.tabelId == id && selAwan.containsKey(s.kunci)) s,
+          ].length;
 
-              return baru >= lama;
-            })())
+          return baru >= lama;
+        })())
           id,
     };
     final kunciTabel = {
@@ -607,7 +607,8 @@ HasilBacaAsli? bacaanAwanKeHasilAsli(
     final angka = s.teks == null
         ? null
         : double.tryParse(s.teks!.trim().replaceAll(',', '.'));
-    final bentukBeda = format != null && s.teks != null && !format.lolos(s.teks!);
+    final bentukBeda =
+        format != null && s.teks != null && !format.lolos(s.teks!);
     // Di luar batas/rasio sel (nominal templat bisa cuma penanda baris): nilai
     // tetap masuk, ditandai ragu supaya teknisi yang memutuskan.
     final luarBatas = angka != null && !(aturan?.lolos(angka) ?? true);
@@ -681,8 +682,11 @@ typedef PetaSemantik = ({
 SelAwan _selDariBukti(BuktiAwan v) =>
     SelAwan(teks: v.teks, dicoret: v.dicoretDiganti, ragu: v.ragu);
 
-bool _tabelDariKunci(WorksheetTemplate template, String kunci, Set<String> id) =>
-    template.selAsli.any((s) => s.kunci == kunci && id.contains(s.tabelId));
+bool _tabelDariKunci(
+  WorksheetTemplate template,
+  String kunci,
+  Set<String> id,
+) => template.selAsli.any((s) => s.kunci == kunci && id.contains(s.tabelId));
 
 /// Titik ukur tercetak di kertas hampir selalu sedikit BEDA dari titik bawaan
 /// templat (287.4 vs 287.7). Tabel dipilih hanya bila SATU calon cocok untuk
@@ -824,7 +828,9 @@ PetaSemantik petakanSemantik(SemantikAwan sem, WorksheetTemplate template) {
           if (s.tabelId == tabel.tabelId &&
               s.fieldId == c.kolom &&
               (c.pengulangan == 0 || s.repeatNo == c.pengulangan) &&
-              (urutan != null
+              (c.barisKe != null
+                  ? s.barisKe == c.barisKe
+                  : urutan != null
                   ? s.barisKe == barisKe
                   : c.titikUkur == null ||
                         (s.titikUkur != null &&

@@ -2609,6 +2609,11 @@ class LembarKerjaState {
   /// tinggal `manual` & `ocr`.
   bool adaIsianDariFoto = false;
 
+  /// Id standar yang dicentang dari FOTO (satu bacaan, label dicocokkan
+  /// kira-kira). Selalu "perlu dicek" di gerbang sampai teknisi mengonfirmasi,
+  /// karena standar yang dicentang menentukan sertifikat.
+  final Set<int> centangDariFoto = {};
+
   /// Lembar ini berisi bacaan kamera: pernah diisi lewat jalur yang menyalakan
   /// [adaIsianDariFoto], ATAU ada sel yang masih ditandai di gerbang. Yang
   /// kedua menutup jalur yang tidak menyalakan bendera pertama (foto grid per
@@ -5194,6 +5199,31 @@ class LembarKerjaState {
           // Kolom isian sudah punya sasaran lompat sendiri (kodenya).
           sasaranLompat: kode,
           bagianKode: _bagianKolom(kode),
+        ),
+      );
+    }
+
+    // 1b. Centang standar dari foto.
+    for (final id in centangDariFoto) {
+      if (!(usageCheck[id]?.dipakai ?? false)) continue;
+      final kode = 'standar|$id';
+      final status = cekIsian.status(kode, ditandai: true, teks: 'dipakai');
+      if (status == StatusCekSel.tanpaTanda) continue;
+      var nama = 'Standar $id';
+      for (final b in bentuk.bagian) {
+        for (final r in b.baris) {
+          if (r.standardId == id) nama = r.label;
+        }
+      }
+      hasil.add(
+        SelCek(
+          kunci: '$_awalanIsian$kode',
+          jenis: JenisSelCek.isian,
+          judul: nama,
+          teks: 'dipakai',
+          status: status,
+          sasaranLompat: 'usage_check',
+          bagianKode: 'usage_check',
         ),
       );
     }

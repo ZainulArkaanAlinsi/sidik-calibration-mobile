@@ -133,6 +133,8 @@ extension TambahanFotoIsian on LembarKerjaState {
           continue;
         }
         u.dipakai = true;
+        centangDariFoto.add(id);
+        cekIsian.tandai('standar|$id', 'dipakai');
         dipakai.add(id);
         terpasang++;
       }
@@ -178,7 +180,8 @@ bool _cocokMaksud(String kode, _Maksud m) {
 
   return switch (m) {
     _Maksud.range => ujung.contains('rentang') || ujung.contains('range'),
-    _Maksud.resolusi => ujung.contains('resolusi') || ujung.contains('resolution'),
+    _Maksud.resolusi =>
+      ujung.contains('resolusi') || ujung.contains('resolution'),
   };
 }
 

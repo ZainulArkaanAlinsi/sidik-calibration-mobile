@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sidik_calibration/models/bacaan_lembar_awan.dart';
 import 'package:sidik_calibration/models/lembar_kerja.dart';
 import 'package:sidik_calibration/models/semantik_awan.dart';
+import 'package:sidik_calibration/screens/calibration/cek_bacaan_kamera.dart';
 import 'package:sidik_calibration/screens/calibration/lembar_kerja_state.dart';
 import 'package:sidik_calibration/screens/pindai/tambahan_foto_isian.dart';
 import 'package:sidik_calibration/services/identitas_kertas.dart';
@@ -35,45 +36,82 @@ void main() {
       expect(i.usage(3).dipakai, isFalse, reason: 'kotak kosong');
       expect(i.usage(4).dipakai, isFalse, reason: 'ragu tidak pernah centang');
       expect(i.usage(6).dipakai, isTrue);
+
+      // Centang dari foto WAJIB dicek teknisi (menentukan sertifikat).
+      final perlu = i
+          .daftarSelCek()
+          .where((c) => c.kunci.startsWith('isian|standar|'))
+          .toList();
+      expect(
+        perlu.map((c) => c.kunci),
+        unorderedEquals(['isian|standar|2', 'isian|standar|6']),
+      );
+      expect(perlu.every((c) => c.status == StatusCekSel.perluCek), isTrue);
+      expect(i.jumlahPerluCek, greaterThanOrEqualTo(2));
+
+      // Konfirmasi eksplisit satu per satu; melepas centang = tak perlu dicek.
+      expect(i.konfirmasiSelCek('isian|standar|2'), isTrue);
+      i.usage(6).dipakai = false;
+      expect(
+        i.daftarSelCek().where((c) => c.kunci.startsWith('isian|standar|')),
+        isNotEmpty,
+      );
+      expect(
+        i
+            .daftarSelCek()
+            .where((c) => c.kunci.startsWith('isian|standar|'))
+            .every((c) => c.status == StatusCekSel.sudahDicek),
+        isTrue,
+      );
     });
 
-    test('baris tanpa standard_id dan label ambigu tidak mencentang apa pun', () {
-      final i = _isian();
+    test(
+      'baris tanpa standard_id dan label ambigu tidak mencentang apa pun',
+      () {
+        final i = _isian();
 
-      final n = i.terapkanCentangAwan(const [
-        CentangAwan(label: 'Victor 14+/992613877', dicentang: true),
-        CentangAwan(label: 'pH Buffer Solutions', dicentang: true),
-        CentangAwan(label: 'Barang lain', dicentang: true),
-      ]);
+        final n = i.terapkanCentangAwan(const [
+          CentangAwan(label: 'Victor 14+/992613877', dicentang: true),
+          CentangAwan(label: 'pH Buffer Solutions', dicentang: true),
+          CentangAwan(label: 'Barang lain', dicentang: true),
+        ]);
 
-      expect(n, 0);
-      expect(i.adaIsianDariFoto, isFalse);
-    });
+        expect(n, 0);
+        expect(i.adaIsianDariFoto, isFalse);
+      },
+    );
   });
 
   group('terapkanBidangAwan', () {
-    test('rentang dari label diisi hanya bila tepat satu kotak, tak menimpa', () {
-      final i = _isian();
-      final kodeRentang = [
-        for (final k in i.teks.keys)
-          if (k.toLowerCase().contains('rentang') ||
-              k.toLowerCase().contains('range'))
-            k,
-      ];
-      final n = i.terapkanBidangAwan(
-        const BacaanLembarAwan(
-          identitas: [IdentitasAwan(label: 'Range', nilai: '0-14 pH')],
-        ),
-      );
+    test(
+      'rentang dari label diisi hanya bila tepat satu kotak, tak menimpa',
+      () {
+        final i = _isian();
+        final kodeRentang = [
+          for (final k in i.teks.keys)
+            if (k.toLowerCase().contains('rentang') ||
+                k.toLowerCase().contains('range'))
+              k,
+        ];
+        final n = i.terapkanBidangAwan(
+          const BacaanLembarAwan(
+            identitas: [IdentitasAwan(label: 'Range', nilai: '0-14 pH')],
+          ),
+        );
 
-      if (kodeRentang.length == 1) {
-        expect(n, 1);
-        expect(i.teks[kodeRentang.single]!.text, '0-14 pH');
-        expect(i.isianDariFoto, contains(kodeRentang.single));
-      } else {
-        expect(n, 0, reason: 'nol atau lebih dari satu kotak = tidak ditebak');
-      }
-    });
+        if (kodeRentang.length == 1) {
+          expect(n, 1);
+          expect(i.teks[kodeRentang.single]!.text, '0-14 pH');
+          expect(i.isianDariFoto, contains(kodeRentang.single));
+        } else {
+          expect(
+            n,
+            0,
+            reason: 'nol atau lebih dari satu kotak = tidak ditebak',
+          );
+        }
+      },
+    );
 
     test('bidang semantik mengisi kotak kosong, ketikan teknisi tetap', () {
       final i = _isian();
