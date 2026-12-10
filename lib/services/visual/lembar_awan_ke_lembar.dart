@@ -559,13 +559,36 @@ HasilBacaAsli? bacaanAwanKeHasilAsli(
   final sem = b.semantik;
   if (sem != null && sem.adaIsi) {
     final p = petakanSemantik(sem, template);
+    // Semantik menggantikan bacaan lama per TABEL, tetapi hanya bila ia
+    // memetakan sel paling sedikit sebanyak bacaan lama (bentuk persis):
+    // semantik yang separuh jatuh (mis. nomor baris kembar di dua blok kertas)
+    // tidak boleh menimpa bacaan lama yang lebih lengkap.
+    final tabelDiganti = <String>{
+      for (final id in p.tabelDisentuh)
+        if ((() {
+          final baru = [
+            for (final s in template.selAsli)
+              if (s.tabelId == id && p.sel.containsKey(s.kunci)) s,
+          ].length;
+          final lama = [
+            for (final s in template.selAsli)
+              if (s.tabelId == id && selAwan.containsKey(s.kunci)) s,
+          ].length;
+
+          return baru >= lama;
+        })())
+          id,
+    };
     final kunciTabel = {
       for (final s in template.selAsli)
-        if (p.tabelDisentuh.contains(s.tabelId)) s.kunci,
+        if (tabelDiganti.contains(s.tabelId)) s.kunci,
     };
     selAwan
       ..removeWhere((k, _) => kunciTabel.contains(k))
-      ..addAll(p.sel);
+      ..addEntries([
+        for (final e in p.sel.entries)
+          if (_tabelDariKunci(template, e.key, tabelDiganti)) e,
+      ]);
     isianAwan.addAll(p.isian);
     catatanPemetaan = p.catatan;
   }
@@ -577,10 +600,23 @@ HasilBacaAsli? bacaanAwanKeHasilAsli(
 
   BacaanSel bacaan(String kunci, SelAwan? s, {AturanSelAsli? aturan}) {
     if (s == null) return (teks: null, keyakinan: null, didalamKotak: true);
+    // Pembaca awan memberi tulisan APA ADANYA ("287.5" walau sel 2 desimal).
+    // Gerbang jumlah desimal hanya cocok untuk OCR di perangkat; di sini
+    // jumlah desimal yang beda tidak membuang nilai, hanya menandainya ragu.
+    final format = AturanFormatSel.dari(aturan);
+    final angka = s.teks == null
+        ? null
+        : double.tryParse(s.teks!.trim().replaceAll(',', '.'));
+    final bentukBeda =
+        format != null && s.teks != null && !format.lolos(s.teks!);
+    // Di luar batas/rasio sel (nominal templat bisa cuma penanda baris): nilai
+    // tetap masuk, ditandai ragu supaya teknisi yang memutuskan.
+    final luarBatas = angka != null && !(aturan?.lolos(angka) ?? true);
     final r = putuskanSelAwan(
-      s,
-      format: AturanFormatSel.dari(aturan),
-      bolehNilai: aturan?.lolos,
+      (bentukBeda || luarBatas)
+          ? SelAwan(teks: s.teks, dicoret: s.dicoret, ragu: true)
+          : s,
+      format: null,
     );
     statusIsi[kunci] = r.status;
     switch (r.status) {
@@ -589,10 +625,11 @@ HasilBacaAsli? bacaanAwanKeHasilAsli(
       case StatusIsiSel.dicoretTanpaPengganti:
         dicoret.add(kunci);
         perluCek.add(kunci);
-      case StatusIsiSel.kosong ||
-          StatusIsiSel.angka ||
-          StatusIsiSel.ragu ||
-          StatusIsiSel.dicoretDenganPengganti:
+      case StatusIsiSel.dicoretDenganPengganti:
+        // Pengganti tulisan di atas coretan paling sering salah baca: selalu
+        // minta cek teknisi, jangan tampil sebagai nilai yakin.
+        perluCek.add(kunci);
+      case StatusIsiSel.kosong || StatusIsiSel.angka || StatusIsiSel.ragu:
         break;
     }
 
@@ -645,6 +682,85 @@ typedef PetaSemantik = ({
 SelAwan _selDariBukti(BuktiAwan v) =>
     SelAwan(teks: v.teks, dicoret: v.dicoretDiganti, ragu: v.ragu);
 
+bool _tabelDariKunci(
+  WorksheetTemplate template,
+  String kunci,
+  Set<String> id,
+) => template.selAsli.any((s) => s.kunci == kunci && id.contains(s.tabelId));
+
+/// Titik ukur tercetak di kertas hampir selalu sedikit BEDA dari titik bawaan
+/// templat (287.4 vs 287.7). Tabel dipilih hanya bila SATU calon cocok untuk
+/// hampir semua titik (toleransi 1 % atau 1,0) dan calon lain jauh di bawah.
+TabelTemplate? _tabelTitikTerdekat(
+  TabelSemantik t,
+  List<TabelTemplate> calon,
+  WorksheetTemplate template,
+) {
+  final label = <double>[];
+  for (final c in t.sel) {
+    final v = c.titikUkur;
+    if (v != null && !label.contains(v)) label.add(v);
+  }
+  if (label.length < 2) return null;
+  final skor = <TabelTemplate, int>{};
+  for (final x in calon) {
+    final titik = {
+      for (final s in template.selAsli)
+        if (s.tabelId == x.tabelId && s.titikUkur != null) s.titikUkur!,
+    };
+    var n = 0;
+    for (final v in label) {
+      final tol = (v.abs() * 0.01) > 1.0 ? v.abs() * 0.01 : 1.0;
+      if (titik.any((u) => (u - v).abs() <= tol)) n++;
+    }
+    skor[x] = n;
+  }
+  final terbaik = skor.values.fold<int>(0, (a, b) => a > b ? a : b);
+  final menang = [
+    for (final e in skor.entries)
+      if (e.value == terbaik) e.key,
+  ];
+  if (menang.length != 1 || terbaik < (label.length * 0.8).ceil()) return null;
+
+  return menang.single;
+}
+
+/// Label baris di kertas (urutan kemunculan) -> `barisKe` templat, atau `null`
+/// bila titik ukur sudah cocok lewat nilai atau jumlah barisnya tidak sama
+/// persis (tidak pernah ditebak).
+Map<String, int>? _urutanBaris(
+  TabelSemantik t,
+  TabelTemplate tabel,
+  WorksheetTemplate template,
+) {
+  final selTabel = [
+    for (final s in template.selAsli)
+      if (s.tabelId == tabel.tabelId) s,
+  ];
+  if (selTabel.isEmpty) return null;
+  // Ada sel yang cocok lewat titik ukur? Jalur nilai yang berlaku.
+  final titikTemplat = {
+    for (final s in selTabel)
+      if (s.titikUkur != null) s.titikUkur!,
+  };
+  for (final c in t.sel) {
+    if (c.titikUkur != null &&
+        titikTemplat.any((x) => (x - c.titikUkur!).abs() < 1e-6)) {
+      return null;
+    }
+  }
+  final label = <String>[];
+  for (final c in t.sel) {
+    final l = (c.titikTeks ?? '').trim();
+    if (l.isEmpty) return null; // sel tanpa label baris: tidak bisa diurutkan
+    if (!label.contains(l)) label.add(l);
+  }
+  final baris = ({for (final s in selTabel) s.barisKe}.toList()..sort());
+  if (label.length != baris.length) return null;
+
+  return {for (var i = 0; i < label.length; i++) label[i]: baris[i]};
+}
+
 /// Peta isi lembar dari `data.semantik`.
 ///
 /// Alamat sel = tabel (`key` = `tahap`) + kolom (`field_id`) + titik ukur +
@@ -685,8 +801,20 @@ PetaSemantik petakanSemantik(SemantikAwan sem, WorksheetTemplate template) {
         for (final e in skor.entries)
           if (e.value == terbaik) e.key,
       ];
-      if (terbaik > 0 && menang.length == 1) tabel = menang.single;
+      if (terbaik > 0 && menang.length == 1) {
+        tabel = menang.single;
+      } else {
+        // Judul tidak membedakan (mis. Wave Length / Didynium / Absorbans
+        // semua tahap sama): titik tercetak yang DEKAT dengan titik templat.
+        tabel = _tabelTitikTerdekat(t, terbaik > 0 ? menang : calon, template);
+      }
     }
+
+    // Cadangan URUTAN baris: titik yang tercetak di kertas sering BUKAN titik
+    // bawaan profil ("15 °C", "M0", nominal lain). Dipakai hanya bila TIDAK ADA
+    // sel tabel ini yang cocok lewat titik ukur dan jumlah label baris di
+    // kertas sama persis dengan jumlah baris templat.
+    final urutan = tabel == null ? null : _urutanBaris(t, tabel, template);
 
     for (final c in t.sel) {
       if (!c.bukti.bisaDiisi) continue;
@@ -694,14 +822,19 @@ PetaSemantik petakanSemantik(SemantikAwan sem, WorksheetTemplate template) {
         catatan++;
         continue;
       }
+      final barisKe = urutan?[(c.titikTeks ?? '').trim()];
       final cocok = [
         for (final s in template.selAsli)
           if (s.tabelId == tabel.tabelId &&
               s.fieldId == c.kolom &&
               (c.pengulangan == 0 || s.repeatNo == c.pengulangan) &&
-              (c.titikUkur == null ||
-                  (s.titikUkur != null &&
-                      (s.titikUkur! - c.titikUkur!).abs() < 1e-6)))
+              (c.barisKe != null
+                  ? s.barisKe == c.barisKe
+                  : urutan != null
+                  ? s.barisKe == barisKe
+                  : c.titikUkur == null ||
+                        (s.titikUkur != null &&
+                            (s.titikUkur! - c.titikUkur!).abs() < 1e-6)))
             s,
       ];
       if (cocok.length != 1) {

@@ -337,19 +337,18 @@ void main() {
   });
 
   group('ringkasan sebelum kirim', () {
-    test('sel belum dicek: TIDAK jadi butir, TIDAK menahan Kirim', () {
+    test('sel kamera belum dicek: jadi butir yang MENAHAN Kirim', () {
       final s = dariFoto();
       expect(s.jumlahPerluCek, 3, reason: 'prasyarat: tiga sel masih kuning');
 
       final r = susunRingkasanSebelumKirim(s);
 
-      expect(r.menahan, isFalse);
-      expect(
-        r.butir.map((b) => b.jenis),
-        isNot(contains(JenisButirRingkasan.ocrPerluDicek)),
+      expect(r.menahan, isTrue);
+      final b = r.wajib.singleWhere(
+        (b) => b.jenis == JenisButirRingkasan.ocrPerluDicek,
       );
-      expect(r.wajib, isEmpty);
-      expect(r.peringatan, isEmpty);
+      expect(b.jumlah, 3);
+      expect(b.lompat, s.selCekBerikutnya()!.sasaranLompat);
       expect(
         s.jumlahPerluCek,
         3,
@@ -357,7 +356,7 @@ void main() {
       );
     });
 
-    test('semua dicek satu per satu: ringkasan tetap tidak menahan', () {
+    test('semua dicek satu per satu: ringkasan tidak lagi menahan', () {
       final s = dariFoto();
       for (final k in s.daftarSelCek().map((x) => x.kunci).toList()) {
         s.konfirmasiSelCek(k);
@@ -407,8 +406,7 @@ void main() {
           isVerified: terverifikasi,
         );
 
-    test('sel masih kuning: konfirmasi tetap lewat daftar id, tidak massal, '
-        'dan sel tidak ikut dikonfirmasi', () async {
+    test('sel masih kuning: tidak ada yang diverifikasi', () async {
       final s = dariFoto();
       final riwayat = _Riwayat([
         baris(1, terverifikasi: false),
@@ -424,21 +422,51 @@ void main() {
         verifikasi: verifikasi,
       );
 
-      // Kuning tidak lagi menahan: baris yang belum terverifikasi dikirim
-      // sebagai daftar id eksplisit (Kirim = teknisi sudah melihat lembar).
-      expect(n, 1);
-      expect(verifikasi.panggilan.single.sesiId, 1);
-      expect(verifikasi.panggilan.single.ids, [1]);
-      expect(
-        riwayat.diverifikasi,
-        isEmpty,
-        reason: 'jalur massal (badan kosong) tidak boleh dipakai',
-      );
-      expect(
-        s.jumlahPerluCek,
-        3,
-        reason: 'sel di layar tidak ikut berubah jadi "sudah dicek"',
-      );
+      expect(n, 0);
+      expect(verifikasi.panggilan, isEmpty);
+      expect(riwayat.diverifikasi, isEmpty);
+      expect(s.jumlahPerluCek, 3);
+    });
+
+    test(
+      'semua sel sudah dikonfirmasi teknisi: id eksplisit, tidak massal',
+      () async {
+        final s = dariFoto();
+        for (final k in s.daftarSelCek().map((x) => x.kunci).toList()) {
+          s.konfirmasiSelCek(k);
+        }
+        final riwayat = _Riwayat([
+          baris(1, terverifikasi: false),
+          baris(2, terverifikasi: true),
+        ]);
+        final verifikasi = MockVerifikasiSelService();
+
+        final n = await verifikasiBarisSelDicek(
+          token: 't',
+          sesiId: 1,
+          isian: s,
+          riwayat: riwayat,
+          verifikasi: verifikasi,
+        );
+
+        expect(n, 1);
+        expect(verifikasi.panggilan.single.ids, [1]);
+        expect(riwayat.diverifikasi, isEmpty);
+      },
+    );
+
+    test('draf dibuka ulang: sel kamera belum dicek tetap menahan Kirim', () {
+      final s = dariFoto();
+      final k = s.daftarSelCek().first.kunci;
+      s.konfirmasiSelCek(k);
+      expect(s.jumlahPerluCek, 2);
+
+      final salinan = s.salinanLokal();
+      final b = isianBaru();
+      b.pulihkanSalinanLokal(salinan);
+
+      expect(b.jumlahPerluCek, 2);
+      expect(susunRingkasanSebelumKirim(b).menahan, isTrue);
     });
 
     test('tanpa sel kamera sama sekali: server tidak dipanggil', () async {

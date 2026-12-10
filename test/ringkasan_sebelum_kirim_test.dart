@@ -252,31 +252,44 @@ void main() {
       );
     });
 
-    // Keputusan pemilik 27 Nov 2026: gerbang "wajib dicek" dicabut. Sel hasil
-    // kamera tetap kuning di layar, tetapi bukan butir ringkasan dan tidak
-    // menahan Kirim.
-    test('sel hasil kamera yang belum dicek: BUKAN butir, tidak menahan', () {
-      final s = isianBaru(alat: alatLengkap);
-      s.titik[4.0]!
-        ..kotak('sesudah_adjustment', 'pembacaan', 1).text = '4.02'
-        ..kotak('sesudah_adjustment', 'suhu', 1).text = '25';
-      s.selKamera.add(
-        LembarKerjaState.kunciSel(4.0, 'sesudah_adjustment', 'pembacaan', 1),
-      );
-      expect(s.jumlahPerluCek, 1, reason: 'prasyarat: sel masih kuning');
+    // Keputusan pemilik 10 Des 2026 (menggantikan 27 Nov): sel hasil kamera yang
+    // belum dikonfirmasi MENAHAN Kirim final.
+    test(
+      'satu sel kamera belum dicek: menahan Kirim; sesudah dikonfirmasi lolos',
+      () {
+        final s = isianBaru(alat: alatLengkap);
+        s.titik[4.0]!
+          ..kotak('sesudah_adjustment', 'pembacaan', 1).text = '4.02'
+          ..kotak('sesudah_adjustment', 'suhu', 1).text = '25';
+        final kunci = LembarKerjaState.kunciSel(
+          4.0,
+          'sesudah_adjustment',
+          'pembacaan',
+          1,
+        );
+        s.selKamera.add(kunci);
+        expect(s.jumlahPerluCek, 1, reason: 'prasyarat: sel masih kuning');
 
-      final r = susunRingkasanSebelumKirim(s);
+        final r = susunRingkasanSebelumKirim(s);
 
-      expect(r.menahan, isFalse);
-      expect(r.wajib, isEmpty);
-      expect(r.peringatan, isEmpty);
-      expect(r.adaKekurangan, isFalse);
-      expect(
-        r.butir.map((b) => b.jenis),
-        isNot(contains(JenisButirRingkasan.ocrPerluDicek)),
-      );
-      expect(s.jumlahPerluCek, 1, reason: 'ringkasan tidak mengonfirmasi sel');
-    });
+        expect(r.menahan, isTrue);
+        expect(r.wajib.map((b) => b.jenis), [
+          JenisButirRingkasan.ocrPerluDicek,
+        ]);
+        expect(r.wajib.single.jumlah, 1);
+        expect(r.wajib.single.lompat, isNotNull);
+        expect(
+          s.jumlahPerluCek,
+          1,
+          reason: 'ringkasan tidak mengonfirmasi sel',
+        );
+
+        expect(s.konfirmasiSelCek(s.selCekBerikutnya()!.kunci), isTrue);
+        final sesudah = susunRingkasanSebelumKirim(s);
+        expect(sesudah.menahan, isFalse);
+        expect(sesudah.adaKekurangan, isFalse);
+      },
+    );
 
     test('sel pindai yang sudah dikosongkan teknisi tidak diperingatkan', () {
       final s = isianBaru(alat: alatLengkap);

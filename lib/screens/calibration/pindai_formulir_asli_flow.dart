@@ -27,7 +27,9 @@ import '../../services/pembaca_halaman.dart'
     show PembacaHalaman, sapuBerkasPindaiLama;
 import '../../services/pembaca_sel.dart' show PembacaSel;
 import '../../services/urutan_kertas.dart';
+import '../../models/bacaan_lembar_awan.dart';
 import '../../services/visual/bacaan_halaman_awal.dart';
+import '../pindai/tambahan_foto_isian.dart';
 import '../../services/visual/lembar_awan_ke_lembar.dart';
 import '../../services/visual/tetapkan_isi_sel.dart' show StatusIsiSel;
 import '../../services/pesan_galat_pindai.dart';
@@ -259,14 +261,30 @@ Future<int> _pindaiSekali({
       template: template,
     );
     if (!context.mounted) return 0;
-    if (dariAwan != null) {
+    // Bidang di luar tabel (identitas/spesifikasi) dan centang standar: masuk
+    // dari bacaan awan yang SAMA, juga bila tabelnya tidak bisa dipetakan.
+    var tambahan = 0;
+    final awan = dariAwan.awan;
+    if (awan != null) {
+      tambahan =
+          isian.terapkanBidangAwan(awan) + isian.terapkanCentangAwan(awan.centang);
+    }
+    final hasilAwan = dariAwan.hasil;
+    if (hasilAwan != null) {
       return _terapkanHasil(
         context: context,
         ref: ref,
         isian: isian,
         template: template,
-        hasil: dariAwan,
+        hasil: hasilAwan,
+        tambahan: tambahan,
       );
+    }
+    if (tambahan > 0 && awan != null && awan.tabel.isEmpty) {
+      // Tidak ada tabel di foto (halaman identitas saja): tidak perlu ML Kit.
+      kabar(l10n.lkAsliTerisi(tambahan));
+
+      return tambahan;
     }
   }
 
@@ -394,7 +412,7 @@ void _tampilkanProgres(BuildContext context, AppLocalizations l10n) {
 /// yang SAMA dipakai ulang (tanpa unggah kedua); selain itu foto dikirim
 /// sekarang. `null` = pakai ML Kit (galat apa pun, atau tidak ada tabel/isian
 /// yang bentuknya bisa dipetakan ke templat ini).
-Future<HasilBacaAsli?> _bacaDariAwan({
+Future<({HasilBacaAsli? hasil, BacaanLembarAwan? awan})> _bacaDariAwan({
   required BuildContext context,
   required WidgetRef ref,
   required Uint8List bita,
@@ -439,9 +457,9 @@ Future<HasilBacaAsli?> _bacaDariAwan({
     }
     if (awan != null) tempelBacaanAwan(bita, awan);
   }
-  if (awan == null) return null;
+  if (awan == null) return (hasil: null, awan: null);
 
-  return bacaanAwanKeHasilAsli(awan, template);
+  return (hasil: bacaanAwanKeHasilAsli(awan, template), awan: awan);
 }
 
 /// Hasil baca (awan atau ML Kit) -> usulan sel -> field lembar. Satu jalur
@@ -452,6 +470,7 @@ int _terapkanHasil({
   required LembarKerjaState isian,
   required WorksheetTemplate template,
   required HasilBacaAsli hasil,
+  int tambahan = 0,
 }) {
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
@@ -536,7 +555,11 @@ int _terapkanHasil({
     // "4,011" juga ditolak. Tanpa jumlah desimal di templat, bentuk umum
     // (satu pemisah, digit ASCII saja) tetap dijaga; "701" belum tertangkap.
     final formatSel = AturanFormatSel.dari(s.aturan);
-    final bentukSesuai = formatSel != null
+    // Bacaan awan memberi tulisan apa adanya: jumlah desimal yang beda tidak
+    // membuang nilai (sudah ditandai ragu di pemetaan), hanya bentuk umumnya
+    // yang dijaga.
+    final dariAwan = hasil.ukur.durasiMs.containsKey('awan');
+    final bentukSesuai = (formatSel != null && !dariAwan)
         ? formatSel.lolos(teks)
         : AturanFormatSel.bentukUmumLolos(teks);
     // Batas `aturan` sel dari server dicek DI HP juga: angka di luar pita
@@ -545,7 +568,7 @@ int _terapkanHasil({
         b.bacaan.didalamKotak &&
         nilaiTabel != null &&
         bentukSesuai &&
-        (s.aturan?.lolos(nilaiTabel) ?? true);
+        (dariAwan || (s.aturan?.lolos(nilaiTabel) ?? true));
     final urut = 1000.0 + (peringkatKertas[s.kunci] ?? 0);
     final fieldId = '${s.tabelId}$_pisah${s.barisKe}$_pisah${s.fieldId}';
 
@@ -653,7 +676,8 @@ int _terapkanHasil({
 
   final terisi =
       isian.terapkanHasilFotoAsli(tabelDisetujui) +
-      isian.terapkanIsianFotoAsli(isianDisetujui);
+      isian.terapkanIsianFotoAsli(isianDisetujui) +
+      tambahan;
 
   // Hasil langsung di field lembar; tidak ada lembar status/review terpisah
   // (Part 12 pemilik, 4 Des 2026). Hanya satu kabar singkat jumlah isian.

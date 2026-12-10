@@ -109,8 +109,12 @@ class SelSemantik {
     required this.bukti,
     this.titikUkur,
     this.titikTeks,
+    this.barisKe,
     this.pengulangan = 0,
   });
+
+  /// Urutan baris (1..n) bila titik skema tak berangka (Titik 1/MIN, Termokopel n).
+  final int? barisKe;
 
   /// Kunci kolom skema (= `field_id` sel templat).
   final String kolom;
@@ -129,6 +133,7 @@ class SelSemantik {
         ? (json['titik_ukur'] as num).toDouble()
         : null,
     titikTeks: _teks(json['titik_teks']),
+    barisKe: json['baris_ke'] is num ? (json['baris_ke'] as num).toInt() : null,
     pengulangan: json['pengulangan'] is num
         ? (json['pengulangan'] as num).toInt()
         : 0,

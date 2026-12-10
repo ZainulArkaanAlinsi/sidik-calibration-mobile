@@ -1584,7 +1584,18 @@ class _FormState extends ConsumerState<_Form> {
   /// perlu, lalu gulir sampai bidangnya kelihatan.
   Future<void> _lompatKe(String sasaran, {int? halaman}) async {
     final bentuk = widget.bentuk;
-    final nomor = halaman ?? halamanSasaranLompat(bentuk, sasaran);
+    var nomor = halaman ?? halamanSasaranLompat(bentuk, sasaran);
+    // Sasaran sel hasil kamera (kodeLompatCek): halamannya dari bagian pemilik sel.
+    if (nomor == null) {
+      final sel = _isian
+          .daftarSelCek()
+          .where((c) => c.sasaranLompat == sasaran)
+          .firstOrNull;
+      final bagian = bentuk.bagian
+          .where((b) => b.kode == sel?.bagianKode)
+          .firstOrNull;
+      nomor = bagian?.halaman;
+    }
 
     if (nomor == null) {
       _kabarTidakBisaLompat();
@@ -1680,6 +1691,15 @@ class _FormState extends ConsumerState<_Form> {
     if (!draft && !ref.read(kirimTertahanRilisWajibProvider)) {
       if (!await _tinjauRingkasanSebelumKirim()) return;
       if (!mounted) return;
+    }
+
+    // Jaring terakhir: sel hasil kamera yang belum dikonfirmasi menahan Kirim final
+    // (keputusan pemilik 10 Des 2026). Draf tetap boleh.
+    if (!draft && _isian.jumlahPerluCek > 0) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.rskOcrPerluDicek(_isian.jumlahPerluCek))),
+      );
+      return;
     }
 
     // Satu-satunya yang ditahan: alat belum dipilih. Tanpa itu nggak ada yang
@@ -2007,8 +2027,8 @@ class _FormState extends ConsumerState<_Form> {
       }
     }
 
-    // Kirim final = teknisi sudah melihat lembarnya (keputusan pemilik 27 Nov
-    // 2026), jadi baris hasil kamera yang belum terverifikasi dikonfirmasi ke
+    // Kirim final hanya lolos bila SEMUA sel kamera sudah dikonfirmasi teknisi
+    // (gerbang di atas), jadi baris yang belum terverifikasi dikonfirmasi ke
     // server dengan daftar id yang eksplisit, BUKAN satu panggilan massal.
     // Tanpa ini server menolak persetujuan (422 "belum diverifikasi"). Lihat
     // [verifikasiBarisSelDicek].

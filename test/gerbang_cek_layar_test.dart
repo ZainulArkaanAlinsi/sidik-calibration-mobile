@@ -370,7 +370,7 @@ void main() {
   );
 
   testWidgets(
-    'Kirim dengan sel kamera masih kuning: tidak ada yang menahan, sel tidak dikonfirmasi diam-diam',
+    'Kirim dengan sel kamera masih kuning: DITAHAN (butir kamera), sel tidak dikonfirmasi diam-diam; sesudah dicek teknisi lolos',
     (tester) async {
       final d = await siapkanDraf();
       final lembar = MockLembarKerjaService();
@@ -383,9 +383,7 @@ void main() {
       await tester.tap(kirim);
       await tester.pumpAndSettle();
 
-      // Ringkasan sebelum kirim memuat kekurangan identitas (peringatan), tetapi
-      // sel kamera yang belum dicek TIDAK ada di dalamnya dan tidak menahan:
-      // "Tetap kirim" hidup.
+      // Keputusan pemilik 10 Des 2026: sel kamera yang belum dicek menahan Kirim.
       final dialog = find.byKey(
         const ValueKey('dialog-ringkasan-sebelum-kirim'),
       );
@@ -395,26 +393,37 @@ void main() {
           of: dialog,
           matching: find.textContaining('isian bacaan kamera'),
         ),
-        findsNothing,
+        findsOneWidget,
       );
       final tetapKirim = find.byKey(const ValueKey('ringkasan-kirim'));
-      expect(tester.widget<FilledButton>(tetapKirim).onPressed, isNotNull);
+      expect(tester.widget<FilledButton>(tetapKirim).onPressed, isNull);
       expect(lembar.jumlahKirim, 0, reason: 'belum ada yang terkirim');
 
-      await tester.tap(tetapKirim);
+      await tester.tap(find.byKey(const ValueKey('ringkasan-kembali')));
       await tester.pumpAndSettle();
+      // Tidak ada yang dikonfirmasi diam-diam oleh dialog/tombol Kirim.
+      expect(kuning, findsNWidgets(3));
+      expect(lembar.jumlahKirim, 0);
 
-      // Satu konfirmasi angka lagi (rata-rata per titik), lalu berangkat.
-      expect(find.text('Cek dulu angkanya sebelum dikirim'), findsOneWidget);
-      await tester.tap(find.text('Kirim sekarang'));
+      // Teknisi memeriksa: angkanya dikoreksi, tidak ada yang kuning, Kirim lolos.
+      for (final (i, asli) in d.teksSemua.indexed) {
+        await tester.enterText(kotakBerisi(asli), '9.${i + 1}1');
+      }
       await tester.pumpAndSettle();
+      expect(kuning, findsNothing);
 
-      expect(lembar.jumlahKirim, 1);
-      // Yang berangkat jujur: ketiga sel kamera tercatat MASIH "perlu dicek"
-      // (tidak ada yang dikonfirmasi diam-diam oleh tombol Kirim).
-      final cek = lembar.payloadTerakhir!['cek_bacaan'] as Map<String, dynamic>;
-      expect(cek['perlu_cek'], hasLength(3));
-      expect(cek['sudah_dicek'], isEmpty);
+      await tester.ensureVisible(kirim);
+      await tester.tap(kirim);
+      await tester.pumpAndSettle();
+      final tetap = find.byKey(const ValueKey('ringkasan-kirim'));
+      if (tetap.evaluate().isNotEmpty) {
+        await tester.tap(tetap);
+        await tester.pumpAndSettle();
+      }
+      expect(
+        find.byKey(const ValueKey('dialog-ringkasan-sebelum-kirim')),
+        findsNothing,
+      );
     },
   );
 

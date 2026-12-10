@@ -14,11 +14,10 @@ enum JenisButirRingkasan {
   jamTidakTerbaca(menahan: true),
   identitasKosong(menahan: false),
 
-  /// Tidak lagi dihasilkan [susunRingkasanSebelumKirim]: sejak keputusan pemilik
-  /// 27 Nov 2026 sel hasil kamera tidak menahan Kirim (teknisi melihat lembar
-  /// yang terisi, sel kamera tetap bertanda kuning). Nilai enum dipertahankan
-  /// supaya dialog dan pesan lamanya tetap kompatibel.
-  ocrPerluDicek(menahan: false);
+  /// Sel hasil kamera (tabel, matriks, grid, isian, centang standar) yang belum
+  /// dikonfirmasi teknisi. Menahan Kirim final (keputusan pemilik 10 Des 2026,
+  /// menggantikan 27 Nov 2026); draf tetap boleh disimpan.
+  ocrPerluDicek(menahan: true);
 
   const JenisButirRingkasan({required this.menahan});
 
@@ -106,7 +105,7 @@ int? halamanSasaranLompat(LembarKerja bentuk, String sasaran) {
 /// Gerbang (`menahan`) memakai getter yang SAMA dengan yang dipakai
 /// `LembarKerjaScreen._submit`, jadi dialog dan gerbang tidak bisa berbeda
 /// pendapat. Gerbang di `_submit` tetap ada sebagai jaring terakhir. Sel hasil
-/// kamera yang belum dicek TIDAK termasuk gerbang (keputusan pemilik 27 Nov).
+/// kamera yang belum dicek MENAHAN kirim (keputusan pemilik 10 Des).
 RingkasanSebelumKirim susunRingkasanSebelumKirim(LembarKerjaState s) {
   final butir = <ButirRingkasan>[];
   final bentuk = s.bentuk;
@@ -177,6 +176,17 @@ RingkasanSebelumKirim susunRingkasanSebelumKirim(LembarKerjaState s) {
         jenis: JenisButirRingkasan.jamTidakTerbaca,
         label: jamNgawur.join(', '),
         lompat: bagianMatriks == null ? null : kodeLompatBagian(bagianMatriks),
+      ),
+    );
+  }
+
+  final perluCek = s.jumlahPerluCek;
+  if (perluCek > 0) {
+    butir.add(
+      ButirRingkasan(
+        jenis: JenisButirRingkasan.ocrPerluDicek,
+        jumlah: perluCek,
+        lompat: s.selCekBerikutnya()?.sasaranLompat,
       ),
     );
   }

@@ -2609,6 +2609,11 @@ class LembarKerjaState {
   /// tinggal `manual` & `ocr`.
   bool adaIsianDariFoto = false;
 
+  /// Id standar yang dicentang dari FOTO (satu bacaan, label dicocokkan
+  /// kira-kira). Selalu "perlu dicek" di gerbang sampai teknisi mengonfirmasi,
+  /// karena standar yang dicentang menentukan sertifikat.
+  final Set<int> centangDariFoto = {};
+
   /// Lembar ini berisi bacaan kamera: pernah diisi lewat jalur yang menyalakan
   /// [adaIsianDariFoto], ATAU ada sel yang masih ditandai di gerbang. Yang
   /// kedua menutup jalur yang tidak menyalakan bendera pertama (foto grid per
@@ -5198,6 +5203,31 @@ class LembarKerjaState {
       );
     }
 
+    // 1b. Centang standar dari foto.
+    for (final id in centangDariFoto) {
+      if (!(usageCheck[id]?.dipakai ?? false)) continue;
+      final kode = 'standar|$id';
+      final status = cekIsian.status(kode, ditandai: true, teks: 'dipakai');
+      if (status == StatusCekSel.tanpaTanda) continue;
+      var nama = 'Standar $id';
+      for (final b in bentuk.bagian) {
+        for (final r in b.baris) {
+          if (r.standardId == id) nama = r.label;
+        }
+      }
+      hasil.add(
+        SelCek(
+          kunci: '$_awalanIsian$kode',
+          jenis: JenisSelCek.isian,
+          judul: nama,
+          teks: 'dipakai',
+          status: status,
+          sasaranLompat: 'usage_check',
+          bagianKode: 'usage_check',
+        ),
+      );
+    }
+
     // 2. Sel tabel biasa.
     for (final kunci in selKamera) {
       final bagian = kunci.split('|');
@@ -6376,6 +6406,7 @@ class LembarKerjaState {
         'isian': cekIsian.toJson(),
         'isian_dari_foto': [...isianDariFoto],
         'sel_kamera': [...selKamera],
+        'centang_dari_foto': [...centangDariFoto],
       },
       'bacaan_mesin_sel': {
         for (final e in bacaanMesinSel.entries) e.key: bacaan(e.value),
@@ -6624,6 +6655,12 @@ class LembarKerjaState {
       ..clear()
       ..addAll([
         for (final k in (cekMap['isian_dari_foto'] as List? ?? [])) '$k',
+      ]);
+    centangDariFoto
+      ..clear()
+      ..addAll([
+        for (final k in (cekMap['centang_dari_foto'] as List? ?? []))
+          ?int.tryParse('$k'),
       ]);
     selKamera.clear();
     if (cekMap['sel_kamera'] case final List<dynamic> daftar) {
