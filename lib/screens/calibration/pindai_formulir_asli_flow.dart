@@ -251,6 +251,10 @@ Future<int> _pindaiSekali({
   // bentuk tabel tidak cocok) = ML Kit di bawah, tanpa dialog. [mesinUji]
   // (tes) selalu memakai mesin suntikan.
   final mesinUji = mesin ?? ref.read(mesinPindaiAsliProvider);
+  // Tabel foto berangka yang tidak mendarat di tabel templat mana pun
+  // (pembaca awan sudah membaca, bentuknya tidak cocok): dikabarkan ke teknisi
+  // di akhir, bukan formulir kosong diam-diam.
+  var tabelTakCocok = false;
   if (mesinUji == null) {
     // Kamera (bila dibuka) baru saja kembali: pastikan layar masih ada.
     if (!context.mounted) return 0;
@@ -267,7 +271,8 @@ Future<int> _pindaiSekali({
     final awan = dariAwan.awan;
     if (awan != null) {
       tambahan =
-          isian.terapkanBidangAwan(awan) + isian.terapkanCentangAwan(awan.centang);
+          isian.terapkanBidangAwan(awan) +
+          isian.terapkanCentangAwan(awan.centang);
     }
     final hasilAwan = dariAwan.hasil;
     if (hasilAwan != null) {
@@ -278,8 +283,10 @@ Future<int> _pindaiSekali({
         template: template,
         hasil: hasilAwan,
         tambahan: tambahan,
+        tabelTakCocok: hasilAwan.tabelTakCocok,
       );
     }
+    tabelTakCocok = awan != null && tabelAwanTakCocok(awan, template);
     if (tambahan > 0 && awan != null && awan.tabel.isEmpty) {
       // Tidak ada tabel di foto (halaman identitas saja): tidak perlu ML Kit.
       kabar(l10n.lkAsliTerisi(tambahan));
@@ -370,7 +377,20 @@ Future<int> _pindaiSekali({
 
   if (galat != null || hasil == null) {
     if (usulUlang != null) {
-      mintaFotoUlang(usulUlang);
+      // Alasan tabel tidak cocok (dari pembaca awan) didahulukan: lebih
+      // spesifik daripada kegagalan ML Kit di belakangnya.
+      mintaFotoUlang(
+        tabelTakCocok
+            ? (
+                pesan: '${l10n.lkAsliTabelTakCocok}\n${usulUlang.pesan}',
+                halamanTerpotong: usulUlang.halamanTerpotong,
+              )
+            : usulUlang,
+      );
+    } else if (tabelTakCocok) {
+      // Pembaca awan sudah membaca tabelnya tetapi bentuknya tidak cocok, dan
+      // ML Kit pun gagal: alasan yang paling berguna bagi teknisi.
+      kabar(l10n.lkAsliTabelTakCocok);
     } else {
       kabar(galat ?? l10n.lkAsliGagalUmum);
     }
@@ -385,6 +405,10 @@ Future<int> _pindaiSekali({
     isian: isian,
     template: template,
     hasil: hasil,
+    // Pembaca awan membaca tabel yang tak bisa dipetakan lalu ML Kit mengambil
+    // alih: peringatan tabel hanya tampil bila ML Kit juga tidak mengisi apa
+    // pun (lihat [_terapkanHasil]).
+    tabelTakCocok: tabelTakCocok,
   );
 }
 
@@ -471,6 +495,7 @@ int _terapkanHasil({
   required WorksheetTemplate template,
   required HasilBacaAsli hasil,
   int tambahan = 0,
+  bool tabelTakCocok = false,
 }) {
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
@@ -616,7 +641,7 @@ int _terapkanHasil({
   }
 
   if (sel.isEmpty) {
-    kabar(l10n.lkAsliTakAdaSel);
+    kabar(tabelTakCocok ? l10n.lkAsliTabelTakCocok : l10n.lkAsliTakAdaSel);
     return 0;
   }
 
@@ -681,20 +706,23 @@ int _terapkanHasil({
 
   // Hasil langsung di field lembar; tidak ada lembar status/review terpisah
   // (Part 12 pemilik, 4 Des 2026). Hanya satu kabar singkat jumlah isian.
-  final kabarUtama = terisi == 0
+  final kabarIsi = terisi == 0
       ? l10n.lkAsliTakAdaSel
       : template.centang.isEmpty
       ? l10n.lkAsliTerisi(terisi)
       : l10n.lkAsliTerisiCentangManual(terisi);
+  // Ada tabel foto yang tidak cocok dengan formulir: alasannya selalu tampil
+  // (di atas "tidak ada angka" bila tidak ada yang terisi sama sekali).
+  final tampilTabel =
+      tabelTakCocok && (terisi == 0 || hasil.ukur.durasiMs.containsKey('awan'));
+  final kabarUtama = !tampilTabel
+      ? kabarIsi
+      : terisi == 0
+      ? l10n.lkAsliTabelTakCocok
+      : '$kabarIsi\n${l10n.lkAsliTabelTakCocok}';
   // Catatan pemetaan semantik sengaja tidak ditampilkan (pemilik 9 Des 2026: foto langsung
   // masuk lembar, tanpa kabar tambahan). Sel ragu tetap ditandai di field.
-  messenger.showSnackBar(
-    SnackBar(
-      content: Text(
-        kabarUtama,
-      ),
-    ),
-  );
+  messenger.showSnackBar(SnackBar(content: Text(kabarUtama)));
 
   // Ukuran kerja (angka saja, tanpa teks/citra) ke catatan lokal HP.
   unawaited(

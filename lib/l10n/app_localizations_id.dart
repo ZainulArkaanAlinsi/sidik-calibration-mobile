@@ -6765,6 +6765,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Tidak ada angka yang bisa dimasukkan dari foto ini.';
 
   @override
+  String get lkAsliTabelTakCocok =>
+      'Tabel foto tidak cocok dengan formulir ini — isi manual atau foto ulang.';
+
+  @override
   String get lkAsliGagalUmum =>
       'Foto gagal diproses. Isi manual atau coba foto ulang.';
 

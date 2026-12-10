@@ -11905,6 +11905,12 @@ abstract class AppLocalizations {
   /// **'No numbers could be taken from this photo.'**
   String get lkAsliTakAdaSel;
 
+  /// No description provided for @lkAsliTabelTakCocok.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo table does not match this form — fill it in by hand or retake the photo.'**
+  String get lkAsliTabelTakCocok;
+
   /// No description provided for @lkAsliGagalUmum.
   ///
   /// In en, this message translates to:

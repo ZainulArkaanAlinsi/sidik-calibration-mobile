@@ -351,24 +351,35 @@ void main() {
   group('bentuk tidak cocok: tidak pernah digeser', () {
     final t = _templat('ph_meter-0509');
 
-    test('jumlah baris beda = tidak dipetakan (null -> ML Kit)', () {
-      final h = bacaanAwanKeHasilAsli(
-        _jawab({
-          'tabel': [
-            {
-              'judul': 'Before adjustment Reading',
-              'kolom': ['No', 'a', 'b', 'c', 'd', 'e', 'f'],
-              'baris': [
-                for (var r = 0; r < 4; r++)
-                  [_s('${r + 1}'), for (var c = 0; c < 6; c++) _s('4,01')],
-              ],
-            },
-          ],
-        }),
-        t,
-      );
-      expect(h, isNull);
-    });
+    test(
+      'baris foto lebih sedikit: baris yang cocok lewat nomor diisi, ragu',
+      () {
+        // Dulu seluruh tabel dibuang (null -> ML Kit). Sekarang 4 dari 5 Repeat
+        // dijodohkan lewat nomornya; Repeat 5 dibiarkan kosong, semua sel ragu.
+        final h = bacaanAwanKeHasilAsli(
+          _jawab({
+            'tabel': [
+              {
+                'judul': 'Before adjustment Reading',
+                'kolom': ['No', 'a', 'b', 'c', 'd', 'e', 'f'],
+                'baris': [
+                  for (var r = 0; r < 4; r++)
+                    [_s('${r + 1}'), for (var c = 0; c < 6; c++) _s('4,01')],
+                ],
+              },
+            ],
+          }),
+          t,
+        )!;
+        final terisi = h.sel.where((x) => x.bacaan.teks != null).toList();
+        expect(terisi, hasLength(24));
+        expect(terisi.every((x) => x.sel.repeatNo != 5), isTrue);
+        expect(
+          terisi.every((x) => x.bacaan.keyakinan! <= keyakinanRagu),
+          isTrue,
+        );
+      },
+    );
 
     test('jumlah kolom data beda = tidak dipetakan', () {
       final h = bacaanAwanKeHasilAsli(

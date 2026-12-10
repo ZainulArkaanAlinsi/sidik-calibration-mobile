@@ -150,7 +150,14 @@ class HasilBacaAsli {
     this.statusIsi = const {},
     this.ukur = UkurPindaiAsli.kosong,
     this.catatanPemetaan = 0,
+    this.tabelTakCocok = false,
   });
+
+  /// Pembaca awan membaca tabel berangka yang TIDAK mendarat di tabel templat
+  /// mana pun, sementara sedikitnya satu tabel templat tetap kosong. Layar
+  /// memberi tahu teknisi (isi manual / foto ulang), bukan lembar kosong
+  /// diam-diam.
+  final bool tabelTakCocok;
 
   /// Jumlah catatan pemetaan semantik pembaca awan (kolom/judul tak dikenal,
   /// peringatan server, sel tanpa tempat di lembar). 0 = tidak ada / jalur lama.
