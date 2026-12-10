@@ -149,6 +149,7 @@ const _jalurAuthTanpaSesi = {
   '/logout-all',
   '/forgot-password',
   '/reset-password',
+  '/daftar',
   '/register',
 };
 

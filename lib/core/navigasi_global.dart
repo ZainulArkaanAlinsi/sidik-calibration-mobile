@@ -57,6 +57,27 @@ NotifTautan? bacaTautan(String? sandi) {
   return NotifTautan(tipe: potong[0], id: id);
 }
 
+/// Tipe tautan untuk layar "Akun menunggu".
+const tipeTautanAkunMenunggu = 'akun_menunggu';
+
+/// Push "akun baru menunggu persetujuan" → [NotifTautan] ke layar daftar.
+/// Diterima: `tautan_tipe` = `akun_menunggu`/`akun-menunggu` (id boleh
+/// kosong atau id akunnya), atau `tujuan` = `akun-menunggu`,
+/// `/akun-menunggu`, `akun_menunggu`, dengan atau tanpa `/id`. `null` bila
+/// bukan.
+NotifTautan? tautanAkunMenunggu(String? tujuan, Object? tipe) {
+  bool cocok(String s) {
+    final b = s.trim().replaceFirst(RegExp(r'^/+'), '').split(RegExp('[/:]'));
+    return b.isNotEmpty &&
+        b.first.replaceAll('-', '_') == tipeTautanAkunMenunggu;
+  }
+
+  if ((tipe is String && cocok(tipe)) || (tujuan != null && cocok(tujuan))) {
+    return const NotifTautan(tipe: tipeTautanAkunMenunggu, id: 0);
+  }
+  return null;
+}
+
 /// Tujuan deep-link dari server (`data.tujuan` pada push FCM): `tipe:id`,
 /// `tipe/id`, atau `/tipe/id`. `null` kalau bentuknya tidak dikenal — diam,
 /// bukan menebak layar.

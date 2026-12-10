@@ -31,6 +31,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:sidik_calibration/core/theme/app_theme.dart';
 import 'package:sidik_calibration/l10n/app_localizations.dart';
+import 'package:sidik_calibration/providers/akun_menunggu_provider.dart';
 import 'package:sidik_calibration/providers/auth_provider.dart';
 import 'package:sidik_calibration/providers/calibration_input_provider.dart';
 import 'package:sidik_calibration/providers/certificate_provider.dart';
@@ -47,6 +48,9 @@ import 'package:sidik_calibration/providers/perhitungan_provider.dart';
 import 'package:sidik_calibration/providers/technician_provider.dart';
 import 'package:sidik_calibration/screens/admin/antrean_approval_screen.dart';
 import 'package:sidik_calibration/screens/alur/alur_kerja_screen.dart';
+import 'package:sidik_calibration/screens/auth/atur_sandi_baru_screen.dart';
+import 'package:sidik_calibration/screens/auth/daftar_akun_screen.dart';
+import 'package:sidik_calibration/screens/auth/forgot_password_screen.dart';
 import 'package:sidik_calibration/screens/auth/login_screen.dart';
 import 'package:sidik_calibration/screens/calibration/category_picker_screen.dart';
 import 'package:sidik_calibration/screens/calibration/lembar_kerja_screen.dart';
@@ -55,8 +59,10 @@ import 'package:sidik_calibration/screens/history/calibration_detail_screen.dart
 import 'package:sidik_calibration/screens/history/history_screen.dart';
 import 'package:sidik_calibration/screens/jatuh_tempo/layar_jatuh_tempo.dart';
 import 'package:sidik_calibration/screens/profile/profile_screen.dart';
+import 'package:sidik_calibration/screens/settings/akun_menunggu_screen.dart';
 import 'package:sidik_calibration/screens/settings/kelola_lab_screen.dart';
 import 'package:sidik_calibration/screens/shell/main_shell.dart';
+import 'package:sidik_calibration/services/akun_menunggu_service.dart';
 import 'package:sidik_calibration/services/approval_service.dart';
 import 'package:sidik_calibration/services/category_service.dart';
 import 'package:sidik_calibration/services/certificate_service.dart';
@@ -68,6 +74,7 @@ import 'package:sidik_calibration/services/history_service.dart';
 import 'package:sidik_calibration/services/izin_service.dart';
 import 'package:sidik_calibration/services/kalibrasi_teknisi_service.dart';
 import 'package:sidik_calibration/services/lembar_kerja_service.dart';
+import 'package:sidik_calibration/services/auth_service.dart';
 import 'package:sidik_calibration/services/mock_auth_service.dart';
 import 'package:sidik_calibration/services/notification_service.dart';
 import 'package:sidik_calibration/services/perhitungan_service.dart';
@@ -76,6 +83,7 @@ import 'package:sidik_calibration/services/standard_service.dart';
 import 'package:sidik_calibration/services/technician_service.dart';
 import 'package:sidik_calibration/services/token_storage.dart';
 import 'package:sidik_calibration/services/user_service.dart';
+import 'package:sidik_calibration/widgets/biru_awan/isian_sidik.dart';
 
 import '../support/halaman_lembar.dart';
 import '../support/lewati_onboarding.dart';
@@ -127,6 +135,27 @@ class _Layar {
 /// penampil PDF sengaja tidak ada di sini (jalur lain / butuh perangkat).
 final _layarKunci = <_Layar>[
   _Layar('login', () => const LoginScreen(), LoginScreen),
+  // Akun mandiri (kontrak 5 Des 2026).
+  _Layar(
+    'login-menunggu',
+    () => const LoginScreen(),
+    LoginScreen,
+    sesudah: _loginAkunMenunggu,
+  ),
+  _Layar('daftar', () => const DaftarAkunScreen(), DaftarAkunScreen),
+  _Layar(
+    'daftar-sukses',
+    () => const DaftarAkunScreen(),
+    DaftarAkunScreen,
+    sesudah: _daftarTerkirim,
+  ),
+  _Layar(
+    'lupa-sandi',
+    () => const ForgotPasswordScreen(),
+    ForgotPasswordScreen,
+  ),
+  _Layar('atur-sandi', () => const AturSandiBaruScreen(), AturSandiBaruScreen),
+  _Layar('akun-menunggu', () => const AkunMenungguScreen(), AkunMenungguScreen),
   _Layar('beranda-admin', () => const MainShell(), MainShell),
   _Layar(
     'beranda-super-admin',
@@ -176,6 +205,42 @@ final _layarKunci = <_Layar>[
     sesudah: keHalamanAkhir,
   ),
 ];
+
+Future<void> _isiIsian(WidgetTester t, String label, String nilai) =>
+    t.enterText(
+      find.descendant(
+        of: find.byWidgetPredicate((w) => w is IsianSidik && w.label == label),
+        matching: find.byType(TextField),
+      ),
+      nilai,
+    );
+
+Future<void> _ketukTeks(WidgetTester t, String teks) async {
+  await t.ensureVisible(find.text(teks));
+  await t.pumpAndSettle();
+  await t.tap(find.text(teks));
+  await t.pump(const Duration(seconds: 1));
+}
+
+Future<void> _loginAkunMenunggu(WidgetTester t) async {
+  await t.enterText(find.byType(TextField).first, 'SDK-0004');
+  await t.enterText(find.byType(TextField).last, 'rahasia123');
+  await t.pumpAndSettle();
+  await _ketukTeks(t, 'MASUK');
+  await t.pumpAndSettle();
+  // Kembali ke atas supaya pesannya terlihat di PNG.
+  await t.ensureVisible(find.text(pesanAkunMenungguPersetujuan));
+}
+
+Future<void> _daftarTerkirim(WidgetTester t) async {
+  await _isiIsian(t, 'Nama lengkap', 'Fajar Nugroho');
+  await _isiIsian(t, 'Email', 'fajar.baru@pt-sidik.com');
+  await _isiIsian(t, 'Sandi', 'rahasia-baru-1');
+  await _isiIsian(t, 'Ulangi sandi', 'rahasia-baru-1');
+  await t.pumpAndSettle();
+  await _ketukTeks(t, 'DAFTAR');
+  await t.pumpAndSettle();
+}
 
 /// UTANG LUAPAN: kombinasi `layar|ukuran` yang SUDAH meluap sebelum gerbang ini
 /// ada. Nilainya batas luapan (px) yang diizinkan. Gerbang tidak boleh merah
@@ -227,6 +292,7 @@ Widget _bungkus(
         MockCustomerLookupService(),
       ),
       approvalServiceProvider.overrideWithValue(MockApprovalService()),
+      akunMenungguServiceProvider.overrideWithValue(MockAkunMenungguService()),
       technicianServiceProvider.overrideWithValue(MockTechnicianService()),
     ],
     child: MaterialApp(

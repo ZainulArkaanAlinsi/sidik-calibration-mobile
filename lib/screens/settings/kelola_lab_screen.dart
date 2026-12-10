@@ -16,6 +16,7 @@ import '../data_acuan/paket_alur_acuan_screen.dart';
 import '../data_acuan/widgets/hak_alur_acuan.dart';
 import '../super_admin/hak_super_admin.dart';
 import '../super_admin/pengelolaan_super_admin_screen.dart';
+import 'akun_menunggu_screen.dart';
 import 'buat_teknisi_screen.dart';
 import 'customer_list_screen.dart';
 import 'logo_organisasi_screen.dart';
@@ -81,6 +82,16 @@ class KelolaLabScreen extends ConsumerWidget {
             _Pintu(Icons.badge_outlined, l10n.teknisiTitle,
                 l10n.kelolaPenggunaSub, () => const TechnicianListScreen()),
           ],
+          // Akun daftar sendiri (pelanggan Google + karyawan lab), kontrak
+          // 5 Des 2026. Server menegakkan `role:admin`; super admin kelola
+          // di Studio (keputusan 9 Des), jadi entri ikut `disembunyikan`.
+          if (hakAdmin && !disembunyikan)
+            _Pintu(
+              Icons.how_to_reg_outlined,
+              AkunMenungguScreen.judul,
+              'Setujui atau tolak akun baru pelanggan dan karyawan lab',
+              () => const AkunMenungguScreen(),
+            ),
           if (bolehBuatTeknisi && !disembunyikan)
             _Pintu(
               Icons.person_add_alt_1_outlined,

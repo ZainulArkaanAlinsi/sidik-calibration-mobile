@@ -8,7 +8,9 @@ import '../../l10n/app_localizations.dart';
 import '../../models/notification_item.dart';
 import '../../providers/dashboard_provider.dart' show TokenHilangException;
 import '../../providers/notification_provider.dart';
+import '../../core/navigasi_global.dart' show tautanAkunMenunggu;
 import '../history/calibration_detail_screen.dart';
+import '../settings/akun_menunggu_screen.dart';
 import '../../widgets/tampil_masuk.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/skeleton.dart';
@@ -132,6 +134,11 @@ void bukaTautanNotifikasi(BuildContext context, NotifTautan? tautan) {
   final route = switch (tautan.tipe) {
     'calibration' => MaterialPageRoute<void>(
       builder: (_) => CalibrationDetailScreen(calibrationId: tautan.id),
+    ),
+    // Akun baru menunggu persetujuan → daftar "Akun menunggu". Layarnya
+    // sendiri menolak non-admin; server menegakkan perannya.
+    final t when tautanAkunMenunggu(null, t) != null => MaterialPageRoute<void>(
+      builder: (_) => const AkunMenungguScreen(),
     ),
     // `permintaan_pelanggan` / `koreksi_pelanggan` (K-50-09): fitur dicabut;
     // notifikasi lama cukup ditampilkan sebagai teks, tanpa lompat layar.
