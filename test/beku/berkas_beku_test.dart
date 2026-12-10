@@ -117,6 +117,14 @@ import 'package:flutter_test/flutter_test.dart';
 /// `test/beku/goldens/` lolos TANPA diperbarui. Rincian: addendum 28 Nov di
 /// `docs/desain-ulang/BEKU.md`. Hash sebelumnya: `e76811ee...` (lembar kerja),
 /// `2f815c59...` (input kalibrasi), `df1d6ae1...` (verifikasi sel dicek).
+/// ## Perubahan hash lewat buka-kunci: gerbang perlu-cek kamera (10 Des 2026)
+///
+/// STATUS PERSETUJUAN: EKSPLISIT dari pemilik proyek, 10 Des 2026 (owner-approved
+/// 10 Dec: camera perlu-cek gate + submit block). Centang standar dari foto masuk
+/// gerbang "perlu dicek" (`lembar_kerja_state.dart`, disimpan di draf) dan Kirim
+/// final ditahan sampai semua sel hasil kamera dikonfirmasi (`lembar_kerja_screen.dart`:
+/// jaring terakhir di `_submit` dan lompat ke sel yang belum dicek). Tampilan lembar
+/// tidak berubah; golden `test/beku/goldens/` lolos TANPA diperbarui.
 const Map<String, String> _hashBeku = {
   // ── Lembar kerja (`lib/screens/calibration/`), 17 berkas dari BEKU.md ────────
   // Hash tiga layar (lembar_kerja_screen, temperatur_indikator_gerbang_screen,
@@ -124,9 +132,9 @@ const Map<String, String> _hashBeku = {
   // pemanggil di dalam berkas); lainnya masih hash L0. `lembar_kerja_screen`
   // berubah lagi 15 Nov 2026 (foto awal "Pindai lembar kerja", lihat atas).
   'lib/screens/calibration/lembar_kerja_screen.dart':
-      'eecd0242f133185dfc910f4eae989f8bc1ed442ab6fc01a7a9c771837e9af373',
+      '4e01c713cb1de8b9cf21ca4c3e9b5f921e0989145f3de99f8ca940ff26f94a65',
   'lib/screens/calibration/lembar_kerja_state.dart':
-      '6e6005a486d13dfcc002fa339e38d0bee5c3b3054cbdf0e9ed843266c16cc093',
+      '6b1607bdbf3f637802942a3ce289e563c9e3c8daed9a5c7051006f13a3111cf2',
   'lib/screens/calibration/kinerja_lembar.dart':
       '917349ab3dd082f607678d2d526f1c5010b474d1c90c3ca4ff674d9b91b8f2ce',
   'lib/screens/calibration/grid_sensor_state.dart':
@@ -165,7 +173,7 @@ const Map<String, String> _hashBeku = {
   'lib/screens/calibration/cek_bacaan_kamera.dart':
       'e2c47872294d237f16eb70d950207754b2b4a5ad91578b9612fc237bbe100457',
   'lib/screens/calibration/verifikasi_sel_dicek.dart':
-      'ff8058617b9b9b4a4bb1fd8a00fb47e60f12bc1b32fe23fe5ad36496460673cc',
+      '4b92db572667245394d3d964d20d8ca4395e126216d0e4f883cb87e8d085681d',
   'lib/screens/calibration/widgets/tanda_cek_sel.dart':
       'b379d160f6f1a2aa6972b4423267f64027d95f30d132defcac981b2ed6df51ab',
 
