@@ -1,5 +1,6 @@
 import 'dart:io' show Platform;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Desktop dapat panel admin, HP dapat rangka lima tab.
@@ -24,6 +25,8 @@ final pakaiPanelDesktopProvider = Provider<bool>((ref) {
   //
   // Test yang emang nguji panel desktop nimpa provider ini terang-terangan:
   // `pakaiPanelDesktopProvider.overrideWithValue(true)`.
+  // Web: `dart:io` Platform nggak ada, jadi `Platform.environment` melempar.
+  if (kIsWeb) return false;
   if (Platform.environment.containsKey('FLUTTER_TEST')) return false;
 
   return Platform.isWindows || Platform.isMacOS;
