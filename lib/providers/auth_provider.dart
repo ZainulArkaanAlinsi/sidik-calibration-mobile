@@ -8,6 +8,7 @@ import '../services/auth_service.dart';
 import '../services/mock_auth_service.dart';
 import '../services/token_storage.dart';
 import 'avatar_provider.dart';
+import 'konfigurasi_provider.dart';
 import 'pendaftaran_push_provider.dart';
 import 'navigation_provider.dart';
 import 'simpanan_pelanggan_provider.dart';
@@ -15,7 +16,13 @@ import 'simpanan_pelanggan_provider.dart';
 /// `bangunkanDulu` nyala: server produksi di Render paket gratis, yang tidur
 /// sesudah ~15 menit nganggur. Lihat `ApiClient._pastikanBangun`.
 final apiClientProvider = Provider<ApiClient>(
-  (ref) => ApiClient(bangunkanDulu: true),
+  (ref) => ApiClient(
+    bangunkanDulu: true,
+    // Dibaca saat dipanggil (bukan saat dibangun): menghindari lingkaran
+    // dengan authProvider/izinProvider.
+    pengamatGagal: (status, jalur, body, token) =>
+        ref.read(penangkapGagalApiProvider).tangani(status, jalur, body, token),
+  ),
 );
 
 /// Sekarang **nembak API asli** (endpoint auth-nya udah live sejak 14 Jul).
@@ -179,6 +186,23 @@ class AuthController extends AsyncNotifier<User?> {
 
     await _buangSimpananAkun();
 
+    state = const AsyncValue.data(null);
+  }
+
+  /// Sesi dicabut/kedaluwarsa di server (401 pada permintaan bertoken, mis.
+  /// pengguna dinonaktifkan). Sama seperti [logout] tanpa memanggil server —
+  /// tokennya sudah mati. Draf lokal yang belum terkirim TIDAK disentuh:
+  /// `_buangSimpananAkun` hanya membuang salinan pelanggan & avatar lama, dan
+  /// antrean draf punya penyimpanan sendiri yang dilanjutkan saat login lagi.
+  Future<void> sesiBerakhir() async {
+    if (state.value == null) return; // sudah keluar / belum masuk: tanpa loop
+
+    // Isian lembar kerja yang belum tersimpan TIDAK dibuang di sini: layar
+    // lembar kerja menulis salinan lokal (`PenjagaDrafLokal.simpanSekarang`)
+    // saat di-dispose begitu state ini jadi null, dan itu tidak butuh token.
+    await _storage.clear();
+    ref.invalidate(selectedTabProvider);
+    await _buangSimpananAkun();
     state = const AsyncValue.data(null);
   }
 

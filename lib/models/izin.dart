@@ -29,6 +29,7 @@ class Izin {
     required this.boleh,
     this.batasan = const {},
     this.fiturNonaktif = const {},
+    this.konfigurasiVersi,
   });
 
   /// Belum tau apa-apa — semua pertanyaan dijawab pakai cadangan.
@@ -57,6 +58,11 @@ class Izin {
   /// akses: server tetap menjawab `503 fitur_dimatikan` bila tombol sampai
   /// tertekan (lihat [KodeFitur]).
   final Set<String> fiturNonaktif;
+
+  /// Stempel versi konfigurasi lab dari server (`konfigurasi_versi`): string
+  /// BURAM, hanya dibandingkan sama/beda, tidak pernah ditafsirkan. `null` =
+  /// server lama / tidak dikirim = tidak tahu (bukan "tidak berubah").
+  final String? konfigurasiVersi;
 
   /// `true` bila Super Admin mematikan fitur [kode].
   bool fiturMati(String kode) => fiturNonaktif.contains(kode);
@@ -101,6 +107,12 @@ class Izin {
         final Map<String, dynamic> m => m,
         final Map m => Map<String, dynamic>.from(m),
         _ => const {},
+      },
+      konfigurasiVersi: switch (data['konfigurasi_versi'] ??
+          json['konfigurasi_versi']) {
+        final String v when v.isNotEmpty => v,
+        final num v => '$v',
+        _ => null,
       },
       fiturNonaktif: switch (data['fitur_nonaktif']) {
         final List l => {

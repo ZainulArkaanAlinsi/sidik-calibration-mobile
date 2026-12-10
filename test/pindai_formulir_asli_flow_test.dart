@@ -112,11 +112,13 @@ void main() {
     List<Override> tambahan = const [],
     Object? galatKamera,
     WorksheetTemplate? templat,
+    bool berkasHilang = false,
   }) async {
     // Alur menghapus berkas foto setelah dibaca → salinan baru tiap jalan.
     final salinan = File(
       '${fotoSintetis.path}.${DateTime.now().microsecondsSinceEpoch}',
     )..writeAsBytesSync(fotoSintetis.readAsBytesSync());
+    if (berkasHilang) salinan.deleteSync();
     final sumber = MockSumberFoto(file: salinan, galat: galatKamera);
 
     await tester.pumpWidget(
@@ -540,6 +542,21 @@ void main() {
 
     expect(find.textContaining('Foto gagal diproses'), findsOneWidget);
     expect(find.textContaining('/data/'), findsNothing);
+    expect(isian.adaIsianDariFoto, isFalse);
+  });
+
+  testWidgets('berkas foto kamera tak terbaca: pesan, tanpa galat tak '
+      'tertangani, lembar tak berubah', (tester) async {
+    final isian = buatState();
+    await jalankan(
+      tester,
+      isian: isian,
+      mesin: _MesinPalsu(),
+      berkasHilang: true,
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(SnackBar), findsOneWidget);
     expect(isian.adaIsianDariFoto, isFalse);
   });
 }

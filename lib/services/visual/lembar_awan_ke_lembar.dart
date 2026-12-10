@@ -1,4 +1,5 @@
 import '../../models/bacaan_lembar_awan.dart';
+import '../../models/semantik_awan.dart';
 import '../../models/worksheet_template.dart';
 import '../identifikasi_lembar.dart' show identifikasiLembar;
 import '../identitas_kertas.dart';
@@ -550,6 +551,24 @@ HasilBacaAsli? bacaanAwanKeHasilAsli(
 ) {
   final selAwan = _petakanTabel(b, template);
   final isianAwan = _petakanIsian(b, template);
+  var catatanPemetaan = 0;
+
+  // Jalur SEMANTIK (`data.semantik`): sel diisi menurut kunci skema, bukan
+  // bentuk tabel. Tabel templat yang kena semantik menggantikan hasil jalur
+  // bentuk; tabel/isian yang tidak tersentuh tetap memakai jalur lama.
+  final sem = b.semantik;
+  if (sem != null && sem.adaIsi) {
+    final p = petakanSemantik(sem, template);
+    final kunciTabel = {
+      for (final s in template.selAsli)
+        if (p.tabelDisentuh.contains(s.tabelId)) s.kunci,
+    };
+    selAwan
+      ..removeWhere((k, _) => kunciTabel.contains(k))
+      ..addAll(p.sel);
+    isianAwan.addAll(p.isian);
+    catatanPemetaan = p.catatan;
+  }
   if (selAwan.isEmpty && isianAwan.isEmpty) return null;
 
   final statusIsi = <String, StatusIsiSel>{};
@@ -603,5 +622,121 @@ HasilBacaAsli? bacaanAwanKeHasilAsli(
     dicoret: dicoret,
     statusIsi: statusIsi,
     ukur: UkurPindaiAsli(durasiMs: {'awan': b.durasiMs}),
+    catatanPemetaan: catatanPemetaan,
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Jalur semantik: kunci skema -> sel templat
+// ---------------------------------------------------------------------------
+
+/// Hasil [petakanSemantik].
+typedef PetaSemantik = ({
+  Map<String, SelAwan> sel,
+  Map<String, SelAwan> isian,
+  Set<String> tabelDisentuh,
+  int catatan,
+});
+
+/// Bukti server -> sel pembaca awan. HANYA bukti bernilai yang sampai sini
+/// (`status=kosong` / tanpa `nilai` = field dibiarkan). Teks yang dituang =
+/// tulisan asli (`raw_text`), bukan double, supaya "4,0" tidak berubah bentuk;
+/// normalisasi, format, dan batas sel tetap lewat [putuskanSelAwan].
+SelAwan _selDariBukti(BuktiAwan v) =>
+    SelAwan(teks: v.teks, dicoret: v.dicoretDiganti, ragu: v.ragu);
+
+/// Peta isi lembar dari `data.semantik`.
+///
+/// Alamat sel = tabel (`key` = `tahap`) + kolom (`field_id`) + titik ukur +
+/// pengulangan. Satu sel server harus jatuh ke TEPAT SATU sel templat; kalau
+/// kosong atau lebih dari satu (tahap kembar tanpa pembeda judul, titik ukur
+/// ketik-sendiri semua 0, dua jawaban untuk satu sel) sel itu dilewati dan
+/// dihitung sebagai catatan, tidak pernah ditebak.
+PetaSemantik petakanSemantik(SemantikAwan sem, WorksheetTemplate template) {
+  final sel = <String, SelAwan>{};
+  final isian = <String, SelAwan>{};
+  final tabelDisentuh = <String>{};
+  var catatan =
+      sem.takTerpetakan.length +
+      sem.peringatan.length +
+      sem.tabel.fold<int>(0, (n, t) => n + t.peringatan.length);
+
+  final tujuan = <String, List<SelAwan>>{};
+  for (final t in sem.tabel) {
+    final calon = [
+      for (final x in template.tabel)
+        if (x.tahap == t.key) x,
+      if (!template.tabel.any((x) => x.tahap == t.key))
+        for (final x in template.tabel)
+          if (x.tabelId == t.key) x,
+    ];
+    TabelTemplate? tabel;
+    if (calon.length == 1) {
+      tabel = calon.single;
+    } else if (calon.length > 1) {
+      // Tahap kembar: hanya judul yang boleh membedakan, dan harus menang
+      // sendirian.
+      final skor = {
+        for (final x in calon)
+          x: _kata(t.judul).intersection(_kata(x.judul)).length,
+      };
+      final terbaik = skor.values.fold<int>(0, (a, b) => a > b ? a : b);
+      final menang = [
+        for (final e in skor.entries)
+          if (e.value == terbaik) e.key,
+      ];
+      if (terbaik > 0 && menang.length == 1) tabel = menang.single;
+    }
+
+    for (final c in t.sel) {
+      if (!c.bukti.bisaDiisi) continue;
+      if (tabel == null) {
+        catatan++;
+        continue;
+      }
+      final cocok = [
+        for (final s in template.selAsli)
+          if (s.tabelId == tabel.tabelId &&
+              s.fieldId == c.kolom &&
+              (c.pengulangan == 0 || s.repeatNo == c.pengulangan) &&
+              (c.titikUkur == null ||
+                  (s.titikUkur != null &&
+                      (s.titikUkur! - c.titikUkur!).abs() < 1e-6)))
+            s,
+      ];
+      if (cocok.length != 1) {
+        catatan++;
+        continue;
+      }
+      tabelDisentuh.add(tabel.tabelId);
+      tujuan
+          .putIfAbsent(cocok.single.kunci, () => [])
+          .add(_selDariBukti(c.bukti));
+    }
+  }
+  for (final e in tujuan.entries) {
+    if (e.value.length == 1) {
+      sel[e.key] = e.value.single;
+    } else {
+      // Dua jawaban untuk satu sel: tidak ada yang dipilih diam-diam.
+      catatan++;
+    }
+  }
+
+  for (final e in sem.bidang.entries) {
+    if (!e.value.bisaDiisi) continue;
+    final cocok = [
+      for (final i in template.isian)
+        if (i.kode == e.key || _ujung(i.kode) == e.key) i.kode,
+    ];
+    if (cocok.length != 1) continue; // bukan isian yang dibuka untuk pindai
+    isian[cocok.single] = _selDariBukti(e.value);
+  }
+
+  return (
+    sel: sel,
+    isian: isian,
+    tabelDisentuh: tabelDisentuh,
+    catatan: catatan,
   );
 }

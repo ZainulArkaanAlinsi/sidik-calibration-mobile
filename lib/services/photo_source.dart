@@ -165,8 +165,18 @@ class KameraAplikasiSumberFoto implements SumberFoto {
 /// Pakai `file_picker`, bukan `image_picker`: itu yang beneran punya
 /// implementasi desktop, dan udah kepakai di layar Import Excel.
 class BerkasSumberFoto implements SumberFoto {
-  const BerkasSumberFoto();
+  const BerkasSumberFoto({this.pilihBerkas, this.folderSementara});
 
+  /// Hanya untuk test: pengganti dialog pilih berkas (mengembalikan path).
+  final Future<String?> Function()? pilihBerkas;
+
+  /// Hanya untuk test: folder tujuan salinan sementara.
+  final Directory? folderSementara;
+
+  /// Alur pindai MENGHAPUS berkas foto begitu byte-nya terbaca (foto kamera =
+  /// berkas sementara). Berkas yang dipilih teknisi dari disk adalah MILIKNYA,
+  /// bukan sampah: yang dikembalikan adalah SALINAN di folder sementara,
+  /// sehingga penghapusan itu tidak pernah menyentuh aslinya.
   @override
   Future<File?> ambil({
     int? maxWidth,
@@ -174,13 +184,27 @@ class BerkasSumberFoto implements SumberFoto {
     int? imageQuality,
     double? rasioKertas,
   }) async {
-    final hasil = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: const ['jpg', 'jpeg', 'png', 'heic', 'webp'],
+    final String? path;
+    if (pilihBerkas != null) {
+      path = await pilihBerkas!();
+    } else {
+      final hasil = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: const ['jpg', 'jpeg', 'png', 'heic', 'webp'],
+      );
+      path = hasil?.files.single.path;
+    }
+    if (path == null) return null;
+
+    final asli = File(path);
+    final folder = folderSementara ?? Directory.systemTemp;
+    final nama = path.split(RegExp(r'[\\/]')).last;
+    final salinan = File(
+      '${folder.path}${Platform.pathSeparator}'
+      '$awalanBerkasKamera${DateTime.now().microsecondsSinceEpoch}-$nama',
     );
 
-    final path = hasil?.files.single.path;
-    return path == null ? null : File(path);
+    return asli.copy(salinan.path);
   }
 
   @override

@@ -60,4 +60,7 @@ extension CadanganPeran on UserRole? {
   /// saja.
   bool get hakAdmin => this?.hakAdmin ?? false;
   bool get bisaMenulis => this?.bisaInput ?? false;
+
+  /// Lihat [UserRole.dikelolaDiStudio].
+  bool get dikelolaDiStudio => this?.dikelolaDiStudio ?? false;
 }

@@ -30,19 +30,24 @@ final pembacaAwanAktifProvider = Provider<bool>(
 /// Pembaca awan siap pakai: kecilkan -> kirim -> urai. Tidak pernah melempar;
 /// `bacaan == null` = pakai ML Kit. Test menimpa provider ini.
 typedef BacaLembarAwan =
-    Future<HasilBacaAwan> Function(Uint8List jpeg, {String? petunjukAlat});
+    Future<HasilBacaAwan> Function(
+      Uint8List jpeg, {
+      String? petunjukAlat,
+      String? kodeProfil,
+    });
 
 final bacaLembarAwanProvider = Provider<BacaLembarAwan>((ref) {
   if (!ref.watch(pembacaAwanAktifProvider)) {
-    return (jpeg, {petunjukAlat}) async =>
+    return (jpeg, {petunjukAlat, kodeProfil}) async =>
         (bacaan: null, galat: const GalatPembacaAwan(JenisGalatAwan.dimatikan));
   }
   final service = ref.watch(pindaiLembarAwanServiceProvider);
 
-  return (jpeg, {petunjukAlat}) => bacaLembarAwanAman(
+  return (jpeg, {petunjukAlat, kodeProfil}) => bacaLembarAwanAman(
     service: service,
     bacaToken: () => ref.read(tokenStorageProvider).read(),
     jpeg: jpeg,
     petunjukAlat: petunjukAlat,
+    kodeProfil: kodeProfil,
   );
 });

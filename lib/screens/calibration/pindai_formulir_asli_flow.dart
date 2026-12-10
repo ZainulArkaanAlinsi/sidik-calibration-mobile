@@ -16,6 +16,7 @@ import '../../providers/sumber_foto_provider.dart';
 import '../../providers/worksheet_scan_provider.dart';
 import '../../services/aturan_formulir_asli.dart';
 import '../../services/foto_tertinggal.dart';
+import '../../services/hapus_berkas_foto.dart';
 import '../../services/foto_untuk_ocr.dart';
 import '../../services/jalankan_pindai.dart' show GagalPindai;
 import '../../services/modul_pembaca_teks.dart';
@@ -230,12 +231,15 @@ Future<int> _pindaiSekali({
     }
     if (berkas == null) return 0;
 
-    bita = await berkas.readAsBytes();
     try {
-      await berkas.delete();
-    } catch (_) {
-      // Sampah yang tak terhapus bukan alasan menolak foto.
+      bita = await berkas.readAsBytes();
+    } catch (e, st) {
+      catatGalatPindai('asli-baca-berkas', e, st);
+      await hapusBerkasFoto(berkas);
+      kabar(pesanGalatPindai(l10n, e, umum: l10n.lkPindaiGagalFoto));
+      return 0;
     }
+    await hapusBerkasFoto(berkas);
   }
 
   // ---- Jalur UTAMA: pembaca awan (keputusan pemilik 4 Des 2026) -------------
@@ -410,6 +414,7 @@ Future<HasilBacaAsli?> _bacaDariAwan({
       final r = await ref.read(bacaLembarAwanProvider)(
         bita,
         petunjukAlat: namaPendekJudul(template.judul),
+        kodeProfil: template.templateId,
       );
       awan = r.bacaan;
       // Hanya jenis galat dan durasi (tanpa teks/citra) ke catatan lokal HP.
@@ -652,14 +657,17 @@ int _terapkanHasil({
 
   // Hasil langsung di field lembar; tidak ada lembar status/review terpisah
   // (Part 12 pemilik, 4 Des 2026). Hanya satu kabar singkat jumlah isian.
+  final kabarUtama = terisi == 0
+      ? l10n.lkAsliTakAdaSel
+      : template.centang.isEmpty
+      ? l10n.lkAsliTerisi(terisi)
+      : l10n.lkAsliTerisiCentangManual(terisi);
+  // Catatan pemetaan semantik sengaja tidak ditampilkan (pemilik 9 Des 2026: foto langsung
+  // masuk lembar, tanpa kabar tambahan). Sel ragu tetap ditandai di field.
   messenger.showSnackBar(
     SnackBar(
       content: Text(
-        terisi == 0
-            ? l10n.lkAsliTakAdaSel
-            : template.centang.isEmpty
-            ? l10n.lkAsliTerisi(terisi)
-            : l10n.lkAsliTerisiCentangManual(terisi),
+        kabarUtama,
       ),
     ),
   );

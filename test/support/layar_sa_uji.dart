@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sidik_calibration/models/alat_pelanggan.dart';
 import 'package:sidik_calibration/models/anggota_pelanggan.dart';
 import 'package:sidik_calibration/models/customer.dart';
+import 'package:sidik_calibration/models/izin.dart';
 import 'package:sidik_calibration/models/pindah_alat.dart';
 import 'package:sidik_calibration/models/user.dart';
 import 'package:sidik_calibration/screens/super_admin/ganti_sandi_screen.dart';
@@ -36,6 +37,8 @@ class KeadaanSa {
     this.sesudah,
     this.menahan = false,
     this.tinggiBesar = true,
+    this.token = tokenSuperAdmin,
+    this.izin = izinSuperAdmin,
   });
 
   final String nama;
@@ -51,6 +54,12 @@ class KeadaanSa {
   /// akhirnya (dialog terbuka, galat tampil) tetap DIRENDER di ukuran uji.
   /// `false` untuk keadaan yang justru menguji posisi gulir.
   final bool tinggiBesar;
+
+  /// Peran pemegang layar. Bawaan super admin; keadaan yang hanya ada untuk
+  /// admin (setujui/tolak akun, disembunyikan untuk super admin karena sudah
+  /// di Sidik Studio) memakai [tokenAdmin] + [izinAdmin].
+  final String token;
+  final Izin izin;
 
   /// Keadaan "memuat": layanan menunda jawaban; tes menunggu sesudahnya
   /// supaya tidak ada pewaktu yang menggantung.
@@ -579,6 +588,8 @@ final List<KeadaanSa> keadaanLainSa = [
     'pengguna-dialog-setujui',
     () => const PenggunaScreen(),
     () => _lapisanPengguna(),
+    token: tokenAdmin,
+    izin: izinAdmin,
     sesudah: (t) async {
       await ketukDi(t, find.text('Setujui'));
       await t.pumpAndSettle();

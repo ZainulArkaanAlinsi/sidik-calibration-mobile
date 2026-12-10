@@ -27,6 +27,11 @@ extension HakSuperAdmin on WidgetRef {
       bolehkah(NamaIzin.penggunaBuatAdmin, cadangan: false) ||
       bolehkah(NamaIzin.penggunaUbahStatus, cadangan: false);
 
+  /// Pengelolaan yang dipindah ke Sidik Studio: disembunyikan untuk super
+  /// admin di semua pintu aplikasi lab (admin & teknisi tidak berubah).
+  bool get dikelolaDiStudio =>
+      watch(authProvider).value?.role.dikelolaDiStudio ?? false;
+
   bool get bolehLihatPengguna =>
       bolehkah(NamaIzin.penggunaKelola, cadangan: _hakAdmin);
   bool get bolehBuatAdmin =>
@@ -36,6 +41,7 @@ extension HakSuperAdmin on WidgetRef {
   bool get bolehUbahStatusPengguna =>
       bolehkah(NamaIzin.penggunaUbahStatus, cadangan: false);
   bool get bolehSetujuiPengguna =>
+      !dikelolaDiStudio &&
       bolehkah(NamaIzin.penggunaSetujui, cadangan: _hakAdmin);
 
   bool get bolehLihatAnggota =>

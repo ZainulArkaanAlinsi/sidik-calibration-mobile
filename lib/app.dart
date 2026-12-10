@@ -6,6 +6,7 @@ import 'core/pengamat_rute.dart';
 import 'core/theme/app_theme.dart';
 import 'l10n/app_localizations.dart';
 import 'providers/kabar_masuk_provider.dart';
+import 'providers/konfigurasi_provider.dart';
 import 'providers/draf_lokal_provider.dart';
 import 'providers/locale_provider.dart';
 import 'providers/pendaftaran_push_provider.dart';
@@ -54,6 +55,8 @@ class SidikApp extends ConsumerWidget {
     // dilanjutkan dari latar, atau sesudah login, bukan cuma waktu layar
     // lembar kerja kebetulan terbuka.
     ref.watch(sinkronDrafLokalProvider);
+    // Cek versi konfigurasi lab saat app dibuka / kembali ke layar depan.
+    ref.watch(konfigurasiSyncProvider);
 
     return MaterialApp(
       // Dipakai buat mbuka layar tujuan waktu notifikasi sistem diketuk —

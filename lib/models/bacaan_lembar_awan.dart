@@ -1,3 +1,5 @@
+import 'semantik_awan.dart';
+
 /// Hasil baca SATU foto lembar kerja oleh pembaca awan server
 /// (`POST /v1/pindai-lembar`, server meneruskan ke Gemini; keputusan pemilik
 /// 4 Des 2026). Bentuknya struktur, bukan koordinat: identitas, lalu tabel
@@ -17,6 +19,7 @@ class BacaanLembarAwan {
     this.tabel = const [],
     this.model = '',
     this.durasiMs = 0,
+    this.semantik,
   });
 
   /// Nama alat yang tertulis di kepala kertas ("BATH"), atau `null`.
@@ -31,6 +34,10 @@ class BacaanLembarAwan {
   /// Model yang dipakai server (catatan saja).
   final String model;
   final int durasiMs;
+
+  /// Lapisan pemetaan menurut kunci skema (`data.semantik`), atau `null` =
+  /// jalur lama (bentuk tabel + ML Kit) tidak berubah.
+  final SemantikAwan? semantik;
 
   factory BacaanLembarAwan.fromJson(Map<String, dynamic> json) {
     final data = json['data'] is Map<String, dynamic>
@@ -52,6 +59,7 @@ class BacaanLembarAwan {
       durasiMs: data['durasi_ms'] is num
           ? (data['durasi_ms'] as num).toInt()
           : 0,
+      semantik: SemantikAwan.dari(data['semantik']),
     );
   }
 }

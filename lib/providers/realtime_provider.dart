@@ -9,6 +9,7 @@ import 'auth_provider.dart';
 import 'dashboard_provider.dart';
 import 'history_provider.dart';
 import 'jatuh_tempo_provider.dart';
+import 'konfigurasi_provider.dart';
 import 'notifikasi_perangkat_provider.dart';
 import 'notification_provider.dart';
 import 'pengendalian_provider.dart';
@@ -64,6 +65,9 @@ final realtimeSyncProvider = Provider<void>((ref) {
 
       _tangani(ref, const DataBerubah(jenis: jenisTarikBerkala, aksi: 'tarik'));
       _tangani(ref, const NotifikasiMasuk());
+      // Versi konfigurasi lab ikut diperiksa di tick yang sama (tanpa timer
+      // baru); jeda/debounce diatur PemantauKonfigurasi.
+      unawaited(ref.read(pemantauKonfigurasiProvider).periksa());
     });
     ref.onDispose(timer.cancel);
   }

@@ -169,6 +169,10 @@ class _DesktopShellState extends ConsumerState<DesktopShell> {
 
     final ringkas = ref.watch(dashboardProvider).value;
 
+    // Pengelolaan yang sudah ada di Sidik Studio disembunyikan untuk super
+    // admin (keputusan 9 Des 2026); satu predikat: `UserRole.dikelolaDiStudio`.
+    final disembunyikan = peran.dikelolaDiStudio;
+
     final bolehSetujui = ref.bolehkah(
       NamaIzin.kalibrasiSetujui,
       cadangan: peran.hakAdmin,
@@ -179,30 +183,24 @@ class _DesktopShellState extends ConsumerState<DesktopShell> {
     // nggak pernah dijawab server dia selalu jatuh ke `hakAdmin` dan keempatnya
     // kebetulan bener — tapi begitu namanya jadi izin NYATA, satu rute pindah
     // blok bikin tiga menu admin-only nyala buat orang yang bakal kena 403.
-    final bolehStandar = ref.bolehkah(
-      NamaIzin.standarKelola,
-      cadangan: peran.hakAdmin,
-    );
-    final bolehPelanggan = ref.bolehkah(
-      NamaIzin.pelangganKelola,
-      cadangan: peran.hakAdmin,
-    );
-    final bolehRuangan = ref.bolehkah(
-      NamaIzin.ruanganKelola,
-      cadangan: peran.hakAdmin,
-    );
-    final bolehMetode = ref.bolehkah(
-      NamaIzin.metodeKelola,
-      cadangan: peran.hakAdmin,
-    );
-    final bolehTeknisi = ref.bolehkah(
-      NamaIzin.teknisiKelola,
-      cadangan: peran.hakAdmin,
-    );
-    final bolehImpor = ref.bolehkah(
-      NamaIzin.imporExcel,
-      cadangan: peran.hakAdmin,
-    );
+    final bolehStandar =
+        !disembunyikan &&
+        ref.bolehkah(NamaIzin.standarKelola, cadangan: peran.hakAdmin);
+    final bolehPelanggan =
+        !disembunyikan &&
+        ref.bolehkah(NamaIzin.pelangganKelola, cadangan: peran.hakAdmin);
+    final bolehRuangan =
+        !disembunyikan &&
+        ref.bolehkah(NamaIzin.ruanganKelola, cadangan: peran.hakAdmin);
+    final bolehMetode =
+        !disembunyikan &&
+        ref.bolehkah(NamaIzin.metodeKelola, cadangan: peran.hakAdmin);
+    final bolehTeknisi =
+        !disembunyikan &&
+        ref.bolehkah(NamaIzin.teknisiKelola, cadangan: peran.hakAdmin);
+    final bolehImpor =
+        !disembunyikan &&
+        ref.bolehkah(NamaIzin.imporExcel, cadangan: peran.hakAdmin);
     final bolehOrganisasi = ref.bolehkah(
       NamaIzin.organisasiUbah,
       cadangan: peran.hakAdmin,
@@ -222,9 +220,11 @@ class _DesktopShellState extends ConsumerState<DesktopShell> {
     // Server belum punya izin `audit.*`; `/audit-logs` satu grup `role:admin`
     // dengan `/users`, jadi nebeng `pengguna.kelola` (lihat `AuditLogScreen`).
     final bolehAudit = bolehAkun;
+    // Rumus nebeng `pengguna.kelola`, tapi ikut disembunyikan untuk super admin.
+    final bolehRumus = bolehAkun && !disembunyikan;
     // Alur versi data acuan: izin TULIS dari server saja (cadangan false).
     // Menu jelajah Data Acuan tetap tidak ada di sini (Sidik Studio).
-    final bolehAlurAcuan = bolehBukaAlurAcuan(ref);
+    final bolehAlurAcuan = !disembunyikan && bolehBukaAlurAcuan(ref);
 
     // Menu kerja harian SAMA PERSIS dengan menu HP (`main_shell.dart`,
     // `_MenuUtama`) per peran. Sebelum ini desktop sama sekali tidak memuat
@@ -315,7 +315,7 @@ class _DesktopShellState extends ConsumerState<DesktopShell> {
       ),
       if (bolehPelanggan ||
           bolehStandar ||
-          bolehAkun ||
+          bolehRumus ||
           bolehRuangan ||
           bolehMetode ||
           bolehTeknisi)
@@ -351,7 +351,7 @@ class _DesktopShellState extends ConsumerState<DesktopShell> {
             // Rumus nebeng `pengguna.kelola`: dia layar pengaturan lab yang
             // PETA server belum punya entri sendirinya. Sisanya pakai izinnya
             // masing-masing.
-            if (bolehAkun)
+            if (bolehRumus)
               _Menu(
                 id: 'rumus',
                 ikon: Icons.functions_outlined,
