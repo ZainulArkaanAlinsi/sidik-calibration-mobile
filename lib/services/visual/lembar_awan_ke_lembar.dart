@@ -341,12 +341,62 @@ bool _barisJudulBagian(List<SelAwan> b) =>
     ];
   }
 
+  // Kertas mencetak LEBIH banyak baris daripada yang diatur untuk alat ini
+  // (formulir oven/bath: 15 baris "No. TC", templat alat 9 Termokopel +
+  // Indikator + Suhu Ruang). Hitungan baris tidak lagi sama, tetapi label
+  // tercetak di kolom paling kiri masih bisa menjodohkan tiap baris templat
+  // dengan SATU baris foto; baris foto tanpa padanan dilepas. Tanpa jodoh
+  // lengkap dan tunggal, tabel tetap tidak diisi (tidak pernah ditebak).
+  if (baris.length > grid.length && kolomLabel.isNotEmpty) {
+    final jodoh = _jodohkanBarisDenganLabel(
+      baris,
+      kolomLabel.reduce((a, b) => a < b ? a : b),
+      grid,
+      tabel,
+    );
+    if (jodoh != null) baris = jodoh;
+  }
+
   if (baris.length != grid.length) return null;
   for (final g in grid) {
     if (g.length != kolom.length) return null;
   }
 
   return (kolom: kolom, baris: baris);
+}
+
+/// Baris foto yang menjodohi tiap baris [grid] lewat label di kolom [jLabel]
+/// (urutan = urutan [grid]), atau `null` bila ada baris templat tanpa jodoh
+/// atau dengan lebih dari satu jodoh. Label foto sama dengan label templat
+/// ("Indikator"), atau berupa nomor yang sama dengan nomor di ujung label
+/// templat ("3" = "Termokopel 3").
+List<List<SelAwan>>? _jodohkanBarisDenganLabel(
+  List<List<SelAwan>> baris,
+  int jLabel,
+  List<List<SelTemplateAsli>> grid,
+  List<TabelTemplate> tabel,
+) {
+  final labelTemplat = {
+    for (final t in tabel)
+      for (final b in t.baris) b.barisKe: _norm(b.label),
+  };
+  final hasil = <List<SelAwan>>[];
+  for (final g in grid) {
+    final q = labelTemplat[g.first.barisKe];
+    if (q == null || q.isEmpty) return null;
+    final cocok = [
+      for (final b in baris)
+        if (jLabel < b.length && b[jLabel].teks != null)
+          if (_norm(b[jLabel].teks!) == q ||
+              (RegExp(r'^\d+$').hasMatch(b[jLabel].teks!.trim()) &&
+                  q.endsWith(' ${b[jLabel].teks!.trim()}')))
+            b,
+    ];
+    if (cocok.length != 1) return null;
+    hasil.add(cocok.single);
+  }
+
+  return hasil;
 }
 
 Set<String> _kata(String? s) => {
@@ -511,7 +561,7 @@ Map<String, SelAwan> _petakanIsian(
     final l = i.label.toLowerCase();
     final keluarga = RegExp(r'suhu|temp').hasMatch(l)
         ? 'suhu_'
-        : RegExp(r'kelembab|humid|\brh\b').hasMatch(l)
+        : RegExp(r'kelemba[bp]|humid|\brh\b').hasMatch(l)
         ? 'kelembaban_'
         : RegExp(r'tekanan|press').hasMatch(l)
         ? 'tekanan_'
@@ -522,6 +572,33 @@ Map<String, SelAwan> _petakanIsian(
         : RegExp(r'akhir|end|after|selesai').hasMatch(l)
         ? 'akhir'
         : null;
+    // Satu baris kertas memuat dua nilai ("awal 23.5 akhir 24.1 °C"): tiap
+    // kode isian mengambil bagiannya sendiri.
+    if (fase == null && i.nilai != null) {
+      final bagian = {
+        for (final f in const ['awal', 'akhir'])
+          f: RegExp(
+            '$f\\s*[:=]?\\s*(-?\\d+(?:[.,]\\d+)?)',
+            caseSensitive: false,
+          ).firstMatch(i.nilai!)?.group(1),
+      };
+      if (bagian['awal'] != null && bagian['akhir'] != null) {
+        for (final c in template.isian) {
+          final u = _ujung(c.kode);
+          final f = u.startsWith(keluarga)
+              ? (u.contains('awal')
+                    ? 'awal'
+                    : u.contains('akhir')
+                    ? 'akhir'
+                    : null)
+              : null;
+          if (f != null && !hasil.containsKey(c.kode)) {
+            hasil[c.kode] = SelAwan(teks: bagian[f], ragu: i.ragu);
+          }
+        }
+        continue;
+      }
+    }
     final cocok = [
       for (final s in template.isian)
         if (_ujung(s.kode).startsWith(keluarga) &&
