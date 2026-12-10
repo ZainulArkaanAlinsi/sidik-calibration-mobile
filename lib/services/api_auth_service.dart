@@ -29,7 +29,27 @@ class ApiAuthService implements AuthService {
     );
   }
 
-  // Nggak ada `register()` — lihat `auth_service.dart`.
+  @override
+  Future<void> daftar({
+    required String name,
+    required String email,
+    required String password,
+    String? employeeId,
+    String? departemen,
+  }) async {
+    String? isi(String? s) => s == null || s.trim().isEmpty ? null : s.trim();
+    await _api.post(
+      '/daftar',
+      body: {
+        'name': name.trim(),
+        'email': email.trim(),
+        'password': password,
+        'password_confirmation': password,
+        'employee_id': ?isi(employeeId),
+        'departemen': ?isi(departemen),
+      },
+    );
+  }
 
   @override
   Future<void> requestPasswordReset(String email) async {
@@ -39,13 +59,15 @@ class ApiAuthService implements AuthService {
   @override
   Future<void> resetPassword({
     required String email,
+    required String token,
     required String newPassword,
   }) async {
-    // Di backend asli, endpoint ini butuh token dari email + konfirmasi
-    // password. Bentuk pastinya nunggu `docs/kontrak-api.md` difinalin.
+    // `ResetPasswordRequest` API: token + email wajib, password min 8,
+    // password_confirmation dicek bila dikirim.
     await _api.post(
       '/reset-password',
       body: {
+        'token': token.trim(),
         'email': email.trim(),
         'password': newPassword,
         'password_confirmation': newPassword,
