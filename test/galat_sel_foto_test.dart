@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sidik_calibration/screens/calibration/galat_sel_foto.dart';
+import 'package:sidik_calibration/services/galat_sel_foto.dart';
 import 'package:sidik_calibration/services/auth_service.dart';
 
 void main() {

@@ -53,7 +53,7 @@ import '../../widgets/label_standar.dart';
 import '../../widgets/sidik_loader.dart';
 import '../../widgets/tampil_masuk.dart';
 import 'kinerja_lembar.dart';
-import 'galat_sel_foto.dart';
+import '../../services/galat_sel_foto.dart';
 import 'lembar_kerja_state.dart';
 import 'penjaga_draf_lokal.dart';
 import 'verifikasi_sel_dicek.dart';

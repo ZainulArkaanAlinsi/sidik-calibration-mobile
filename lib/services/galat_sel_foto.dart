@@ -1,4 +1,4 @@
-import '../../services/auth_service.dart';
+import 'auth_service.dart';
 
 /// Kode galat server untuk gerbang "Tahan sampai dicek" di sisi API
 /// (`422 sel_foto_belum_dicek`, docs/kontrak-api.md bagian Kalibrasi).
