@@ -16,6 +16,7 @@ class BacaanLembarAwan {
     this.namaAlat,
     this.judul,
     this.identitas = const [],
+    this.centang = const [],
     this.tabel = const [],
     this.model = '',
     this.durasiMs = 0,
@@ -29,6 +30,9 @@ class BacaanLembarAwan {
   final String? judul;
 
   final List<IdentitasAwan> identitas;
+
+  /// Kotak centang tercetak (standar yang dipakai, dst.) dengan tandanya.
+  final List<CentangAwan> centang;
   final List<TabelAwan> tabel;
 
   /// Model yang dipakai server (catatan saja).
@@ -51,6 +55,10 @@ class BacaanLembarAwan {
         for (final e in _daftar(data['identitas']))
           if (e is Map<String, dynamic>) IdentitasAwan.fromJson(e),
       ],
+      centang: [
+        for (final e in _daftar(data['centang']))
+          if (e is Map<String, dynamic>) CentangAwan.fromJson(e),
+      ],
       tabel: [
         for (final e in _daftar(data['tabel']))
           if (e is Map<String, dynamic>) TabelAwan.fromJson(e),
@@ -62,6 +70,27 @@ class BacaanLembarAwan {
       semantik: SemantikAwan.dari(data['semantik']),
     );
   }
+}
+
+/// Satu kotak centang tercetak. [dicentang] `true` = ada tanda di kotak,
+/// `false` = kotak kosong, `null` = tidak jelas. Hanya `true` TANPA [ragu]
+/// yang boleh dipakai mencentang sesuatu di lembar.
+class CentangAwan {
+  const CentangAwan({
+    required this.label,
+    this.dicentang,
+    this.ragu = false,
+  });
+
+  final String label;
+  final bool? dicentang;
+  final bool ragu;
+
+  factory CentangAwan.fromJson(Map<String, dynamic> json) => CentangAwan(
+    label: _teks(json['label']) ?? '',
+    dicentang: json['dicentang'] is bool ? json['dicentang'] as bool : null,
+    ragu: json['ragu'] == true,
+  );
 }
 
 /// Satu baris identitas ("Merk" : "Memmert").

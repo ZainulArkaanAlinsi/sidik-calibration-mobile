@@ -864,6 +864,7 @@ IdentitasKertas identitasDariLabel(
 }) {
   final nilai = <_Bidang, String>{};
   var sesudahPemilik = false;
+  var namaUmumDilihat = 0;
 
   for (final p in pasangan) {
     final norm = _normalLabel(p.label);
@@ -878,7 +879,13 @@ IdentitasKertas identitasDariLabel(
     if (bidang == _Bidang.pemilik || norm == 'owner') sesudahPemilik = true;
     if (bidang == null) continue;
     if (bidang == _Bidang.namaUmum) {
-      bidang = sesudahPemilik ? _Bidang.pemilik : _Bidang.namaAlat;
+      // Kertas yang hanya mencetak judul bagian ("EQUIPMENT" / "OWNER") dan dua
+      // baris "1. Name": yang pertama nama alat, yang kedua pemilik. Tanpa ini
+      // nama pemilik jatuh ke `namaAlat` lagi dan hilang (putIfAbsent).
+      bidang = sesudahPemilik || namaUmumDilihat > 0 || nilai.containsKey(_Bidang.namaAlat)
+          ? _Bidang.pemilik
+          : _Bidang.namaAlat;
+      namaUmumDilihat++;
     }
 
     var t = (p.nilai ?? '').replaceAll(RegExp(r'\s+'), ' ').trim();

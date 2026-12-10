@@ -1,0 +1,219 @@
+import '../../models/bacaan_lembar_awan.dart';
+import '../../models/lembar_kerja.dart';
+import '../calibration/lembar_kerja_state.dart';
+
+/// Isian lembar di LUAR tabel yang ikut terbaca dari foto: bidang identitas /
+/// spesifikasi (range, resolusi, ...) menurut KUNCI field profil, dan kotak
+/// centang standar. Semuanya USULAN dan hanya menyentuh kotak yang masih
+/// kosong (nilai teknisi tidak pernah ditimpa); yang tidak punya tempat di
+/// lembar ini dilewati. Dipisah dari `lembar_kerja_state.dart` (beku): hanya
+/// memakai anggota publiknya.
+extension TambahanFotoIsian on LembarKerjaState {
+  /// Tuang bidang di luar tabel ke kotak teks lembar. Dua sumber, urutan ini:
+  ///  1. `data.semantik.bidang` (server memetakan ke kunci field profil);
+  ///  2. label identitas -> field "range"/"resolusi" bila lembar ini punya
+  ///     TEPAT SATU kotak untuk maksud itu (dua rentang = tidak ditebak).
+  ///
+  /// Mengembalikan jumlah kotak yang terisi.
+  int terapkanBidangAwan(BacaanLembarAwan b) {
+    var terisi = 0;
+    final tipe = _tipeField();
+
+    bool isi(String kode, String nilai) {
+      final kotak = teks[kode];
+      final v = nilai.trim();
+      if (kotak == null || v.isEmpty) return false;
+      if (kotak.text.trim().isNotEmpty) return false;
+      final t = tipe[kode];
+      // Kotak angka hanya menerima tulisan yang memang satu angka.
+      if (t == TipeField.angka && !_satuAngka.hasMatch(v)) return false;
+      if (t != TipeField.teks &&
+          t != TipeField.teksPanjang &&
+          t != TipeField.angka) {
+        return false;
+      }
+      kotak.text = v;
+      isianDariFoto.add(kode);
+      cekIsian.tandai(kode, kotak.text);
+      terisi++;
+
+      return true;
+    }
+
+    final sem = b.semantik;
+    if (sem != null) {
+      for (final e in sem.bidang.entries) {
+        final v = e.value;
+        if (!v.bisaDiisi || v.teks == null) continue;
+        isi(e.key, v.teks!);
+      }
+    }
+
+    // Cadangan lewat label tercetak (juga bila semantik gagal / timeout).
+    for (final i in b.identitas) {
+      final nilai = i.nilai;
+      if (nilai == null) continue;
+      final l = i.label.toLowerCase();
+      final maksud = _labelRange.hasMatch(l)
+          ? _Maksud.range
+          : _labelResolusi.hasMatch(l)
+          ? _Maksud.resolusi
+          : null;
+      if (maksud == null) continue;
+      final calon = [
+        for (final k in teks.keys)
+          if (_cocokMaksud(k, maksud)) k,
+      ];
+      // Tepat satu kotak yang kosong; lebih dari satu = ambigu, dibiarkan.
+      if (calon.length != 1) continue;
+      isi(calon.single, nilai);
+    }
+
+    if (terisi > 0) {
+      adaIsianDariFoto = true;
+      revisiCek.value++;
+    }
+
+    return terisi;
+  }
+
+  /// Centang standar: tiap kotak yang TERCENTANG jelas (tanpa ragu) dicocokkan
+  /// ke baris standar lembar lewat kemiripan label tercetak; hanya baris yang
+  /// sudah terdaftar di master (punya `standard_id`) bisa dicentang. Kotak
+  /// kosong / tidak jelas tidak menyentuh apa pun (centang lama tidak dilepas).
+  ///
+  /// Mengembalikan jumlah centang yang dipasang.
+  int terapkanCentangAwan(List<CentangAwan> centang) {
+    var terpasang = 0;
+    final dipakai = <int>{};
+
+    for (final bagian in bentuk.bagian) {
+      if (bagian.baris.isEmpty) continue;
+      final baris = bagian.baris;
+      for (final c in centang) {
+        if (c.dicentang != true || c.ragu) continue;
+        final k = _kataLabel(c.label);
+        if (k.isEmpty) continue;
+        var terbaik = -1;
+        var skorTerbaik = 0.0;
+        var kembar = false;
+        for (var i = 0; i < baris.length; i++) {
+          final r = baris[i];
+          final skor = [
+            _kemiripan(k, _kataLabel(r.label)),
+            _kemiripan(k, _kataLabel(r.labelCetak ?? '')),
+            _kemiripan(k, _kataLabel(r.serialNumber ?? '')),
+          ].reduce((a, b) => a > b ? a : b);
+          if (skor > skorTerbaik) {
+            skorTerbaik = skor;
+            terbaik = i;
+            kembar = false;
+          } else if (skor == skorTerbaik && skor > 0) {
+            kembar = true;
+          }
+        }
+        if (terbaik < 0 || kembar || skorTerbaik < 0.34) {
+          // Tanpa kemiripan kata: nomor urut tercetak ("3. Filter Std. ...")
+          // = baris ke-3 daftar standar lembar (urutan kertas = urutan baris).
+          final n = _nomorUrut.firstMatch(c.label.trim());
+          final urut = n == null ? null : int.tryParse(n.group(1)!);
+          if (urut == null ||
+              urut < 1 ||
+              urut > baris.length ||
+              skorTerbaik > 0) {
+            continue;
+          }
+          terbaik = urut - 1;
+        }
+        final id = baris[terbaik].standardId;
+        if (id == null || dipakai.contains(id)) continue;
+        final u = usage(id);
+        if (u.dipakai) {
+          dipakai.add(id);
+          continue;
+        }
+        u.dipakai = true;
+        dipakai.add(id);
+        terpasang++;
+      }
+    }
+
+    if (terpasang > 0) {
+      adaIsianDariFoto = true;
+      revisiCek.value++;
+    }
+
+    return terpasang;
+  }
+
+  Map<String, TipeField> _tipeField() => {
+    for (final bagian in bentuk.bagian)
+      for (final f in bagian.field) f.kode: f.tipe,
+  };
+}
+
+enum _Maksud { range, resolusi }
+
+final _nomorUrut = RegExp(r'^(\d{1,2})\s*[.)]');
+
+final _satuAngka = RegExp(r'^[+-]?\d+(?:[.,]\d+)?$');
+
+final _labelRange = RegExp(
+  r'\b(range|rentang|measuring|capacity|kapasitas)\b',
+  caseSensitive: false,
+);
+final _labelResolusi = RegExp(
+  r'(resolu|sensitiv|readab|division|skala)',
+  caseSensitive: false,
+);
+
+bool _cocokMaksud(String kode, _Maksud m) {
+  final ujung = (kode.contains('.') ? kode.split('.').last : kode)
+      .toLowerCase();
+  if (ujung.contains('satuan') ||
+      ujung.contains('unit') ||
+      ujung.contains('varian')) {
+    return false;
+  }
+
+  return switch (m) {
+    _Maksud.range => ujung.contains('rentang') || ujung.contains('range'),
+    _Maksud.resolusi => ujung.contains('resolusi') || ujung.contains('resolution'),
+  };
+}
+
+/// Kata bermakna dari label standar (huruf kecil, tanpa nomor urut / tanda
+/// baca; kata < 3 huruf dan kata umum dibuang).
+Set<String> _kataLabel(String s) {
+  const umum = {'filter', 'std', 'standard', 'standar', 'used', 'the', 'dan'};
+  final bersih = s
+      .toLowerCase()
+      .replaceFirst(_nomorUrut, '')
+      .replaceAll(RegExp(r'[^a-z0-9]+'), ' ')
+      .trim();
+
+  // Angka pendek ("4", "10" di "Buffer 4") membedakan baris yang namanya sama.
+  return {
+    for (final w in bersih.split(' '))
+      if ((w.length >= 3 || RegExp(r'^\d+$').hasMatch(w)) && !umum.contains(w))
+        w,
+  };
+}
+
+/// Kemiripan dua himpunan kata: kata sama, atau salah satu awalan kata lain
+/// (>= 4 huruf), dibagi ukuran himpunan terkecil.
+double _kemiripan(Set<String> a, Set<String> b) {
+  if (a.isEmpty || b.isEmpty) return 0;
+  var cocok = 0;
+  for (final x in a) {
+    final ada = b.any(
+      (y) =>
+          x == y ||
+          (x.length >= 4 && y.startsWith(x)) ||
+          (y.length >= 4 && x.startsWith(y)),
+    );
+    if (ada) cocok++;
+  }
+
+  return cocok / (a.length < b.length ? a.length : b.length);
+}
