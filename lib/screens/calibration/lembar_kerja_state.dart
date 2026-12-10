@@ -5231,14 +5231,31 @@ class LembarKerjaState {
     // 2. Sel tabel biasa.
     for (final kunci in selKamera) {
       final bagian = kunci.split('|');
-      if (bagian.length != 4) continue;
+      final kunciPeta = bagian.length == 4 ? double.tryParse(bagian[0]) : null;
+      final index = bagian.length == 4 ? int.tryParse(bagian[3]) : null;
+      final state = kunciPeta == null ? null : titik[kunciPeta];
 
-      final kunciPeta = double.tryParse(bagian[0]);
-      final index = int.tryParse(bagian[3]);
-      if (kunciPeta == null || index == null) continue;
-
-      final state = titik[kunciPeta];
-      if (state == null) continue;
+      // Sel yatim: ditandai dari foto, tapi titik petanya sudah tidak ada
+      // (titik dihapus/digeser) atau kuncinya tidak terbaca. TIDAK boleh
+      // dibuang diam-diam: tanpa isi yang bisa dibandingkan, statusnya
+      // "perlu dicek" sampai teknisi menekan konfirmasi eksplisit. Masuk
+      // `perlu_cek` di payload, jadi server juga menahannya (`tanpa_titik`).
+      if (state == null || kunciPeta == null || index == null) {
+        final unik = '$_awalanTabel$kunci';
+        hasil.add(
+          SelCek(
+            kunci: unik,
+            jenis: JenisSelCek.tabel,
+            judul: bagian.take(3).join(' · '),
+            teks: '',
+            status: cekTabel.sudahDikonfirmasi(kunci)
+                ? StatusCekSel.sudahDicek
+                : StatusCekSel.perluCek,
+            sasaranLompat: kodeLompatCek(unik),
+          ),
+        );
+        continue;
+      }
 
       final isi = state.teksKotakJikaAda(bagian[1], bagian[2], index) ?? '';
       final status = cekTabel.status(kunci, ditandai: true, teks: isi);
@@ -6146,6 +6163,8 @@ class LembarKerjaState {
       // di server. Tanpa kunci ini, draft setengah jadi ditolak 422 karena
       // `set_point` & tanggal kalibrasi belum keisi.
       if (draft) 'status': 'draft',
+      // Gerbang "Tahan sampai dicek" di server (422 sel_foto_belum_dicek).
+      'cek_bacaan': ?ringkasanCekBacaan(),
       if (tanggalKalibrasi != null)
         'tanggal_kalibrasi': tanggalKalibrasi.toIso8601String().substring(
           0,

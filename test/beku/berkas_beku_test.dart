@@ -125,6 +125,18 @@ import 'package:flutter_test/flutter_test.dart';
 /// final ditahan sampai semua sel hasil kamera dikonfirmasi (`lembar_kerja_screen.dart`:
 /// jaring terakhir di `_submit` dan lompat ke sel yang belum dicek). Tampilan lembar
 /// tidak berubah; golden `test/beku/goldens/` lolos TANPA diperbarui.
+///
+/// ## Perubahan hash lewat buka-kunci: server ikut menahan kirim (11 Des 2026)
+///
+/// STATUS PERSETUJUAN: pemilik proyek memutuskan "Tahan sampai dicek" (gerbang
+/// perlu-cek kamera, disetujui 10 Des 2026) dan kini ditegakkan juga di server
+/// (API `422 sel_foto_belum_dicek`). `lembar_kerja_screen.dart`: pesan ramah +
+/// lompat ke sel yang belum dicek untuk 422 itu. `lembar_kerja_state.dart`: sel
+/// foto yatim (titik peta hilang / kunci rusak) tetap masuk daftar cek dan
+/// `perlu_cek`, dan simpan Autoklaf mengirim `cek_bacaan`. Tampilan tidak
+/// berubah; golden TIDAK diperbarui. Logika baca galat ada di
+/// `lib/services/galat_sel_foto.dart` (di luar folder beku). Hash sebelumnya:
+/// `4e01c713...` (lembar kerja), `6b1607bd...` (state).
 const Map<String, String> _hashBeku = {
   // ── Lembar kerja (`lib/screens/calibration/`), 17 berkas dari BEKU.md ────────
   // Hash tiga layar (lembar_kerja_screen, temperatur_indikator_gerbang_screen,
@@ -132,9 +144,9 @@ const Map<String, String> _hashBeku = {
   // pemanggil di dalam berkas); lainnya masih hash L0. `lembar_kerja_screen`
   // berubah lagi 15 Nov 2026 (foto awal "Pindai lembar kerja", lihat atas).
   'lib/screens/calibration/lembar_kerja_screen.dart':
-      '4e01c713cb1de8b9cf21ca4c3e9b5f921e0989145f3de99f8ca940ff26f94a65',
+      '7a479ed7b0246c030155377229391d1aa39c9c3e0fe3403041f1ca8a711288bb',
   'lib/screens/calibration/lembar_kerja_state.dart':
-      '6b1607bdbf3f637802942a3ce289e563c9e3c8daed9a5c7051006f13a3111cf2',
+      '3d1d0439f2995ff5fa877366f51c786a1e5f65b9109d111916ed6231fdf4ad1b',
   'lib/screens/calibration/kinerja_lembar.dart':
       '917349ab3dd082f607678d2d526f1c5010b474d1c90c3ca4ff674d9b91b8f2ce',
   'lib/screens/calibration/grid_sensor_state.dart':
