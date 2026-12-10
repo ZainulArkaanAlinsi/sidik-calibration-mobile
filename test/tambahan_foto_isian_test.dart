@@ -17,6 +17,30 @@ LembarKerjaState _isian() => LembarKerjaState(
 
 void main() {
   group('terapkanCentangAwan', () {
+    test('perlu-cek centang foto bertahan lewat salinan lokal (draf)', () {
+      final i = _isian();
+      i.terapkanCentangAwan(const [
+        CentangAwan(label: '1. pH Buffer Solutions 4', dicentang: true),
+      ]);
+      final kunci = i
+          .daftarSelCek()
+          .where((c) => c.kunci.startsWith('isian|standar|'))
+          .map((c) => c.kunci)
+          .toList();
+      expect(kunci, isNotEmpty);
+
+      final salinan = i.salinanLokal();
+      final b = _isian();
+      b.pulihkanSalinanLokal(salinan);
+
+      final sesudah = b
+          .daftarSelCek()
+          .where((c) => c.kunci.startsWith('isian|standar|'))
+          .toList();
+      expect(sesudah.map((c) => c.kunci), kunci);
+      expect(sesudah.every((c) => c.status == StatusCekSel.perluCek), isTrue);
+    });
+
     test('mencentang hanya kotak jelas (tanpa ragu) yang cocok satu baris', () {
       final i = _isian();
 

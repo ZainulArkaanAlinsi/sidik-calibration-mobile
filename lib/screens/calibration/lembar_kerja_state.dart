@@ -6406,6 +6406,7 @@ class LembarKerjaState {
         'isian': cekIsian.toJson(),
         'isian_dari_foto': [...isianDariFoto],
         'sel_kamera': [...selKamera],
+        'centang_dari_foto': [...centangDariFoto],
       },
       'bacaan_mesin_sel': {
         for (final e in bacaanMesinSel.entries) e.key: bacaan(e.value),
@@ -6654,6 +6655,12 @@ class LembarKerjaState {
       ..clear()
       ..addAll([
         for (final k in (cekMap['isian_dari_foto'] as List? ?? [])) '$k',
+      ]);
+    centangDariFoto
+      ..clear()
+      ..addAll([
+        for (final k in (cekMap['centang_dari_foto'] as List? ?? []))
+          ?int.tryParse('$k'),
       ]);
     selKamera.clear();
     if (cekMap['sel_kamera'] case final List<dynamic> daftar) {
