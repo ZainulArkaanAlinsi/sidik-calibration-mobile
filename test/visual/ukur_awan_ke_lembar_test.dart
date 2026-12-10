@@ -19,7 +19,6 @@ import 'package:sidik_calibration/screens/pindai/identitas_foto_isian.dart';
 import 'package:sidik_calibration/services/catatan_identifikasi_lembar.dart';
 import 'package:sidik_calibration/services/pembaca_halaman.dart';
 import 'package:sidik_calibration/services/pembaca_sel.dart';
-import 'package:sidik_calibration/services/pindai_lembar_awan_service.dart';
 import 'package:sidik_calibration/services/visual/lembar_awan_ke_lembar.dart';
 
 /// ALAT UKUR (bukan tes kontrak): jawaban API `POST /pindai-lembar` yang sudah
