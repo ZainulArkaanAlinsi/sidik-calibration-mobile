@@ -27,6 +27,10 @@ Future<int> verifikasiBarisSelDicek({
   required HistoryService riwayat,
   required VerifikasiSelService verifikasi,
 }) async {
+  // Hanya sel yang SUDAH dikonfirmasi teknisi yang diverifikasi: masih ada yang
+  // belum dicek = tidak memverifikasi apa pun (kirim final sudah ditahan di UI).
+  if (isian.jumlahPerluCek > 0) return 0;
+
   // Tidak ada sel hasil kamera sama sekali: tidak ada yang perlu dikonfirmasi.
   if (isian.daftarSelCek().isEmpty && !isian.adaIsianDariFoto) return 0;
 
