@@ -53,6 +53,7 @@ import '../../widgets/label_standar.dart';
 import '../../widgets/sidik_loader.dart';
 import '../../widgets/tampil_masuk.dart';
 import 'kinerja_lembar.dart';
+import 'galat_sel_foto.dart';
 import 'lembar_kerja_state.dart';
 import 'penjaga_draf_lokal.dart';
 import 'verifikasi_sel_dicek.dart';
@@ -1959,6 +1960,22 @@ class _FormState extends ConsumerState<_Form> {
 
     if (hasil == null) {
       final error = ref.read(kirimLembarKerjaProvider).error;
+
+      // Server menahan kiriman final karena masih ada sel hasil foto yang
+      // belum dicek (APK/HP dan server beda pendapat): tunjuk selnya, jangan
+      // "gagal menyimpan" mentah.
+      final selDitahan = jumlahSelFotoDitahanServer(error);
+      if (selDitahan != null) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(l10n.rskOcrPerluDicek(selDitahan)),
+            duration: const Duration(seconds: 8),
+          ),
+        );
+        final sasaran = _isian.selCekBerikutnya()?.sasaranLompat;
+        if (sasaran != null) unawaited(_lompatKe(sasaran));
+        return;
+      }
 
       // Titik ukur sesi ditolak server (409 konflik / 422 aturan titik):
       // pesannya khusus, bukan "gagal menyimpan" mentah.
