@@ -27,8 +27,8 @@ import 'tetapkan_isi_sel.dart';
 ///
 /// Tanpa template koordinat: kolom & baris tabel foto dipetakan ke sel templat
 /// dari STRUKTUR (urutan tabel, kolom data, baris), bukan dari posisi piksel.
-/// Bentuk yang tidak cocok persis = tabel itu tidak diisi (tidak pernah
-/// digeser ke kotak lain).
+/// Bentuk yang tidak pas dijodohkan lewat label baris (ragu); bila tetap tidak
+/// pasti, tabel itu tidak diisi (tidak pernah digeser ke kotak lain).
 
 /// Keyakinan yang dibawa nilai yang TIDAK ditandai ragu oleh pembaca awan.
 /// Pembaca awan tidak memberi probabilitas; ini pemetaan kategori (tidak
@@ -275,32 +275,58 @@ bool _barisJudulBagian(List<SelAwan> b) =>
     b.any((s) => s.teks != null) &&
     b.every((s) => s.teks == null ? s.kosong : !_adaDigit(s.teks));
 
+/// Bentuk data satu tabel foto terhadap [grid]: indeks kolom data, baris foto
+/// per baris [grid] (`null` = baris templat itu tidak ada di foto, dibiarkan
+/// kosong), dan [ragu] (jalur cadangan dipakai: tiap sel yang masuk ditandai
+/// perlu dicek).
+typedef _BentukData = ({
+  List<int> kolom,
+  List<List<SelAwan>?> baris,
+  bool ragu,
+});
+
 /// Bentuk data satu tabel foto terhadap [grid] (satu tabel templat, atau
-/// beberapa yang berdampingan/bertumpuk di kertas): indeks kolom data dan baris
-/// data. `null` = bentuknya tidak cocok persis (tidak diisi).
-({List<int> kolom, List<List<SelAwan>> baris})? _bentukData(
+/// beberapa yang berdampingan/bertumpuk di kertas). `null` = bentuknya tidak
+/// bisa dipetakan dengan PASTI (tidak diisi; pemanggil memberi tahu teknisi).
+///
+/// Bentuk persis (jumlah baris dan kolom sama) = jalur utama, tanpa tanda.
+/// Jalur cadangan, SEMUA sel yang masuk ditandai ragu:
+///  - baris foto lebih/kurang/tertukar: dijodohkan lewat LABEL baris di kolom
+///    label (nama baris, nomor, atau nomor Repeat); baris templat tanpa jodoh
+///    dibiarkan kosong, baris foto tanpa jodoh dilepas;
+///  - kolom kosong tambahan (sel semua kosong) dilepas bila jumlah kolom
+///    berlebih tepat terbayar olehnya;
+///  - kolom label tanpa judul dikenali dari isinya (cocok dengan label baris
+///    templat).
+/// Tabel foto lebih banyak baris yang label-nya cocok LENGKAP dan berurutan
+/// (formulir oven/bath: 15 baris "No. TC") tidak ditandai: jodohnya pasti.
+_BentukData? _bentukData(
   TabelAwan t,
   List<List<SelTemplateAsli>> grid,
   List<TabelTemplate> tabel,
 ) {
   if (grid.isEmpty || t.baris.isEmpty) return null;
+  final kunci = _kunciBarisGrid(grid, tabel);
 
   // Baris judul di ATAS tabel (semua sel berisi teks bukan angka, atau judul
-  // ulangan). Hanya di atas: baris data di tengah tidak dibuang di sini.
+  // ulangan), termasuk judul gabungan (satu teks, sisanya kosong) yang bukan
+  // nama baris templat. Hanya di atas: baris data di tengah tidak dibuang di
+  // sini.
   var baris = [...t.baris];
   while (baris.isNotEmpty &&
       baris.first.isNotEmpty &&
-      baris.first.every(
-        (s) =>
-            s.teks != null &&
-            (!_adaDigit(s.teks) || _judulUlangan.hasMatch(s.teks!)),
-      )) {
+      (baris.first.every(
+            (s) =>
+                s.teks != null &&
+                (!_adaDigit(s.teks) || _judulUlangan.hasMatch(s.teks!)),
+          ) ||
+          (_barisJudulBagian(baris.first) && !_adaKunci(baris.first, kunci)))) {
     baris = baris.sublist(1);
   }
   if (baris.isEmpty) return null;
 
-  // Jumlah baris berlebih: buang judul bagian di tengah, lalu baris ringkasan
-  // cetak. Hanya dipakai bila hasilnya PAS; selain itu tabel tidak diisi.
+  // Jumlah baris berlebih: buang judul bagian di tengah. Hanya dipakai bila
+  // hasilnya masih cukup untuk grid; selain itu dibiarkan.
   if (baris.length > grid.length) {
     final tanpaJudul = [
       for (final b in baris)
@@ -326,10 +352,46 @@ bool _barisJudulBagian(List<SelAwan> b) =>
     if (!_kolomBerisiLabelCetak(baris, j, tabel)) break;
     kolomLabel.add(j);
   }
-  final kolom = [
+  var ragu = false;
+  // Tanpa judul kolom dan bukan nomor urut: kolom paling kiri yang isinya
+  // cocok dengan label baris templat. Dikenali dari isi = cadangan (ragu).
+  if (kolomLabel.isEmpty &&
+      kunci != null &&
+      lebar > 0 &&
+      _kolomMiripKunci(baris, 0, kunci)) {
+    kolomLabel.add(0);
+    ragu = true;
+  }
+
+  var kolom = [
     for (var j = 0; j < lebar; j++)
       if (!kolomLabel.contains(j)) j,
   ];
+
+  // Kolom kosong tambahan (sel semua kosong): dilepas hanya bila jumlah kolom
+  // berlebih terbayar tepat, atau kolom kosongnya semua di ujung kanan.
+  final lebarGrid = grid.first.length;
+  if (grid.every((g) => g.length == lebarGrid) && kolom.length > lebarGrid) {
+    final lebih = kolom.length - lebarGrid;
+    final kosong = [
+      for (final j in kolom)
+        if (_kolomKosong(baris, j)) j,
+    ];
+    List<int>? buang;
+    if (kosong.length == lebih) {
+      buang = kosong;
+    } else if (kosong.length > lebih) {
+      final ekor = kolom.reversed.takeWhile(kosong.contains).toList();
+      if (ekor.length >= lebih) buang = ekor.take(lebih).toList();
+    }
+    if (buang != null) {
+      kolom = [
+        for (final j in kolom)
+          if (!buang.contains(j)) j,
+      ];
+      ragu = true;
+    }
+  }
 
   if (baris.length > grid.length && kolomLabel.isNotEmpty) {
     baris = [
@@ -341,59 +403,163 @@ bool _barisJudulBagian(List<SelAwan> b) =>
     ];
   }
 
-  // Kertas mencetak LEBIH banyak baris daripada yang diatur untuk alat ini
-  // (formulir oven/bath: 15 baris "No. TC", templat alat 9 Termokopel +
-  // Indikator + Suhu Ruang). Hitungan baris tidak lagi sama, tetapi label
-  // tercetak di kolom paling kiri masih bisa menjodohkan tiap baris templat
-  // dengan SATU baris foto; baris foto tanpa padanan dilepas. Tanpa jodoh
-  // lengkap dan tunggal, tabel tetap tidak diisi (tidak pernah ditebak).
-  if (baris.length > grid.length && kolomLabel.isNotEmpty) {
-    final jodoh = _jodohkanBarisDenganLabel(
-      baris,
-      kolomLabel.reduce((a, b) => a < b ? a : b),
-      grid,
-      tabel,
-    );
-    if (jodoh != null) baris = jodoh;
+  // Jodohkan baris lewat label bila bentuk posisinya tidak pas ATAU urutannya
+  // bertentangan dengan label (baris tertukar tidak boleh mendarat di baris
+  // templat yang salah).
+  var hasil = <List<SelAwan>?>[...baris];
+  if (kolomLabel.isNotEmpty && kunci != null) {
+    final jodoh = _jodohkanBaris(baris, kolomLabel.reduce(_min), kunci);
+    if (jodoh != null) {
+      final cocok = jodoh.whereType<int>().length;
+      final lengkap = cocok == grid.length;
+      final urutanSama =
+          lengkap &&
+          baris.length == grid.length &&
+          [
+            for (var i = 0; i < jodoh.length; i++) jodoh[i] == i,
+          ].every((x) => x);
+      if (!urutanSama &&
+          (lengkap ||
+              (baris.length != grid.length &&
+                  cocok >= 2 &&
+                  cocok * 2 >= baris.length))) {
+        hasil = [for (final i in jodoh) i == null ? null : baris[i]];
+        final naik = _naik(jodoh.whereType<int>().toList());
+        if (!lengkap || !naik) ragu = true;
+      }
+    }
   }
 
-  if (baris.length != grid.length) return null;
+  if (hasil.length != grid.length) return null;
   for (final g in grid) {
     if (g.length != kolom.length) return null;
   }
 
-  return (kolom: kolom, baris: baris);
+  return (kolom: kolom, baris: hasil, ragu: ragu);
 }
 
-/// Baris foto yang menjodohi tiap baris [grid] lewat label di kolom [jLabel]
-/// (urutan = urutan [grid]), atau `null` bila ada baris templat tanpa jodoh
-/// atau dengan lebih dari satu jodoh. Label foto sama dengan label templat
-/// ("Indikator"), atau berupa nomor yang sama dengan nomor di ujung label
-/// templat ("3" = "Termokopel 3").
-List<List<SelAwan>>? _jodohkanBarisDenganLabel(
-  List<List<SelAwan>> baris,
-  int jLabel,
+int _min(int a, int b) => a < b ? a : b;
+
+bool _naik(List<int> x) {
+  for (var i = 1; i < x.length; i++) {
+    if (x[i] <= x[i - 1]) return false;
+  }
+
+  return true;
+}
+
+bool _kolomKosong(List<List<SelAwan>> baris, int j) =>
+    baris.every((b) => j >= b.length || (b[j].teks == null && b[j].kosong));
+
+/// Bentuk pembanding label: tulisan dinormalkan, dan angka yang sama nilainya
+/// ("4,00" = "4.0" = "4") jadi satu bentuk.
+Set<String> _bentukKunciFoto(String teks) {
+  final n = double.tryParse(teks.trim().replaceAll(',', '.'));
+
+  return {
+    if (_norm(teks).isNotEmpty) _norm(teks),
+    ?(n == null ? null : 'N:$n'),
+  };
+}
+
+/// Sama, untuk label baris templat; nomor di ujung label ("Termokopel 3")
+/// juga dipakai karena kertas biasa hanya mencetak "3".
+Set<String> _bentukKunciTemplat(String label) {
+  final m = RegExp(r'^\D*\s(\d+)$').firstMatch(label.trim());
+
+  return {
+    ..._bentukKunciFoto(label),
+    ?(m == null ? null : 'N:${int.parse(m.group(1)!).toDouble()}'),
+  };
+}
+
+/// Kunci label tiap baris [grid] (urutan = urutan [grid]): label baris templat
+/// bila satu baris kertas = satu baris templat, nomor Repeat bila satu baris
+/// kertas memuat beberapa baris templat (Repeat menurun). `null` = ada baris
+/// tanpa label, atau dua baris berbagi kunci (tabel bertumpuk): tidak bisa
+/// dijodohkan dengan pasti.
+List<Set<String>>? _kunciBarisGrid(
   List<List<SelTemplateAsli>> grid,
   List<TabelTemplate> tabel,
 ) {
-  final labelTemplat = {
+  final label = {
     for (final t in tabel)
-      for (final b in t.baris) b.barisKe: _norm(b.label),
+      for (final b in t.baris) '${t.tabelId}|${b.barisKe}': b.label,
   };
-  final hasil = <List<SelAwan>>[];
+  final hasil = <Set<String>>[];
+  final semua = <String>{};
   for (final g in grid) {
-    final q = labelTemplat[g.first.barisKe];
-    if (q == null || q.isEmpty) return null;
+    final baris = {for (final s in g) '${s.tabelId}|${s.barisKe}'};
+    final Set<String> k;
+    if (baris.length == 1) {
+      final l = label[baris.single];
+      if (l == null || _norm(l).isEmpty) return null;
+      k = _bentukKunciTemplat(l);
+    } else {
+      final r = {for (final s in g) s.repeatNo};
+      if (r.length != 1 || r.single <= 0) return null;
+      k = {'N:${r.single.toDouble()}'};
+    }
+    for (final x in k) {
+      if (!semua.add(x)) return null;
+    }
+    hasil.add(k);
+  }
+
+  return hasil;
+}
+
+bool _adaKunci(List<SelAwan> b, List<Set<String>>? kunci) =>
+    kunci != null &&
+    b.any(
+      (s) =>
+          s.teks != null &&
+          kunci.any(
+            (k) => k.intersection(_bentukKunciFoto(s.teks!)).isNotEmpty,
+          ),
+    );
+
+/// Kolom [j] hampir semuanya (>= 60 %, sedikitnya dua sel; satu sel untuk
+/// tabel satu baris) berisi label baris templat.
+bool _kolomMiripKunci(
+  List<List<SelAwan>> baris,
+  int j,
+  List<Set<String>> kunci,
+) {
+  var terisi = 0;
+  var cocok = 0;
+  for (final b in baris) {
+    final t = j < b.length ? b[j].teks : null;
+    if (t == null) continue;
+    terisi++;
+    final f = _bentukKunciFoto(t);
+    if (kunci.any((k) => k.intersection(f).isNotEmpty)) cocok++;
+  }
+
+  return cocok >= (baris.length == 1 ? 1 : 2) && cocok * 5 >= terisi * 3;
+}
+
+/// Indeks baris foto yang menjodohi tiap baris templat lewat label di kolom
+/// [j] (`null` = tanpa jodoh), atau `null` bila ada yang meragukan: satu baris
+/// foto cocok dengan dua baris templat, atau dua baris foto untuk satu baris
+/// templat.
+List<int?>? _jodohkanBaris(
+  List<List<SelAwan>> baris,
+  int j,
+  List<Set<String>> kunci,
+) {
+  final hasil = List<int?>.filled(kunci.length, null);
+  for (var r = 0; r < baris.length; r++) {
+    final teks = j < baris[r].length ? baris[r][j].teks : null;
+    if (teks == null) continue;
+    final f = _bentukKunciFoto(teks);
     final cocok = [
-      for (final b in baris)
-        if (jLabel < b.length && b[jLabel].teks != null)
-          if (_norm(b[jLabel].teks!) == q ||
-              (RegExp(r'^\d+$').hasMatch(b[jLabel].teks!.trim()) &&
-                  q.endsWith(' ${b[jLabel].teks!.trim()}')))
-            b,
+      for (var i = 0; i < kunci.length; i++)
+        if (kunci[i].intersection(f).isNotEmpty) i,
     ];
-    if (cocok.length != 1) return null;
-    hasil.add(cocok.single);
+    if (cocok.isEmpty) continue;
+    if (cocok.length > 1 || hasil[cocok.single] != null) return null;
+    hasil[cocok.single] = r;
   }
 
   return hasil;
@@ -442,15 +608,45 @@ List<List<SelTemplateAsli>>? _gabungTegak(List<List<List<SelTemplateAsli>>> g) {
   return [for (final x in g) ...x];
 }
 
+/// Hasil [_petakanTabel]: sel terpetakan dan jumlah tabel foto berisi angka yang
+/// tidak cocok dengan tabel templat mana pun.
+typedef _PetaTabel = ({Map<String, SelAwan> sel, int fotoTakCocok});
+
+/// Tabel foto yang berisi angka tulisan teknisi (kolom paling kiri = label,
+/// tidak dihitung).
+bool _tabelBerisiAngka(TabelAwan t) =>
+    t.baris.any((b) => b.skip(1).any((s) => _adaDigit(s.teks)));
+
+/// Tabel templat yang punya sel tetapi tidak satu pun selnya terpetakan.
+int _tabelTemplatKosong(WorksheetTemplate template, Map<String, SelAwan> sel) {
+  final ada = <String>{
+    for (final s in template.selAsli)
+      if (sel.containsKey(s.kunci)) s.tabelId,
+  };
+
+  return {
+    for (final s in template.selAsli)
+      if (!ada.contains(s.tabelId)) s.tabelId,
+  }.length;
+}
+
+/// Ada tabel foto berangka yang tidak mendarat, sementara sedikitnya satu
+/// tabel templat tetap kosong: teknisi harus diberi tahu (bukan formulir kosong
+/// diam-diam). Tabel foto tambahan yang tidak punya tempat ("Dimensi Alat")
+/// tidak dihitung bila semua tabel templat sudah terisi.
+bool tabelAwanTakCocok(BacaanLembarAwan b, WorksheetTemplate template) {
+  final p = _petakanTabel(b, template);
+
+  return p.fotoTakCocok > 0 && _tabelTemplatKosong(template, p.sel) > 0;
+}
+
 /// Isi sel templat dari tabel foto. Kunci sel -> sel pembaca awan.
 ///
-/// Tiap tabel foto dicocokkan dengan SATU calon yang bentuknya pas persis:
-/// satu tabel templat, atau 2-3 tabel templat berurutan yang berdampingan /
-/// bertumpuk di kertas. Judul yang sepakat menang, lalu urutan di kertas.
-Map<String, SelAwan> _petakanTabel(
-  BacaanLembarAwan b,
-  WorksheetTemplate template,
-) {
+/// Tiap tabel foto dicocokkan dengan SATU calon: satu tabel templat, atau 2-3
+/// tabel templat berurutan yang berdampingan / bertumpuk di kertas. Judul yang
+/// sepakat menang, lalu urutan di kertas. Bentuk persis = jalur utama; jalur
+/// cadangan [_bentukData] menandai selnya ragu.
+_PetaTabel _petakanTabel(BacaanLembarAwan b, WorksheetTemplate template) {
   final tabelTemplat = {for (final t in template.tabel) t.tabelId: t};
   final urutId = [
     for (final t in template.tabel)
@@ -486,6 +682,7 @@ Map<String, SelAwan> _petakanTabel(
   final hasil = <String, SelAwan>{};
   final dipakai = <String>{};
   var indeksTerakhir = -1;
+  var fotoTakCocok = 0;
 
   for (final t in b.tabel) {
     final calon =
@@ -495,7 +692,7 @@ Map<String, SelAwan> _petakanTabel(
             List<String> id,
             List<List<SelTemplateAsli>> grid,
             int skorJudul,
-            ({List<int> kolom, List<List<SelAwan>> baris}) bentuk,
+            _BentukData bentuk,
           })
         >[];
     for (final c in calonSemua) {
@@ -517,7 +714,10 @@ Map<String, SelAwan> _petakanTabel(
         bentuk: bentuk,
       ));
     }
-    if (calon.isEmpty) continue;
+    if (calon.isEmpty) {
+      if (_tabelBerisiAngka(t)) fotoTakCocok++;
+      continue;
+    }
 
     calon.sort((a, c) {
       final s = c.skorJudul.compareTo(a.skorJudul);
@@ -536,18 +736,22 @@ Map<String, SelAwan> _petakanTabel(
     final g = pilih.grid;
     for (var r = 0; r < g.length; r++) {
       final barisFoto = pilih.bentuk.baris[r];
+      // Baris templat tanpa jodoh di foto: dibiarkan (tidak diisi, tidak
+      // ditebak dari baris lain).
+      if (barisFoto == null) continue;
       for (var c = 0; c < g[r].length; c++) {
         final j = pilih.bentuk.kolom[c];
         // Sel yang tidak dikirim di baris pendek = tidak terbaca (tidak
         // dianggap kosong, tidak pernah mengambil sel tetangga).
-        hasil[g[r][c].kunci] = j < barisFoto.length
-            ? barisFoto[j]
-            : SelAwan.takTerbaca;
+        final sel = j < barisFoto.length ? barisFoto[j] : SelAwan.takTerbaca;
+        hasil[g[r][c].kunci] = pilih.bentuk.ragu && sel.teks != null
+            ? SelAwan(teks: sel.teks, dicoret: sel.dicoret, ragu: true)
+            : sel;
       }
     }
   }
 
-  return hasil;
+  return (sel: hasil, fotoTakCocok: fotoTakCocok);
 }
 
 /// Isian lingkungan (suhu/kelembaban/tekanan awal/akhir) dari label identitas.
@@ -626,7 +830,8 @@ HasilBacaAsli? bacaanAwanKeHasilAsli(
   BacaanLembarAwan b,
   WorksheetTemplate template,
 ) {
-  final selAwan = _petakanTabel(b, template);
+  final petaTabel = _petakanTabel(b, template);
+  final selAwan = petaTabel.sel;
   final isianAwan = _petakanIsian(b, template);
   var catatanPemetaan = 0;
 
@@ -670,6 +875,8 @@ HasilBacaAsli? bacaanAwanKeHasilAsli(
     catatanPemetaan = p.catatan;
   }
   if (selAwan.isEmpty && isianAwan.isEmpty) return null;
+  final tabelTakCocok =
+      petaTabel.fotoTakCocok > 0 && _tabelTemplatKosong(template, selAwan) > 0;
 
   final statusIsi = <String, StatusIsiSel>{};
   final perluCek = <String>{};
@@ -737,6 +944,7 @@ HasilBacaAsli? bacaanAwanKeHasilAsli(
     statusIsi: statusIsi,
     ukur: UkurPindaiAsli(durasiMs: {'awan': b.durasiMs}),
     catatanPemetaan: catatanPemetaan,
+    tabelTakCocok: tabelTakCocok,
   );
 }
 

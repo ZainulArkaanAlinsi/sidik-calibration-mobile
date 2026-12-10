@@ -301,4 +301,93 @@ void main() {
       );
     });
   }
+  testWidgets('tabel foto tidak cocok: alasannya TAMPIL, bukan lembar kosong '
+      'diam-diam', (tester) async {
+    // 3 kolom data (templat 6) dan tanpa label baris yang dikenal: tidak bisa
+    // dijodohkan dengan pasti.
+    final salah = BacaanLembarAwan.fromJson(
+      jsonDecode(
+            jsonEncode({
+              'data': {
+                'nama_alat': 'pH Meter',
+                'tabel': [
+                  {
+                    'judul': 'Before adjustment Reading',
+                    'kolom': ['No', 'a', 'b', 'c'],
+                    'baris': [
+                      for (var r = 1; r <= 5; r++)
+                        [_s('$r'), _s('4,01'), _s('25'), _s('7,01')],
+                    ],
+                  },
+                ],
+              },
+            }),
+          )
+          as Map<String, dynamic>,
+    );
+    final isian = lembar();
+    final r = await jalankan(
+      tester,
+      isian: isian,
+      awan: () => (bacaan: salah, galat: null),
+    );
+    expect(r.terisi, 0);
+    expect(
+      find.textContaining(
+        'Tabel foto tidak cocok dengan formulir ini — isi manual atau foto '
+        'ulang.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('foto kurang baris: baris yang cocok diisi dan ditandai ragu', (
+    tester,
+  ) async {
+    final empat = BacaanLembarAwan.fromJson(
+      jsonDecode(
+            jsonEncode({
+              'data': {
+                'nama_alat': 'pH Meter',
+                'tabel': [
+                  {
+                    'judul': 'Before adjustment Reading',
+                    'kolom': ['No', '4,00', '°C', '7,00', '°C', '10,01', '°C'],
+                    'baris': [
+                      for (var r = 1; r <= 4; r++)
+                        [
+                          _s('$r'),
+                          _s('4,0$r'),
+                          _s('25'),
+                          _s('7,0$r'),
+                          _s('25'),
+                          _s('10,0$r'),
+                          _s('25'),
+                        ],
+                    ],
+                  },
+                ],
+              },
+            }),
+          )
+          as Map<String, dynamic>,
+    );
+    final isian = lembar();
+    final r = await jalankan(
+      tester,
+      isian: isian,
+      awan: () => (bacaan: empat, galat: null),
+    );
+    String nilai(int ke) =>
+        isian.titik[4.00]!.kotak('sebelum_adjustment', 'pembacaan', ke).text;
+    expect(r.terisi, greaterThan(0));
+    expect(nilai(0), '4,01');
+    expect(nilai(3), '4,04');
+    expect(nilai(4), isEmpty, reason: 'Repeat 5 tidak ada di foto');
+    final b = isian.bacaanMesinSel.values
+        .where((x) => x.teksMentah == '4,03')
+        .single;
+    expect(b.keyakinan, lessThan(0.7), reason: 'jalur cadangan = ragu');
+    expect(find.textContaining('tidak cocok'), findsNothing);
+  });
 }

@@ -6842,6 +6842,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lkAsliTakAdaSel => 'No numbers could be taken from this photo.';
 
   @override
+  String get lkAsliTabelTakCocok =>
+      'The photo table does not match this form — fill it in by hand or retake the photo.';
+
+  @override
   String get lkAsliGagalUmum =>
       'The photo could not be processed. Fill in manually or retake it.';
 
