@@ -149,7 +149,7 @@ const _jalurAuthTanpaSesi = {
   '/logout-all',
   '/forgot-password',
   '/reset-password',
-  '/register',
+  '/daftar', // pendaftaran mandiri (5 Des); API tidak punya /register
 };
 
 /// Menangani jawaban gagal dari [ApiClient.pengamatGagal].
