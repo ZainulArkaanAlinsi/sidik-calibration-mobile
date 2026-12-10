@@ -600,10 +600,22 @@ HasilBacaAsli? bacaanAwanKeHasilAsli(
 
   BacaanSel bacaan(String kunci, SelAwan? s, {AturanSelAsli? aturan}) {
     if (s == null) return (teks: null, keyakinan: null, didalamKotak: true);
+    // Pembaca awan memberi tulisan APA ADANYA ("287.5" walau sel 2 desimal).
+    // Gerbang jumlah desimal hanya cocok untuk OCR di perangkat; di sini
+    // jumlah desimal yang beda tidak membuang nilai, hanya menandainya ragu.
+    final format = AturanFormatSel.dari(aturan);
+    final angka = s.teks == null
+        ? null
+        : double.tryParse(s.teks!.trim().replaceAll(',', '.'));
+    final bentukBeda = format != null && s.teks != null && !format.lolos(s.teks!);
+    // Di luar batas/rasio sel (nominal templat bisa cuma penanda baris): nilai
+    // tetap masuk, ditandai ragu supaya teknisi yang memutuskan.
+    final luarBatas = angka != null && !(aturan?.lolos(angka) ?? true);
     final r = putuskanSelAwan(
-      s,
-      format: AturanFormatSel.dari(aturan),
-      bolehNilai: aturan?.lolos,
+      (bentukBeda || luarBatas)
+          ? SelAwan(teks: s.teks, dicoret: s.dicoret, ragu: true)
+          : s,
+      format: null,
     );
     statusIsi[kunci] = r.status;
     switch (r.status) {
@@ -612,10 +624,11 @@ HasilBacaAsli? bacaanAwanKeHasilAsli(
       case StatusIsiSel.dicoretTanpaPengganti:
         dicoret.add(kunci);
         perluCek.add(kunci);
-      case StatusIsiSel.kosong ||
-          StatusIsiSel.angka ||
-          StatusIsiSel.ragu ||
-          StatusIsiSel.dicoretDenganPengganti:
+      case StatusIsiSel.dicoretDenganPengganti:
+        // Pengganti tulisan di atas coretan paling sering salah baca: selalu
+        // minta cek teknisi, jangan tampil sebagai nilai yakin.
+        perluCek.add(kunci);
+      case StatusIsiSel.kosong || StatusIsiSel.angka || StatusIsiSel.ragu:
         break;
     }
 
@@ -789,7 +802,7 @@ PetaSemantik petakanSemantik(SemantikAwan sem, WorksheetTemplate template) {
       } else {
         // Judul tidak membedakan (mis. Wave Length / Didynium / Absorbans
         // semua tahap sama): titik tercetak yang DEKAT dengan titik templat.
-        tabel = _tabelTitikTerdekat(t, calon, template);
+        tabel = _tabelTitikTerdekat(t, terbaik > 0 ? menang : calon, template);
       }
     }
 

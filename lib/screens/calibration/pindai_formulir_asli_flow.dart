@@ -555,7 +555,11 @@ int _terapkanHasil({
     // "4,011" juga ditolak. Tanpa jumlah desimal di templat, bentuk umum
     // (satu pemisah, digit ASCII saja) tetap dijaga; "701" belum tertangkap.
     final formatSel = AturanFormatSel.dari(s.aturan);
-    final bentukSesuai = formatSel != null
+    // Bacaan awan memberi tulisan apa adanya: jumlah desimal yang beda tidak
+    // membuang nilai (sudah ditandai ragu di pemetaan), hanya bentuk umumnya
+    // yang dijaga.
+    final dariAwan = hasil.ukur.durasiMs.containsKey('awan');
+    final bentukSesuai = (formatSel != null && !dariAwan)
         ? formatSel.lolos(teks)
         : AturanFormatSel.bentukUmumLolos(teks);
     // Batas `aturan` sel dari server dicek DI HP juga: angka di luar pita
@@ -564,7 +568,7 @@ int _terapkanHasil({
         b.bacaan.didalamKotak &&
         nilaiTabel != null &&
         bentukSesuai &&
-        (s.aturan?.lolos(nilaiTabel) ?? true);
+        (dariAwan || (s.aturan?.lolos(nilaiTabel) ?? true));
     final urut = 1000.0 + (peringkatKertas[s.kunci] ?? 0);
     final fieldId = '${s.tabelId}$_pisah${s.barisKe}$_pisah${s.fieldId}';
 

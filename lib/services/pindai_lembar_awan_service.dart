@@ -34,13 +34,12 @@ const batasKodeProfil = 60;
 /// Mutu JPEG unggahan.
 const mutuJpegAwan = 85;
 
-/// Batas tunggu klien. Server memberi Gemini batas 30 detik per panggilan dan
-/// mencoba ulang SEKALI hanya untuk 429/5xx (bukan timeout), jadi jawaban
-/// server paling lambat ~65 detik (2 x 30 detik + jeda). Klien menunggu 75
-/// detik supaya tidak menyerah lebih dulu sementara server masih bekerja
-/// (jatah Gemini tetap terpakai); sisanya untuk unggah di sinyal lapangan.
-/// Lewat batas = cadangan ML Kit.
-const batasTungguAwan = Duration(seconds: 75);
+/// Batas tunggu klien. Panggilan semantik server punya batas sendiri 85 detik
+/// (jawabannya panjang) dan pembacaan penuh paralel 30 detik; terburuk server
+/// menjawab sekitar 100 detik. Klien menunggu 130 detik supaya tidak menyerah
+/// lebih dulu sementara server masih bekerja (jatah Gemini tetap terpakai);
+/// sisanya untuk unggah di sinyal lapangan. Lewat batas = cadangan ML Kit.
+const batasTungguAwan = Duration(seconds: 130);
 
 /// Kenapa pembaca awan tidak dipakai.
 enum JenisGalatAwan {
