@@ -82,6 +82,20 @@
   }
   a.tombol:hover { filter: brightness(1.08); }
 
+  .label {
+    display: inline-block;
+    font-size: .72rem;
+    font-weight: 600;
+    padding: .1rem .5rem;
+    border-radius: 99px;
+    border: 1px solid var(--garis);
+    color: var(--ink-lembut);
+    vertical-align: middle;
+    margin-left: .4rem;
+  }
+  .versi { color: var(--ink-lembut); font-size: .82rem; margin: .6rem 0 0; }
+  .versi:empty { display: none; }
+
   details { margin-top: 1rem; }
   summary {
     cursor: pointer;
@@ -132,7 +146,7 @@
 
   <header>
     <h1>PT Sidik Kalibrasi — Unduh Aplikasi</h1>
-    <p>Halaman internal. Jangan sebarkan link ini ke luar tim.</p>
+    <p>Pilih aplikasi sesuai perannya: teknisi lab, pelanggan, atau admin.</p>
   </header>
 
   <div class="catatan" style="margin-top:0">
@@ -142,6 +156,34 @@
     data bundel: apa pun yang kamu simpan lewat sini tersimpan beneran, dan
     ikut terlihat oleh orang lain di lab yang sama.
   </div>
+
+  <section class="kartu">
+    <h2>SIDIK Pelanggan <span class="label">untuk pelanggan</span></h2>
+    <p class="platform">Android &middot; lacak alat dan sertifikat kalibrasi &middot; masuk dengan Google</p>
+    <a class="tombol" id="unduh-pelanggan"
+       href="https://github.com/ZainulArkaanAlinsi/sidik-pelanggan-mobile/releases/latest/download/sidik-pelanggan.apk">Unduh
+      APK Pelanggan</a>
+    <p class="versi" id="versi-pelanggan"></p>
+    <details>
+      <summary>Cara pasang</summary>
+      <p>
+        Buka tombol di atas dari HP, tunggu unduhan selesai, lalu buka berkasnya.
+        Android akan bertanya sekali karena aplikasinya tidak lewat Play Store:
+        pilih <em>Setelan</em> lalu izinkan, atau <em>Tetap pasang</em>.
+      </p>
+      <p>
+        Tautan ini permanen dan selalu memberi versi terbaru. Rilis lainnya ada di
+        <a href="https://github.com/ZainulArkaanAlinsi/sidik-pelanggan-mobile/releases">halaman rilis</a>.
+      </p>
+    </details>
+  </section>
+
+  <section class="kartu">
+    <h2>Sidik Studio <span class="label">untuk admin</span></h2>
+    <p class="platform">Web &middot; dipakai di laptop/PC, bukan di HP</p>
+    <a class="tombol" href="https://sidik-studio.web.app">Buka Sidik Studio</a>
+    <p class="versi">Kontrol data dan sistem. Masuk dengan akun admin.</p>
+  </section>
 
   <section class="kartu">
     <h2>Browser</h2>
@@ -169,11 +211,12 @@
   </section>
 
   <section class="kartu">
-    <h2>Android</h2>
+    <h2>Aplikasi Lab (Android) <span class="label">internal, untuk teknisi lab</span></h2>
     <p class="platform">HP teknisi &middot; unduh langsung, atau lewat App Distribution</p>
     <a class="tombol"
        href="https://github.com/ZainulArkaanAlinsi/sidik-calibration-mobile/releases/latest/download/sidik-kalibrasi.apk">Unduh
       APK terbaru</a>
+    <p class="versi" id="versi-lab"></p>
     <details open>
       <summary>Tautan ini permanen &mdash; boleh disebar sekali lalu ditinggal</summary>
       <p>
@@ -293,8 +336,29 @@
   </div>
 
   <footer>
-    Aplikasi internal PT Sidik. Jangan sebarkan link ini ke luar tim.
+    Aplikasi Lab, Windows, macOS, dan Browser untuk internal PT Sidik; jangan
+    sebarkan di luar tim. Aplikasi Pelanggan boleh dibagikan ke pelanggan.
   </footer>
+
+<script>
+  // Versi terbaru dari GitHub. Kalau gagal (offline, kena batas API), teks
+  // versi dikosongkan saja; tombol unduh tetap jalan lewat tautan statis.
+  (function () {
+    function tampil(id, repo) {
+      fetch('https://api.github.com/repos/' + repo + '/releases/latest',
+            { headers: { Accept: 'application/vnd.github+json' } })
+        .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+        .then(function (d) {
+          var v = String(d.tag_name || '').replace(/^v/, '').split('+')[0];
+          var el = document.getElementById(id);
+          if (v && el) el.textContent = 'Versi terbaru: ' + v;
+        })
+        .catch(function () {});
+    }
+    tampil('versi-pelanggan', 'ZainulArkaanAlinsi/sidik-pelanggan-mobile');
+    tampil('versi-lab', 'ZainulArkaanAlinsi/sidik-calibration-mobile');
+  })();
+</script>
 
 </main>
 </body>
