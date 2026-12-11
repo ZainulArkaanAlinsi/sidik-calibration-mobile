@@ -64,7 +64,7 @@ void main() {
     expect(titik.rataRata.toStringAsFixed(2), '7.00'); // Unit Under Test
     expect(titik.koreksi.toStringAsFixed(2), '-0.02'); // Correction
     expect(
-      titik.ketidakpastianDiperluas.toStringAsFixed(2),
+      titik.ketidakpastianDiperluas!.toStringAsFixed(2),
       '0.02',
     ); // U95% (±)
   });

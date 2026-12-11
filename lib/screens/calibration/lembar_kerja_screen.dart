@@ -13,7 +13,8 @@ import '../../core/utils/angka.dart';
 import '../../core/utils/uuid.dart';
 import '../../core/utils/waktu_tampil.dart';
 import '../../l10n/app_localizations.dart';
-import '../../models/calibration_detail.dart' show MeasurementResult;
+import '../../models/calibration_detail.dart'
+    show MeasurementResult, penandaGalatMaster;
 import '../../models/calibration_history_item.dart' show CalibrationStatus;
 import '../../models/calibration_draft.dart' show LokasiKalibrasi;
 import '../../models/equipment.dart';
@@ -4071,7 +4072,8 @@ class _PanelPratinjau extends ConsumerWidget {
   /// menulis U95 Timer `0,810` sementara sertifikatnya `0,81`, dan U95 Gas
   /// Detector `5` sementara sertifikatnya `5,1` — di layar yang dipakai teknisi
   /// memeriksa hasilnya sendiri sebelum minta approve.
-  String _tulisU95(MeasurementResult titik, double nilai) {
+  String _tulisU95(MeasurementResult titik, double? nilai) {
+    if (nilai == null) return penandaGalatMaster;
     final desimal =
         titik.desimalU95 ??
         titik.desimal ??
@@ -4247,7 +4249,7 @@ class _TabelPratinjau extends StatelessWidget {
   final String Function(MeasurementResult, double) tulis;
 
   /// Kolom U95 punya desimalnya sendiri — lihat [_LembarKerjaScreenState._tulisU95].
-  final String Function(MeasurementResult, double) tulisU95;
+  final String Function(MeasurementResult, double?) tulisU95;
   final String Function(MeasurementResult) satuanTitik;
 
   @override
