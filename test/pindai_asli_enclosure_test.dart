@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
+import 'package:sidik_calibration/screens/pindai/gerbang_mutu_foto_dialog.dart';
 import 'package:sidik_calibration/l10n/app_localizations.dart';
 import 'package:sidik_calibration/models/lembar_kerja.dart';
 import 'package:sidik_calibration/providers/auth_provider.dart';
@@ -194,7 +195,7 @@ void main() {
       ProviderScope(
         key: UniqueKey(),
         overrides: [
-          sumberFotoProvider.overrideWithValue(MockSumberFoto(file: berkas)),
+          sumberFotoProvider.overrideWithValue(MockSumberFoto(file: berkas)), pemeriksaMutuFotoProvider.overrideWithValue((_) async => null),
         ],
         child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,

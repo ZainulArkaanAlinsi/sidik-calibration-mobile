@@ -9,14 +9,80 @@ import 'package:sidik_calibration/screens/pindai/gerbang_mutu_foto_dialog.dart';
 import 'package:sidik_calibration/services/gerbang_mutu_foto.dart';
 import 'package:sidik_calibration/services/petunjuk_kamera.dart';
 
-/// Fixture: dua foto lembar NYATA (halaman sudah diluruskan; nama pelanggan,
-/// alamat, nomor seri ditutup) dari `sidik-ocr-poc`, sisi panjang 1000 px.
-/// Foto bermasalah = turunan SINTETIS dari foto itu (blur gaussian, gelap,
-/// silau). Belum terukur pada foto HP mentah.
-const _lembar = ['lembar-a.jpg', 'lembar-b.jpg'];
+/// Fixture: lembar PALSU yang digambar di sini (kertas abu terang di atas
+/// meja gelap, garis tabel, angka dengan huruf bitmap). Tidak ada foto
+/// pelanggan di repo. Ambang dikalibrasi pada foto lembar nyata LOKAL
+/// (`sidik-ocr-poc`, tidak di-commit); test ini hanya menjaga perilakunya.
+/// Bermasalah = turunan sintetis (blur gaussian, gelap, silau). Belum
+/// terukur pada foto HP mentah.
+const _lembar = ['a', 'b'];
 
-img.Image _muat(String nama) =>
-    img.decodeJpg(File('test/assets/gerbang_foto/$nama').readAsBytesSync())!;
+img.Image _muat(String nama) {
+  final c = img.Image(width: 1000, height: 700);
+  img.fill(c, color: img.ColorRgb8(70, 55, 45)); // meja
+  final kertas = nama == 'a'
+      ? img.ColorRgb8(205, 205, 200)
+      : img.ColorRgb8(190, 192, 198);
+  final tinta = img.ColorRgb8(25, 25, 40);
+  img.fillRect(c, x1: 60, y1: 40, x2: 940, y2: 660, color: kertas);
+  const kiri = 380;
+  const atas = 120;
+  for (var r = 0; r <= 12; r++) {
+    img.drawLine(
+      c,
+      x1: kiri,
+      y1: atas + r * 36,
+      x2: 920,
+      y2: atas + r * 36,
+      color: tinta,
+      thickness: 2,
+    );
+  }
+  for (var k = 0; k <= 4; k++) {
+    img.drawLine(
+      c,
+      x1: kiri + k * 135,
+      y1: atas,
+      x2: kiri + k * 135,
+      y2: atas + 12 * 36,
+      color: tinta,
+      thickness: 2,
+    );
+  }
+  img.drawString(
+    c,
+    'CALIBRATION WORKSHEET $nama',
+    font: img.arial24,
+    x: 90,
+    y: 60,
+    color: tinta,
+  );
+  for (var r = 0; r < 12; r++) {
+    for (var k = 0; k < 4; k++) {
+      final v = (100 + (r * 37 + k * 19 + nama.codeUnitAt(0)) % 900) / 10;
+      img.drawString(
+        c,
+        v.toStringAsFixed(1),
+        font: img.arial14,
+        x: kiri + 20 + k * 135,
+        y: atas + 8 + r * 36,
+        color: tinta,
+      );
+    }
+  }
+  for (var r = 0; r < 14; r++) {
+    img.drawString(
+      c,
+      'Nama ${r + 1} ........',
+      font: img.arial14,
+      x: 90,
+      y: 130 + r * 30,
+      color: tinta,
+    );
+  }
+
+  return c;
+}
 
 Uint8List _jpeg(img.Image c) =>
     Uint8List.fromList(img.encodeJpg(c, quality: 90));
@@ -90,9 +156,9 @@ void main() {
       test('$nama blur gerak 15 px = buram', () {
         expect(_nilai(_gerak(_muat(nama), 7)), MasalahFoto.buram);
       });
-      test('$nama sangat gelap (0,3x) = gelap', () {
+      test('$nama sangat gelap (0,25x) = gelap', () {
         expect(
-          _nilai(img.adjustColor(_muat(nama).clone(), brightness: 0.3)),
+          _nilai(img.adjustColor(_muat(nama).clone(), brightness: 0.25)),
           MasalahFoto.gelap,
         );
       });

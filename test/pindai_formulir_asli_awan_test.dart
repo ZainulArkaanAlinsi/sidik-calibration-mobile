@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:image/image.dart' as img;
+import 'package:sidik_calibration/screens/pindai/gerbang_mutu_foto_dialog.dart';
 import 'package:sidik_calibration/l10n/app_localizations.dart';
 import 'package:sidik_calibration/models/equipment_lookup.dart';
 import 'package:sidik_calibration/models/izin.dart';
@@ -187,7 +188,7 @@ void main() {
     await tester.pumpWidget(
       bungkus(
         [
-          sumberFotoProvider.overrideWithValue(MockSumberFoto(file: salinan)),
+          sumberFotoProvider.overrideWithValue(MockSumberFoto(file: salinan)), pemeriksaMutuFotoProvider.overrideWithValue((_) async => null),
           ...overrides,
         ],
         Scaffold(
