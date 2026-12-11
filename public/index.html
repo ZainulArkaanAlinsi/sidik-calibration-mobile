@@ -8,7 +8,8 @@
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://sidik-kalibrasi.web.app/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#f5f6f8">
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1216" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="id_ID">
 <meta property="og:site_name" content="PT Sidik">
@@ -30,94 +31,128 @@
 ]}
 </script>
 <style>
-:root{--bg:#f5f6f8;--card:#fff;--ink:#14181f;--soft:#5b6570;--line:#e3e7ec;--acc:#0b5cd5;--accbg:#eaf1fd;--r:16px}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1216;--card:#171b21;--ink:#e9ecf0;--soft:#9aa4b0;--line:#2a313a;--acc:#4f8ef7;--accbg:#16233a}}
+:root{color-scheme:light dark;--bg:#f5f6f8;--card:#fff;--ink:#14181f;--soft:#4f5964;--line:#e3e7ec;--acc:#0b5cd5;--onacc:#fff;--accbg:#eaf1fd;--r:20px;--sh:0 1px 2px rgba(20,24,31,.04),0 8px 24px rgba(20,24,31,.05)}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1216;--card:#171b21;--ink:#e9ecf0;--soft:#a3adb9;--line:#2a313a;--acc:#4f8ef7;--onacc:#0a1220;--accbg:#16233a;--sh:none}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;-webkit-font-smoothing:antialiased}
 .wrap{max-width:68rem;margin:0 auto;padding:0 1.25rem}
-header.top{padding:1rem 0;border-bottom:1px solid var(--line);background:var(--card)}
-.brand{display:flex;align-items:center;gap:.6rem;font-weight:700}
-.brand img{width:28px;height:28px}
-.hero{padding:clamp(2rem,6vw,4.5rem) 0 1.5rem}
-h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.12;letter-spacing:-.02em;margin:0 0 .75rem;max-width:20ch}
-.hero p{color:var(--soft);font-size:1.08rem;max-width:42rem;margin:0}
-.ver{display:inline-block;margin-top:1rem;font-size:.85rem;color:var(--soft);font-variant-numeric:tabular-nums}
-.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(11.5rem,1fr));padding:1.5rem 0 2rem}
-.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.4rem;display:flex;flex-direction:column;gap:.35rem}
+header.top{padding:.9rem 0;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--card) 88%,transparent)}
+.brand{display:flex;align-items:center;gap:.6rem;font-weight:700;letter-spacing:-.01em}
+.brand img{width:28px;height:28px;border-radius:7px}
+.hero{display:grid;gap:2rem;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center;padding:clamp(2.5rem,7vw,5.5rem) 0 clamp(2rem,5vw,3.5rem)}
+.eyebrow{margin:0 0 .75rem;font-size:.85rem;font-weight:600;color:var(--acc);letter-spacing:.01em}
+h1{font-size:clamp(2rem,5.2vw,3.4rem);line-height:1.08;letter-spacing:-.03em;margin:0 0 1rem;max-width:16ch;text-wrap:balance}
+.lead{color:var(--soft);font-size:1.1rem;max-width:34rem;margin:0}
+.cta{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.75rem}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.5rem;box-shadow:var(--sh)}
+.panel h2{margin:0 0 .25rem;font-size:.85rem;font-weight:600;color:var(--soft)}
+.panel .v{font-size:1.9rem;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:0 0 1rem}
+.panel dl{margin:0;display:grid;gap:.6rem}
+.panel dl div{display:flex;justify-content:space-between;gap:1rem;border-top:1px solid var(--line);padding-top:.6rem;font-size:.92rem}
+.panel dt{color:var(--soft)}.panel dd{margin:0;font-weight:600;text-align:right}
+a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:var(--acc);color:var(--onacc);text-decoration:none;font-weight:600;border-radius:12px;padding:.6rem 1.25rem;border:1px solid var(--acc);transition:filter .15s,background .15s}
+a.btn:hover{filter:brightness(1.08)}
+a.btn.alt{background:transparent;color:var(--acc);border-color:var(--line)}
+a.btn.alt:hover{background:var(--accbg);filter:none;border-color:var(--acc)}
+a.btn.lg{min-height:52px;padding:.7rem 1.75rem;font-size:1.05rem;border-radius:14px}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:12px}
+h2.sec{font-size:1.5rem;letter-spacing:-.02em;margin:0 0 1.25rem}
+.grid{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));padding:0 0 3rem}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.6rem;display:flex;flex-direction:column;gap:.3rem;box-shadow:var(--sh)}
 .card.on{border-color:var(--acc);box-shadow:0 0 0 3px var(--accbg)}
-.card h2{font-size:1.15rem;margin:1rem 0 0}
-.card .for{color:var(--soft);font-size:.9rem;margin:0 0 .6rem}
-.card .note{color:var(--soft);font-size:.82rem;margin:.6rem 0 0}
-.badge{display:none;position:absolute;top:.9rem;right:.9rem;font-size:.72rem;font-weight:600;color:var(--acc);background:var(--accbg);border-radius:99px;padding:.15rem .6rem}
+.card h3{font-size:1.25rem;letter-spacing:-.015em;margin:0}
+.card .for{color:var(--soft);font-size:.92rem;margin:0 0 1rem}
+.badge{display:none;position:absolute;top:1.1rem;right:1.1rem;font-size:.75rem;font-weight:600;color:var(--acc);background:var(--accbg);border-radius:99px;padding:.2rem .7rem}
 .card.on .badge{display:inline-block}
-a.btn{margin-top:auto;display:flex;align-items:center;justify-content:center;min-height:44px;background:var(--acc);color:#fff;text-decoration:none;font-weight:600;border-radius:12px;padding:.6rem 1rem}
-a.btn.alt{background:transparent;color:var(--acc);border:1px solid var(--acc)}
-a.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-section.help{padding:.5rem 0 2.5rem}
-section.help h2{font-size:1.25rem;margin:0 0 .75rem}
-details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.85rem 1.1rem;margin-bottom:.6rem}
-summary{cursor:pointer;font-weight:600}
-details p{color:var(--soft);margin:.6rem 0 0;font-size:.95rem}
-footer{border-top:1px solid var(--line);padding:1.5rem 0 2.5rem;color:var(--soft);font-size:.85rem}
+.act{display:grid;gap:.5rem;margin-top:auto}
+.act small{display:block;color:var(--soft);font-size:.84rem;margin:.1rem 0 .4rem}
+.act a.btn{width:100%}
+.act .btn.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.steps{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));padding:0 0 3rem}
+.steps .panel h3{margin:0 0 .75rem;font-size:1.1rem}
+.steps ol{margin:0;padding-left:1.25rem;color:var(--soft)}
+.steps li{margin:.35rem 0}.steps li::marker{color:var(--acc);font-weight:700}
+section.help{padding:0 0 3.5rem;max-width:46rem}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.35rem 1.1rem;margin-bottom:.6rem}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details p{color:var(--soft);margin:0 0 .85rem;font-size:.95rem}
+footer{border-top:1px solid var(--line);padding:1.5rem 0 2.5rem;color:var(--soft);font-size:.88rem}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 1.5rem}
+footer a{color:var(--acc);display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.cta a.btn{width:100%}}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><div class="brand"><img src="/favicon.svg" alt="" width="28" height="28">PT Sidik</div></div></header>
+<header class="top"><div class="wrap"><div class="brand"><img src="/favicon.svg" alt="Logo PT Sidik" width="28" height="28">PT Sidik</div></div></header>
 <main>
 <div class="wrap">
-<section class="hero">
-<h1>Unduh aplikasi SIDIK Kalibrasi</h1>
-<p>Pasang di Android atau Windows, atau buka lewat browser. Pilih aplikasi sesuai peran Anda.</p>
-<span class="ver" id="ver">Versi terbaru Lab: 1.0.848</span>
+<section class="hero" aria-labelledby="judul">
+<div>
+<p class="eyebrow">SIDIK Kalibrasi</p>
+<h1 id="judul">Unduh aplikasi SIDIK Kalibrasi</h1>
+<p class="lead">Pasang di Android atau Windows, atau buka lewat browser. Pilih aplikasi sesuai peran Anda.</p>
+<div class="cta">
+<a class="btn lg" id="cta" href="https://github.com/ZainulArkaanAlinsi/sidik-calibration-mobile/releases/latest/download/sidik-kalibrasi.apk" rel="noopener">Unduh APK untuk Android</a>
+<a class="btn alt lg" href="#aplikasi">Semua aplikasi</a>
+</div>
+</div>
+<aside class="panel" aria-label="Versi">
+<h2>Versi terbaru Lab</h2>
+<p class="v" id="ver">1.0.848</p>
+<dl><div><dt>Platform</dt><dd>Android, Windows, Web</dd></div><div><dt>Akun</dt><dd>Akun SIDIK</dd></div></dl>
+</aside>
 </section>
-<section class="grid" aria-label="Daftar aplikasi">
-<article class="card" data-os="android">
+<section id="aplikasi" aria-labelledby="h-app">
+<h2 class="sec" id="h-app">Pilih aplikasi</h2>
+<div class="grid">
+<article class="card" data-app="lab">
 <span class="badge">Untuk Anda</span>
-<h2>Lab untuk Android</h2><p class="for">Teknisi lab · Android</p>
-<a class="btn" href="https://github.com/ZainulArkaanAlinsi/sidik-calibration-mobile/releases/latest/download/sidik-kalibrasi.apk" rel="noopener">Unduh APK</a>
-<p class="note">Sekitar 90 MB. Izinkan pemasangan dari sumber ini saat diminta.</p>
+<h3>Lab</h3><p class="for">Teknisi dan admin lab</p>
+<div class="act">
+<div><a class="btn alt" data-os="android" href="https://github.com/ZainulArkaanAlinsi/sidik-calibration-mobile/releases/latest/download/sidik-kalibrasi.apk" rel="noopener">Unduh APK</a><small>Android. Sekitar 90 MB. Izinkan pemasangan dari sumber ini saat diminta.</small></div>
+<div><a class="btn alt" data-os="windows" href="/sidik-windows.zip" download>Unduh untuk Windows</a><small>Windows 10/11. Ekstrak seluruh isi zip, lalu jalankan sidik_calibration.exe.</small></div>
+<div><a class="btn alt" data-os="web" href="/app/">Buka aplikasi web</a><small>Tanpa pasang, semua browser. Pindai lembar kerja hanya tersedia di aplikasi HP.</small></div>
+</div>
 </article>
-<article class="card" data-os="windows">
-<span class="badge">Untuk Anda</span>
-<h2>Lab untuk Windows</h2><p class="for">Teknisi dan admin · Windows 10/11</p>
-<a class="btn" href="/sidik-windows.zip" download>Unduh untuk Windows</a>
-<p class="note">Ekstrak seluruh isi zip, lalu jalankan sidik_calibration.exe.</p>
+<article class="card" data-app="pelanggan">
+<h3>Pelanggan</h3><p class="for">Pelanggan · Android</p>
+<div class="act"><div><a class="btn alt" href="https://github.com/ZainulArkaanAlinsi/sidik-pelanggan-mobile/releases/latest/download/sidik-pelanggan.apk" rel="noopener">Unduh APK</a><small>Lihat alat dan sertifikat Anda. Hanya baca.</small></div></div>
 </article>
-<article class="card" data-os="web">
-<span class="badge">Untuk Anda</span>
-<h2>Lab versi web</h2><p class="for">Tanpa pasang · semua browser</p>
-<a class="btn alt" href="/app/">Buka aplikasi web</a>
-<p class="note">Pindai lembar kerja hanya tersedia di aplikasi HP.</p>
+<article class="card" data-app="studio">
+<h3>Sidik Studio</h3><p class="for">Admin · browser laptop</p>
+<div class="act"><div><a class="btn alt" href="https://sidik-studio.web.app/" rel="noopener">Buka Studio</a><small>Kelola data dan metode. Perlu akun admin.</small></div></div>
 </article>
-<article class="card" data-os="pelanggan">
-<span class="badge">Untuk Anda</span>
-<h2>Pelanggan</h2><p class="for">Pelanggan · Android</p>
-<a class="btn" href="https://github.com/ZainulArkaanAlinsi/sidik-pelanggan-mobile/releases/latest/download/sidik-pelanggan.apk" rel="noopener">Unduh APK</a>
-<p class="note">Lihat alat dan sertifikat Anda. Hanya baca.</p>
-</article>
-<article class="card" data-os="studio">
-<span class="badge">Untuk Anda</span>
-<h2>Sidik Studio</h2><p class="for">Admin · browser laptop</p>
-<a class="btn alt" href="https://sidik-studio.web.app/" rel="noopener">Buka Studio</a>
-<p class="note">Kelola data dan metode. Perlu akun admin.</p>
-</article>
+</div>
 </section>
-<section class="help">
-<h2>Bantuan pemasangan</h2>
+<section aria-labelledby="h-pasang">
+<h2 class="sec" id="h-pasang">Cara pasang</h2>
+<div class="steps">
+<div class="panel"><h3>Android</h3><ol><li>Unduh APK Lab atau Pelanggan.</li><li>Izinkan pemasangan dari sumber ini.</li><li>Buka aplikasi, masuk dengan akun SIDIK.</li></ol></div>
+<div class="panel"><h3>Windows</h3><ol><li>Unduh file zip.</li><li>Ekstrak seluruh isinya.</li><li>Jalankan sidik_calibration.exe.</li></ol></div>
+<div class="panel"><h3>Web</h3><ol><li>Buka aplikasi web atau Studio.</li><li>Masuk dengan akun SIDIK.</li></ol></div>
+</div>
+</section>
+<section class="help" aria-labelledby="h-bantuan">
+<h2 class="sec" id="h-bantuan">Bantuan pemasangan</h2>
 <details><summary>Android memberi peringatan keamanan</summary><p>Aplikasi tidak lewat Play Store, jadi Android bertanya sekali. Pilih Setelan, izinkan pemasangan dari sumber ini, lalu Tetap pasang. Pembaruan berikutnya otomatis dari dalam aplikasi.</p></details>
 <details><summary>Windows menampilkan "Windows protected your PC"</summary><p>Klik More info, lalu Run anyway. Aplikasi belum bertanda tangan digital berbayar.</p></details>
 <details><summary>Butuh akun?</summary><p>Ya. Masuk memakai akun SIDIK dari PT Sidik. Hubungi admin lab Anda bila belum punya.</p></details>
 </section>
 </div>
 </main>
-<footer><div class="wrap">&copy; 2026 PT Sidik. Layanan kalibrasi.</div></footer>
+<footer><div class="wrap"><span>&copy; 2026 PT Sidik. Layanan kalibrasi.</span><a href="#judul">Kembali ke atas</a></div></footer>
 <script>
 (function(){
 var ua=navigator.userAgent||"",mob=/Android/i.test(ua),win=/Windows/i.test(ua),os=mob?"android":win?"windows":"web";
-var c=document.querySelector('[data-os="'+os+'"]');if(c)c.classList.add("on");
+var b=document.querySelector('.act [data-os="'+os+'"]'),cta=document.getElementById("cta");
+if(b){b.classList.remove("alt");b.classList.add("on");b.closest(".card").classList.add("on");
+cta.href=b.getAttribute("href");if(b.hasAttribute("download"))cta.setAttribute("download","");else cta.removeAttribute("download");
+cta.textContent=os==="android"?"Unduh APK untuk Android":os==="windows"?"Unduh untuk Windows":"Buka aplikasi web"}
 fetch("https://sidik-calibration-api.onrender.com/api/app/versi-terbaru",{headers:{Accept:"application/json"}})
 .then(function(r){return r.ok?r.json():Promise.reject()})
-.then(function(d){if(d&&d.tersedia&&d.versi)document.getElementById("ver").textContent="Versi terbaru Lab: "+d.versi})
+.then(function(d){if(d&&d.tersedia&&d.versi)document.getElementById("ver").textContent=d.versi})
 .catch(function(){});
 })();
 </script>
