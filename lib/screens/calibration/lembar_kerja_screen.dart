@@ -17,7 +17,6 @@ import '../../models/calibration_detail.dart'
     show MeasurementResult, penandaGalatMaster;
 import '../../models/calibration_history_item.dart' show CalibrationStatus;
 import '../../models/calibration_draft.dart' show LokasiKalibrasi;
-import '../../core/config/app_config.dart';
 import '../../models/equipment.dart';
 import '../../models/equipment_lookup.dart';
 import '../../models/lembar_kerja.dart';
@@ -30,8 +29,6 @@ import '../../providers/draf_lokal_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/calibration_input_provider.dart';
 import '../../providers/history_provider.dart';
-import '../../providers/konfigurasi_provider.dart'
-    show pemantauKonfigurasiProvider;
 import '../../providers/jam_provider.dart';
 import '../../providers/lembar_kerja_provider.dart';
 import '../../providers/verifikasi_sel_provider.dart';
@@ -194,15 +191,7 @@ class _LembarKerjaScreenState extends ConsumerState<LembarKerjaScreen>
     // tengah pembangunan pohon widget ditolak Riverpod.
     final kunci = _kunci;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      // Daftar standar (identitas, tanggal berlaku) dan versi konfigurasi lab
-      // ikut disegarkan saat lembar dibuka: Studio bisa menambah/mengganti
-      // standar kapan saja dan itu tidak boleh menunggu tarikan berkala.
-      ref.invalidate(standardListProvider);
-      if (!AppConfig.useMock) {
-        unawaited(ref.read(pemantauKonfigurasiProvider).periksa(paksa: true));
-      }
-      if (!ref.exists(lembarKerjaProvider(kunci))) return;
+      if (!mounted || !ref.exists(lembarKerjaProvider(kunci))) return;
       final kini = ref.read(lembarKerjaProvider(kunci));
       if (kini.hasValue && !kini.isLoading) {
         ref.invalidate(lembarKerjaProvider(kunci));
@@ -227,7 +216,6 @@ class _LembarKerjaScreenState extends ConsumerState<LembarKerjaScreen>
         mounted &&
         !ref.read(lembarKotorProvider.notifier).ada) {
       ref.invalidate(lembarKerjaProvider(_kunci));
-      ref.invalidate(standardListProvider);
     }
   }
 
