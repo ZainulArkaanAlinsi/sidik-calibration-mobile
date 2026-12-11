@@ -137,6 +137,13 @@ import 'package:flutter_test/flutter_test.dart';
 /// berubah; golden TIDAK diperbarui. Logika baca galat ada di
 /// `lib/services/galat_sel_foto.dart` (di luar folder beku). Hash sebelumnya:
 /// `4e01c713...` (lembar kerja), `6b1607bd...` (state).
+/// ## Perubahan hash lewat buka-kunci: tampilkan #REF!, bukan 0 (11 Des 2026)
+///
+/// STATUS PERSETUJUAN: keputusan pemilik 11 Des 2026: persis Excel termasuk sel
+/// rusak — tampilkan #REF!, bukan 0. `lembar_kerja_screen.dart`: kolom U95 di
+/// tabel hasil menulis `#REF!` bila U95 titik `null` dari API (master `#REF!`).
+/// Hanya teks nilai; tata letak tidak berubah, golden TIDAK diperbarui. Hash
+/// sebelumnya: `7a479ed7...`.
 const Map<String, String> _hashBeku = {
   // ── Lembar kerja (`lib/screens/calibration/`), 17 berkas dari BEKU.md ────────
   // Hash tiga layar (lembar_kerja_screen, temperatur_indikator_gerbang_screen,
@@ -144,7 +151,7 @@ const Map<String, String> _hashBeku = {
   // pemanggil di dalam berkas); lainnya masih hash L0. `lembar_kerja_screen`
   // berubah lagi 15 Nov 2026 (foto awal "Pindai lembar kerja", lihat atas).
   'lib/screens/calibration/lembar_kerja_screen.dart':
-      '7a479ed7b0246c030155377229391d1aa39c9c3e0fe3403041f1ca8a711288bb',
+      'ea727073bbb6a0e4c7d3d0be4b57fd942f958d8e6bee971819dc0100273cc6c3',
   'lib/screens/calibration/lembar_kerja_state.dart':
       '3d1d0439f2995ff5fa877366f51c786a1e5f65b9109d111916ed6231fdf4ad1b',
   'lib/screens/calibration/kinerja_lembar.dart':
