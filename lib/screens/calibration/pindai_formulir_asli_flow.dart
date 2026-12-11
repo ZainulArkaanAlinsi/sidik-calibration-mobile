@@ -641,7 +641,14 @@ int _terapkanHasil({
   }
 
   if (sel.isEmpty) {
-    kabar(tabelTakCocok ? l10n.lkAsliTabelTakCocok : l10n.lkAsliTakAdaSel);
+    final dasar = tabelTakCocok
+        ? l10n.lkAsliTabelTakCocok
+        : l10n.lkAsliTakAdaSel;
+    kabar(
+      hasil.nilaiTakDitempatkan > 0
+          ? '$dasar\n${l10n.lkAsliNilaiTakDitempatkan(hasil.nilaiTakDitempatkan)}'
+          : dasar,
+    );
     return 0;
   }
 
@@ -715,13 +722,18 @@ int _terapkanHasil({
   // (di atas "tidak ada angka" bila tidak ada yang terisi sama sekali).
   final tampilTabel =
       tabelTakCocok && (terisi == 0 || hasil.ukur.durasiMs.containsKey('awan'));
-  final kabarUtama = !tampilTabel
+  final kabarTabel = !tampilTabel
       ? kabarIsi
       : terisi == 0
       ? l10n.lkAsliTabelTakCocok
       : '$kabarIsi\n${l10n.lkAsliTabelTakCocok}';
-  // Catatan pemetaan semantik sengaja tidak ditampilkan (pemilik 9 Des 2026: foto langsung
-  // masuk lembar, tanpa kabar tambahan). Sel ragu tetap ditandai di field.
+  // Nilai foto yang tidak mendarat di sel mana pun (jalur semantik): tidak
+  // pernah dibuang diam-diam.
+  final kabarUtama = hasil.nilaiTakDitempatkan > 0
+      ? '$kabarTabel\n${l10n.lkAsliNilaiTakDitempatkan(hasil.nilaiTakDitempatkan)}'
+      : kabarTabel;
+  // `catatanPemetaan` (catatan teknis) tetap tidak ditampilkan; yang tampil hanya
+  // nilai bernilai yang tak bisa ditempatkan. Sel ragu ditandai di field.
   messenger.showSnackBar(SnackBar(content: Text(kabarUtama)));
 
   // Ukuran kerja (angka saja, tanpa teks/citra) ke catatan lokal HP.

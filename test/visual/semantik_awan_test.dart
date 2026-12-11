@@ -371,6 +371,72 @@ void main() {
       ]);
       // 1 tak_terpetakan + 1 peringatan + 2 sel tanpa tempat.
       expect(h.catatanPemetaan, 4);
+      // Dua nilai bernilai tak punya tempat: dikabarkan ke teknisi.
+      expect(h.nilaiTakDitempatkan, 2);
+    });
+
+    test('titik beda tipis dari titik templat: terisi sebagai RAGU, '
+        'tidak dihitung hilang', () {
+      final b = _jawab(
+        _sem(
+          tabel: [
+            _tabel('sesudah_adjustment', [
+              _sel('pembacaan', 4.0, 1, _bukti('4,01')),
+              // tercetak 10.0, templat 10.01
+              _sel('pembacaan', 10.0, 1, _bukti('10,02')),
+            ]),
+          ],
+        ),
+      );
+      final h = bacaanAwanKeHasilAsli(b, t)!;
+      final p = _perKunci(h);
+      expect(p['sesudah_adjustment|3|1|pembacaan']!.teks, '10,02');
+      expect(p['sesudah_adjustment|3|1|pembacaan']!.keyakinan, lessThan(0.7));
+      expect(
+        p['sesudah_adjustment|1|1|pembacaan']!.keyakinan,
+        greaterThan(0.7),
+      );
+      expect(h.nilaiTakDitempatkan, 0);
+    });
+
+    test('titik beda tipis tidak menimpa jawaban pasti; dua nilai berebut '
+        'satu sel: tak satu pun dipilih, keduanya dikabarkan', () {
+      final b = _jawab(
+        _sem(
+          tabel: [
+            _tabel('sesudah_adjustment', [
+              _sel('pembacaan', 4.0, 1, _bukti('4,01')),
+              _sel('pembacaan', 4.03, 1, _bukti('4,99')), // kalah dari pasti
+              _sel('pembacaan', 7.0, 1, _bukti('7,01')),
+              _sel('pembacaan', 7.03, 1, _bukti('7,02')), // kalah dari pasti
+              _sel('pembacaan', 10.0, 1, _bukti('10,01')),
+              _sel('pembacaan', 10.005, 1, _bukti('10,02')),
+            ]),
+          ],
+        ),
+      );
+      final h = bacaanAwanKeHasilAsli(b, t)!;
+      final p = _perKunci(h);
+      expect(p['sesudah_adjustment|1|1|pembacaan']!.teks, '4,01');
+      expect(p['sesudah_adjustment|2|1|pembacaan']!.teks, '7,01');
+      expect(p['sesudah_adjustment|3|1|pembacaan']!.teks, isNull);
+      expect(p.values.where((e) => e.teks == '4,99'), isEmpty);
+      // 2 sel kalah dari jawaban pasti + 2 sel berebut satu titik.
+      expect(h.nilaiTakDitempatkan, 4);
+    });
+
+    test('semua terpetakan: tidak ada kabar nilai hilang', () {
+      final b = _jawab(
+        _sem(
+          tabel: [
+            _tabel('sesudah_adjustment', [
+              _sel('pembacaan', 4.0, 1, _bukti('4,01')),
+              _sel('pembacaan', 4.0, 2, _bukti(null, status: 'kosong')),
+            ]),
+          ],
+        ),
+      );
+      expect(bacaanAwanKeHasilAsli(b, t)!.nilaiTakDitempatkan, 0);
     });
 
     test('tabel dengan kunci tak dikenal: tidak ada yang diisi, tabel lain '
@@ -581,6 +647,37 @@ void main() {
       // Pemilik 9 Des 2026: foto langsung masuk lembar, tanpa kabar catatan tambahan.
       expect(find.textContaining('catatan pemetaan'), findsNothing);
       expect(find.byType(AlertDialog), findsNothing);
+      expect(find.textContaining('tidak bisa ditempatkan'), findsNothing);
+    });
+
+    testWidgets('nilai yang tak bisa ditempatkan: sisanya tetap terisi dan '
+        'teknisi dikabari dengan jumlahnya', (tester) async {
+      final isian = lembar();
+      final awan = _jawab(
+        _sem(
+          tabel: [
+            _tabel('sesudah_adjustment', [
+              _sel('pembacaan', 4.0, 1, _bukti('4,01')),
+              _sel('pembacaan', 9.0, 1, _bukti('9,01')),
+              _sel('pembacaan', 4.0, 9, _bukti('4,09')),
+            ]),
+          ],
+        ),
+      );
+
+      final r = await jalankan(tester, isian: isian, awan: awan);
+
+      expect(r.terisi, 1);
+      expect(
+        isian.titik[4.00]!.kotak('sesudah_adjustment', 'pembacaan', 0).text,
+        '4,01',
+      );
+      expect(
+        find.textContaining(
+          '2 nilai dari foto tidak bisa ditempatkan — cek manual',
+        ),
+        findsOneWidget,
+      );
     });
   });
 }

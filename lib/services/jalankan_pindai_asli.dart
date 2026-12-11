@@ -151,6 +151,7 @@ class HasilBacaAsli {
     this.ukur = UkurPindaiAsli.kosong,
     this.catatanPemetaan = 0,
     this.tabelTakCocok = false,
+    this.nilaiTakDitempatkan = 0,
   });
 
   /// Pembaca awan membaca tabel berangka yang TIDAK mendarat di tabel templat
@@ -158,6 +159,11 @@ class HasilBacaAsli {
   /// memberi tahu teknisi (isi manual / foto ulang), bukan lembar kosong
   /// diam-diam.
   final bool tabelTakCocok;
+
+  /// Jumlah nilai bernilai dari foto (jalur semantik) yang tidak bisa
+  /// ditempatkan di sel mana pun dengan pasti. Layar memberi tahu teknisi
+  /// ("cek manual"); tidak pernah dibuang diam-diam.
+  final int nilaiTakDitempatkan;
 
   /// Jumlah catatan pemetaan semantik pembaca awan (kolom/judul tak dikenal,
   /// peringatan server, sel tanpa tempat di lembar). 0 = tidak ada / jalur lama.
