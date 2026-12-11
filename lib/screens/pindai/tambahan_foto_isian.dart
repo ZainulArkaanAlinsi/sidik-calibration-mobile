@@ -148,6 +148,58 @@ extension TambahanFotoIsian on LembarKerjaState {
     return terpasang;
   }
 
+  /// Kotak centang PILIHAN (Location Inlab/Insitu, TH-n "Thermohygro used"):
+  /// untuk tiap kolom bertipe pilihan yang masih kosong, kotak yang tercentang
+  /// jelas (tanpa ragu) dan cocok PENUH dengan tepat satu pilihan kolom itu
+  /// mengisinya. Dua kotak tercentang yang menunjuk pilihan berbeda di satu
+  /// kolom = tidak ditebak. Kolom yang sudah terisi tidak pernah ditimpa.
+  ///
+  /// Mengembalikan jumlah kolom yang terisi.
+  int terapkanCentangPilihanAwan(List<CentangAwan> centang) {
+    final tercentang = [
+      for (final c in centang)
+        if (c.dicentang == true && !c.ragu && _kataLabel(c.label).isNotEmpty) c,
+    ];
+    if (tercentang.isEmpty) return 0;
+
+    var terisi = 0;
+    for (final bagian in bentuk.bagian) {
+      for (final f in bagian.field) {
+        if (f.tipe != TipeField.pilihan || f.pilihan.isEmpty) continue;
+        if (f.spesifikasiAlat) continue;
+        final kotak = teks[f.kode];
+        if (kotak == null || kotak.text.trim().isNotEmpty) continue;
+
+        final cocok = <String>{};
+        for (final c in tercentang) {
+          final k = _kataLabel(c.label);
+          for (final p in f.pilihan) {
+            // Himpunan kata HARUS sama persis (label pilihan, atau grup + label):
+            // "Buffer 1" tidak boleh mengisi pilihan "TH-1".
+            final kp = _kataLabel(p.label);
+            final kg = _kataLabel('${p.grup ?? ''} ${p.label}');
+            if (kp.isNotEmpty && (_samaKata(k, kp) || _samaKata(k, kg))) {
+              cocok.add(p.nilai);
+            }
+          }
+        }
+        if (cocok.length != 1) continue;
+
+        kotak.text = cocok.single;
+        isianDariFoto.add(f.kode);
+        cekIsian.tandai(f.kode, kotak.text);
+        terisi++;
+      }
+    }
+
+    if (terisi > 0) {
+      adaIsianDariFoto = true;
+      revisiCek.value++;
+    }
+
+    return terisi;
+  }
+
   Map<String, TipeField> _tipeField() => {
     for (final bagian in bentuk.bagian)
       for (final f in bagian.field) f.kode: f.tipe,
@@ -205,6 +257,9 @@ Set<String> _kataLabel(String s) {
 
 /// Kemiripan dua himpunan kata: kata sama, atau salah satu awalan kata lain
 /// (>= 4 huruf), dibagi ukuran himpunan terkecil.
+bool _samaKata(Set<String> a, Set<String> b) =>
+    a.length == b.length && a.containsAll(b);
+
 double _kemiripan(Set<String> a, Set<String> b) {
   if (a.isEmpty || b.isEmpty) return 0;
   var cocok = 0;

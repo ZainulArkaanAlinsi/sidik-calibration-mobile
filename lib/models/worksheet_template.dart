@@ -33,6 +33,38 @@ class WorksheetTemplate {
     this.asli = AsliDiDaftar.tidakAda,
   });
 
+  /// Salinan dengan [tabel] dan/atau [selAsli] diganti; semua field lain sama.
+  /// Dipakai alur foto yang MEMPERLUAS baris grid sesuai kertas
+  /// (`perluas_baris_foto.dart`).
+  WorksheetTemplate dengan({
+    List<TabelTemplate>? tabel,
+    List<SelTemplateAsli>? selAsli,
+  }) => WorksheetTemplate(
+    templateId: templateId,
+    versi: versi,
+    kodeDokumen: kodeDokumen,
+    judul: judul,
+    tabel: tabel ?? this.tabel,
+    sel: sel,
+    siapPindai: siapPindai,
+    alasanBelumSiap: alasanBelumSiap,
+    ukuranReferensi: ukuranReferensi,
+    marker: marker,
+    jangkar: jangkar,
+    qrIsi: qrIsi,
+    kertas: kertas,
+    revisi: revisi,
+    modeUji: modeUji,
+    halamanPt: halamanPt,
+    jangkarTeks: jangkarTeks,
+    selAsli: selAsli ?? this.selAsli,
+    isian: isian,
+    centang: centang,
+    perluKonfirmasiLab: perluKonfirmasiLab,
+    revisiTercetak: revisiTercetak,
+    asli: asli,
+  );
+
   /// Ringkasan formulir ASLI untuk entri ini di `GET /worksheet-templates`
   /// (kunci `asli`). Hanya terisi dari DAFTAR; template satuan (`cetak` maupun
   /// `?kertas=asli`) tidak membawanya, jadi bawaannya [AsliDiDaftar.tidakAda].

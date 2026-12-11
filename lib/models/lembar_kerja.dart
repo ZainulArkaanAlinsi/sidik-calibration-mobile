@@ -1375,7 +1375,7 @@ bool _campuran(dynamic nilai) => switch (nilai) {
 /// di posisi berbeda, jumlahnya ikut berapa termokopel yang benar-benar
 /// dipasang teknisi — jadi barisnya bisa ditambah & dikurangi di layar.
 class GridSensorBentuk {
-  const GridSensorBentuk({
+  GridSensorBentuk({
     required this.jumlahSensorSaran,
     required this.pengulangan,
     required this.butuhChannelUntuk,
@@ -1387,7 +1387,7 @@ class GridSensorBentuk {
   /// Berapa termokopel yang BIASANYA dipasang (master: 9). Cuma saran jumlah
   /// baris awal — bukan batas. Chamber kecil boleh kurang, dan backend
   /// menerima sampai 40 per set point.
-  final int jumlahSensorSaran;
+  int jumlahSensorSaran;
 
   /// Nomor kolom pembacaan yang tercetak, mis. `[1, 2, 3, 4, 5]`.
   ///
@@ -1423,6 +1423,13 @@ class GridSensorBentuk {
   /// salinannya sendiri bakal terus menampilkan aturan lama sesudah backend
   /// dibetulkan.
   final String catatanSensorAcuan;
+
+  /// Foto kertas memuat lebih banyak termokopel daripada saran server:
+  /// naikkan jumlah baris termokopel (alamat baris foto ikut). Tidak pernah
+  /// mengurangi. Berlaku untuk lembar yang sedang diisi saja.
+  void perluasSensor(int jumlah) {
+    if (jumlah > jumlahSensorSaran) jumlahSensorSaran = jumlah;
+  }
 
   /// Kalibrator [merk] butuh nomor Channel per termokopel?
   bool butuhChannel(String? merk) {
