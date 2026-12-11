@@ -29,6 +29,7 @@ import 'package:sidik_calibration/screens/calibration/widgets/tanda_cek_sel.dart
     show PanelGerbangCek;
 import 'package:sidik_calibration/screens/pindai/banner_jenis_dari_foto.dart';
 import 'package:sidik_calibration/screens/pindai/blok_identitas_foto.dart';
+import 'package:sidik_calibration/screens/pindai/gerbang_mutu_foto_dialog.dart';
 import 'package:sidik_calibration/screens/pindai/pindai_lembar_flow.dart';
 import 'package:sidik_calibration/services/calibration_service.dart';
 import 'package:sidik_calibration/services/catatan_identifikasi_lembar.dart';
@@ -292,6 +293,8 @@ class _Uji {
     worksheetScanServiceProvider.overrideWithValue(layanan),
     pindaiLembarAktifProvider.overrideWithValue(true),
     sumberFotoProvider.overrideWithValue(sumber),
+    // Foto uji sintetis/kosong; gerbang mutu diuji di gerbang_mutu_foto_test.
+    pemeriksaMutuFotoProvider.overrideWithValue((_) async => null),
     catatanIdentifikasiLembarProvider.overrideWithValue(catatan),
     if (mesin != null) mesinPindaiAsliProvider.overrideWithValue(mesin),
     pabrikPembacaPindaiProvider.overrideWithValue((

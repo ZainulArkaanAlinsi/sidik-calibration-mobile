@@ -29,6 +29,7 @@ import '../../services/pembaca_sel.dart' show PembacaSel;
 import '../../services/urutan_kertas.dart';
 import '../../models/bacaan_lembar_awan.dart';
 import '../../services/visual/bacaan_halaman_awal.dart';
+import '../pindai/gerbang_mutu_foto_dialog.dart';
 import '../pindai/tambahan_foto_isian.dart';
 import '../../services/visual/lembar_awan_ke_lembar.dart';
 import '../../services/visual/perluas_baris_foto.dart';
@@ -244,6 +245,26 @@ Future<int> _pindaiSekali({
       return 0;
     }
     await hapusBerkasFoto(berkas);
+
+    // Gerbang mutu: foto jelas buram/gelap/silau ditawari jepret ulang SEBELUM
+    // panggilan awan (jatah terbatas). Foto baik lewat tanpa dialog.
+    if (!context.mounted) return 0;
+    final gerbang = await gerbangMutuFoto(
+      context,
+      bita,
+      periksa: ref.read(pemeriksaMutuFotoProvider),
+    );
+    if (!context.mounted) return 0;
+    if (gerbang.ulangi) {
+      return _pindaiSekali(
+        context: context,
+        ref: ref,
+        isian: isian,
+        template: template,
+        mintaFotoUlang: mintaFotoUlang,
+        mesin: mesin,
+      );
+    }
   }
 
   // ---- Jalur UTAMA: pembaca awan (keputusan pemilik 4 Des 2026) -------------

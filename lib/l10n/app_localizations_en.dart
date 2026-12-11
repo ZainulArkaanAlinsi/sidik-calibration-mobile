@@ -8067,6 +8067,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pindaiLembarMembaca => 'Recognizing the sheet type...';
 
   @override
+  String get pindaiFotoBuram => 'Photo is blurry — retake?';
+
+  @override
+  String get pindaiFotoGelap => 'Photo is too dark — retake?';
+
+  @override
+  String get pindaiFotoSilau => 'Photo has glare — retake?';
+
+  @override
+  String get pindaiFotoUlangi => 'Retake';
+
+  @override
+  String get pindaiFotoTetapKirim => 'Send anyway';
+
+  @override
   String get pindaiLembarButuhKoneksi =>
       'The sheet type list needs a connection. Try again or start manually.';
 

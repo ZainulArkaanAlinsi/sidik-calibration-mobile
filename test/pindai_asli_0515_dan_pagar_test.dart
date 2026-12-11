@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
+import 'package:sidik_calibration/screens/pindai/gerbang_mutu_foto_dialog.dart';
 import 'package:sidik_calibration/l10n/app_localizations.dart';
 import 'package:sidik_calibration/models/lembar_kerja.dart';
 import 'package:sidik_calibration/models/worksheet_scan.dart';
@@ -350,7 +351,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            sumberFotoProvider.overrideWithValue(MockSumberFoto(file: salinan)),
+            sumberFotoProvider.overrideWithValue(MockSumberFoto(file: salinan)), pemeriksaMutuFotoProvider.overrideWithValue((_) async => null),
           ],
           child: MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,

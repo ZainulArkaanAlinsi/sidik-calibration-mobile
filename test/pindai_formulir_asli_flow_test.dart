@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
+import 'package:sidik_calibration/screens/pindai/gerbang_mutu_foto_dialog.dart';
 import 'package:sidik_calibration/l10n/app_localizations.dart';
 import 'package:sidik_calibration/models/lembar_kerja.dart';
 import 'package:sidik_calibration/models/worksheet_template.dart';
@@ -123,7 +124,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [sumberFotoProvider.overrideWithValue(sumber), ...tambahan],
+        overrides: [sumberFotoProvider.overrideWithValue(sumber), pemeriksaMutuFotoProvider.overrideWithValue((_) async => null), ...tambahan],
         child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
