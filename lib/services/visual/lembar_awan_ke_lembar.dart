@@ -254,16 +254,29 @@ bool _kolomBerisiLabelCetak(
   };
   var urut = true;
   var cetak = true;
+  // Blok bertumpuk dengan nomor Repeat berulang (stopwatch: 1 2 3, 1 2 3).
+  final siklus = <bool>[
+    for (var n = 2; n <= baris.length ~/ 2; n++)
+      if (baris.length % n == 0) true,
+  ];
+  final panjangSiklus = [
+    for (var n = 2; n <= baris.length ~/ 2; n++)
+      if (baris.length % n == 0) n,
+  ];
   for (var r = 0; r < baris.length; r++) {
     final t = j < baris[r].length ? baris[r][j].teks : null;
     if (t == null) return false;
     final angka = double.tryParse(t.replaceAll(',', '.').trim());
-    if (int.tryParse(t.trim()) != r + 1) urut = false;
+    final nomor = int.tryParse(t.trim());
+    if (nomor != r + 1) urut = false;
+    for (var i = 0; i < panjangSiklus.length; i++) {
+      if (nomor != r % panjangSiklus[i] + 1) siklus[i] = false;
+    }
     if (!(label.contains(_norm(t)) ||
         (angka != null && titik.contains(angka)))) {
       cetak = false;
     }
-    if (!urut && !cetak) return false;
+    if (!urut && !cetak && !siklus.any((x) => x)) return false;
   }
 
   return true;
@@ -488,10 +501,26 @@ List<Set<String>>? _kunciBarisGrid(
   };
   final hasil = <Set<String>>[];
   final semua = <String>{};
+  // Beberapa baris kertas untuk SATU baris templat (piston: M0..M10 untuk satu
+  // titik; stopwatch: Repeatability 1..3): yang tercetak di kertas adalah
+  // pengulangannya, bukan label baris templat (yang akan kembar).
+  final perBaris = <String, int>{};
+  for (final g in grid) {
+    final b = {for (final s in g) '${s.tabelId}|${s.barisKe}'};
+    if (b.length == 1) perBaris[b.single] = (perBaris[b.single] ?? 0) + 1;
+  }
+  final labelUlang = {for (final t in tabel) t.tabelId: t.labelPengulangan};
   for (final g in grid) {
     final baris = {for (final s in g) '${s.tabelId}|${s.barisKe}'};
     final Set<String> k;
-    if (baris.length == 1) {
+    if (baris.length == 1 && (perBaris[baris.single] ?? 0) > 1) {
+      final r = {for (final s in g) s.repeatNo};
+      if (r.length != 1 || r.single <= 0) return null;
+      final l = labelUlang[g.first.tabelId]?[r.single];
+      k = l != null && _norm(l).isNotEmpty
+          ? {..._bentukKunciFoto(l)}
+          : {'N:${r.single.toDouble()}'};
+    } else if (baris.length == 1) {
       final l = label[baris.single];
       if (l == null || _norm(l).isEmpty) return null;
       k = _bentukKunciTemplat(l);
@@ -834,6 +863,7 @@ HasilBacaAsli? bacaanAwanKeHasilAsli(
   final selAwan = petaTabel.sel;
   final isianAwan = _petakanIsian(b, template);
   var catatanPemetaan = 0;
+  var nilaiTakDitempatkan = 0;
 
   // Jalur SEMANTIK (`data.semantik`): sel diisi menurut kunci skema, bukan
   // bentuk tabel. Tabel templat yang kena semantik menggantikan hasil jalur
@@ -841,6 +871,7 @@ HasilBacaAsli? bacaanAwanKeHasilAsli(
   final sem = b.semantik;
   if (sem != null && sem.adaIsi) {
     final p = petakanSemantik(sem, template);
+    final lamaKosong = selAwan.isEmpty; // sebelum disentuh semantik
     // Semantik menggantikan bacaan lama per TABEL, tetapi hanya bila ia
     // memetakan sel paling sedikit sebanyak bacaan lama (bentuk persis):
     // semantik yang separuh jatuh (mis. nomor baris kembar di dua blok kertas)
@@ -873,6 +904,12 @@ HasilBacaAsli? bacaanAwanKeHasilAsli(
       ]);
     isianAwan.addAll(p.isian);
     catatanPemetaan = p.catatan;
+    // Hanya yang benar-benar hilang: tabel yang semantiknya dipakai, dan tabel
+    // foto tanpa pasangan hanya bila jalur lama pun tidak mengisi satu sel pun
+    // (kalau jalur lama sudah mengisi, nilainya tidak hilang).
+    nilaiTakDitempatkan = p.takDitempatkan.entries
+        .where((e) => e.key.isEmpty ? lamaKosong : tabelDiganti.contains(e.key))
+        .fold<int>(0, (n, e) => n + e.value);
   }
   if (selAwan.isEmpty && isianAwan.isEmpty) return null;
   final tabelTakCocok =
@@ -945,6 +982,7 @@ HasilBacaAsli? bacaanAwanKeHasilAsli(
     ukur: UkurPindaiAsli(durasiMs: {'awan': b.durasiMs}),
     catatanPemetaan: catatanPemetaan,
     tabelTakCocok: tabelTakCocok,
+    nilaiTakDitempatkan: nilaiTakDitempatkan,
   );
 }
 
@@ -958,6 +996,7 @@ typedef PetaSemantik = ({
   Map<String, SelAwan> isian,
   Set<String> tabelDisentuh,
   int catatan,
+  Map<String, int> takDitempatkan,
 });
 
 /// Bukti server -> sel pembaca awan. HANYA bukti bernilai yang sampai sini
@@ -1063,6 +1102,16 @@ PetaSemantik petakanSemantik(SemantikAwan sem, WorksheetTemplate template) {
       sem.tabel.fold<int>(0, (n, t) => n + t.peringatan.length);
 
   final tujuan = <String, List<SelAwan>>{};
+  // Nilai bernilai dari foto yang TIDAK mendarat di sel mana pun, per tabel
+  // (kunci '' = tabel foto yang tak terpetakan ke tabel templat). Dilaporkan ke
+  // teknisi; tidak pernah hilang diam-diam.
+  final takDitempatkan = <String, int>{};
+  void tak(String tabelId, [int n = 1]) =>
+      takDitempatkan[tabelId] = (takDitempatkan[tabelId] ?? 0) + n;
+  // Cadangan (mirip tapi tidak pasti): titik tercetak sedikit beda dari titik
+  // templat. Dipakai hanya bila sel itu belum dapat jawaban pasti dan calonnya
+  // tunggal; selalu ragu.
+  final cadangan = <String, List<({SelAwan sel, String tabelId})>>{};
   for (final t in sem.tabel) {
     final calon = [
       for (final x in template.tabel)
@@ -1105,6 +1154,7 @@ PetaSemantik petakanSemantik(SemantikAwan sem, WorksheetTemplate template) {
       if (!c.bukti.bisaDiisi) continue;
       if (tabel == null) {
         catatan++;
+        tak('');
         continue;
       }
       final barisKe = urutan?[(c.titikTeks ?? '').trim()];
@@ -1122,8 +1172,38 @@ PetaSemantik petakanSemantik(SemantikAwan sem, WorksheetTemplate template) {
                             (s.titikUkur! - c.titikUkur!).abs() < 1e-6)))
             s,
       ];
+      if (cocok.isEmpty &&
+          c.barisKe == null &&
+          urutan == null &&
+          c.titikUkur != null) {
+        // Titik beda tipis (287.4 di kertas vs 287.7 di templat): hanya bila
+        // tepat satu sel kolom/pengulangan itu dalam toleransi 1 %.
+        final v = c.titikUkur!;
+        final dekat = [
+          for (final s in template.selAsli)
+            if (s.tabelId == tabel.tabelId &&
+                s.fieldId == c.kolom &&
+                (c.pengulangan == 0 || s.repeatNo == c.pengulangan) &&
+                s.titikUkur != null &&
+                (s.titikUkur! - v).abs() <= v.abs() * 0.01)
+              s,
+        ];
+        if (dekat.length == 1) {
+          tabelDisentuh.add(tabel.tabelId);
+          cadangan.putIfAbsent(dekat.single.kunci, () => []).add((
+            sel: SelAwan(
+              teks: c.bukti.teks,
+              dicoret: c.bukti.dicoretDiganti,
+              ragu: true,
+            ),
+            tabelId: tabel.tabelId,
+          ));
+          continue;
+        }
+      }
       if (cocok.length != 1) {
         catatan++;
+        tak(tabel.tabelId);
         continue;
       }
       tabelDisentuh.add(tabel.tabelId);
@@ -1138,6 +1218,19 @@ PetaSemantik petakanSemantik(SemantikAwan sem, WorksheetTemplate template) {
     } else {
       // Dua jawaban untuk satu sel: tidak ada yang dipilih diam-diam.
       catatan++;
+      final id = template.selAsli.firstWhere((s) => s.kunci == e.key).tabelId;
+      tak(id, e.value.length);
+    }
+  }
+  for (final e in cadangan.entries) {
+    if (tujuan.containsKey(e.key) || e.value.length != 1) {
+      // Sel sudah punya jawaban pasti, atau dua nilai berebut satu sel.
+      catatan++;
+      for (final v in e.value) {
+        tak(v.tabelId);
+      }
+    } else {
+      sel[e.key] = e.value.single.sel;
     }
   }
 
@@ -1156,5 +1249,6 @@ PetaSemantik petakanSemantik(SemantikAwan sem, WorksheetTemplate template) {
     isian: isian,
     tabelDisentuh: tabelDisentuh,
     catatan: catatan,
+    takDitempatkan: takDitempatkan,
   );
 }

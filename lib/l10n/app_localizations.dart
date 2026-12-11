@@ -11911,6 +11911,12 @@ abstract class AppLocalizations {
   /// **'The photo table does not match this form — fill it in by hand or retake the photo.'**
   String get lkAsliTabelTakCocok;
 
+  /// No description provided for @lkAsliNilaiTakDitempatkan.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} values from the photo could not be placed — check by hand.'**
+  String lkAsliNilaiTakDitempatkan(int n);
+
   /// No description provided for @lkAsliGagalUmum.
   ///
   /// In en, this message translates to:
