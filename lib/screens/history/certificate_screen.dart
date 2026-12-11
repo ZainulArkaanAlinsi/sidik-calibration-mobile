@@ -473,10 +473,12 @@ class _TabelLaporan extends StatelessWidget {
                               // `MeasurementResult.desimalU95`. Dipukul rata
                               // dengan kolom hasil, U95 Gas Detector `5,05`
                               // runtuh jadi `5` sementara PDF-nya `5,1`.
-                              formatSertifikat(
-                                t.ketidakpastianDiperluas,
-                                t.desimalU95Efektif(desimal),
-                              ),
+                              t.ketidakpastianDiperluas == null
+                                  ? penandaGalatMaster
+                                  : formatSertifikat(
+                                      t.ketidakpastianDiperluas!,
+                                      t.desimalU95Efektif(desimal),
+                                    ),
                               style: gayaAngka,
                             ),
                           ),

@@ -106,7 +106,7 @@ void main() {
       expect(formatSertifikat(t.rataRata, t.desimalEfektif(5)), '1,33935');
       expect(formatSertifikat(t.koreksi, t.desimalEfektif(5)), '-0,00276');
       expect(
-        formatSertifikat(t.ketidakpastianDiperluas, t.desimalEfektif(5)),
+        formatSertifikat(t.ketidakpastianDiperluas!, t.desimalEfektif(5)),
         '0,00053',
       );
     });
@@ -130,7 +130,7 @@ void main() {
       expect(formatSertifikat(t.rataRata, t.desimalEfektif(2)), '1001');
       expect(formatSertifikat(t.koreksi, t.desimalEfektif(2)), '-1');
       expect(
-        formatSertifikat(t.ketidakpastianDiperluas, t.desimalEfektif(2)),
+        formatSertifikat(t.ketidakpastianDiperluas!, t.desimalEfektif(2)),
         '22',
       );
     });

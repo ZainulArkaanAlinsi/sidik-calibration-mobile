@@ -4,6 +4,10 @@ import '../core/utils/parse_list.dart';
 import 'penerbitan_ditahan.dart';
 import 'titik_sesi.dart';
 
+/// Penanda galat sel master (Excel `#REF!`). Dipakai layar menggantikan angka
+/// bila uc / k / U95 titik `null` (aturan pemilik: persis Excel, tidak pernah 0).
+const String penandaGalatMaster = '#REF!';
+
 /// Standar acuan ringkas — dipakai di level sesi dan bisa di-override per
 /// titik ukur (mis. pH: buffer 4/7/10 masing-masing sertifikatnya sendiri).
 class StandardRef {
@@ -391,9 +395,18 @@ class MeasurementResult {
   final double typeA;
   final double typeB;
   final List<UncertaintyComponent> typeBComponents;
-  final double ketidakpastianGabungan;
-  final double faktorCakupanK;
-  final double ketidakpastianDiperluas;
+
+  /// `null` = master menulis galat (`#REF!`) di sel ini; API mengirim `null`,
+  /// BUKAN 0. Layar menulis [penandaGalatMaster] (persis Excel), tidak pernah 0.
+  final double? ketidakpastianGabungan;
+  final double? faktorCakupanK;
+  final double? ketidakpastianDiperluas;
+
+  /// Salah satu uc / k / U95 titik ini galat di master.
+  bool get adaGalatMaster =>
+      ketidakpastianGabungan == null ||
+      faktorCakupanK == null ||
+      ketidakpastianDiperluas == null;
   final double toleransi;
 
   /// `PASS` / `FAIL` per titik — satu titik `FAIL` bikin seluruh sesi `FAIL`
@@ -521,11 +534,11 @@ class MeasurementResult {
       typeA: (json['type_a'] as num?)?.toDouble() ?? 0,
       typeB: (json['type_b'] as num?)?.toDouble() ?? 0,
       typeBComponents: parseListAman(komponen, UncertaintyComponent.fromJson),
-      ketidakpastianGabungan:
-          (json['ketidakpastian_gabungan'] as num?)?.toDouble() ?? 0,
-      faktorCakupanK: (json['faktor_cakupan_k'] as num?)?.toDouble() ?? 0,
-      ketidakpastianDiperluas:
-          (json['ketidakpastian_diperluas'] as num?)?.toDouble() ?? 0,
+      ketidakpastianGabungan: (json['ketidakpastian_gabungan'] as num?)
+          ?.toDouble(),
+      faktorCakupanK: (json['faktor_cakupan_k'] as num?)?.toDouble(),
+      ketidakpastianDiperluas: (json['ketidakpastian_diperluas'] as num?)
+          ?.toDouble(),
       toleransi: (json['toleransi'] as num?)?.toDouble() ?? 0,
       keputusan: switch (json['keputusan']) {
         'PASS' => Keputusan.pass,
@@ -1256,7 +1269,9 @@ class CalibrationDetail {
         final String t => DateTime.tryParse(t),
         _ => null,
       },
-      titikSesi: meta is Map ? MetaTitikSesi.dariJson(meta['titik_sesi']) : null,
+      titikSesi: meta is Map
+          ? MetaTitikSesi.dariJson(meta['titik_sesi'])
+          : null,
       penerbitanDitahan: PenerbitanDitahan.fromJson(json['penerbitan_ditahan']),
     );
   }

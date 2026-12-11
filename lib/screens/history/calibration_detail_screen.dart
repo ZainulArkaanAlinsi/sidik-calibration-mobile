@@ -25,6 +25,10 @@ import 'widgets/riwayat_persetujuan_card.dart';
 String _fmt(double? v, {int decimals = 4}) =>
     v == null ? '—' : v.toStringAsFixed(decimals);
 
+/// Sel master galat → `#REF!` (bukan `—`, bukan 0). Lihat [penandaGalatMaster].
+String _fmtGalat(double? v, {int decimals = 4}) =>
+    v == null ? penandaGalatMaster : v.toStringAsFixed(decimals);
+
 /// Detail satu sesi kalibrasi — breakdown per titik ukur (rata-rata, error,
 /// koreksi, Type A/B, ketidakpastian diperluas, keputusan PASS/FAIL), sama
 /// persis kayak yang ditampilin sheet "PERHITUNGAN" di master worksheet.
@@ -1049,10 +1053,12 @@ class _RingkasanKelompok extends StatelessWidget {
                       // `MeasurementResult.desimalU95`. Dipukul rata dengan
                       // kolom hasil, U95 Gas Detector `5,05` runtuh jadi `5`
                       // di layar sementara sertifikatnya mencetak `5,1`.
-                      formatSertifikat(
-                        t.ketidakpastianDiperluas,
-                        t.desimalU95Efektif(desimalSesi),
-                      ),
+                      t.ketidakpastianDiperluas == null
+                          ? penandaGalatMaster
+                          : formatSertifikat(
+                              t.ketidakpastianDiperluas!,
+                              t.desimalU95Efektif(desimalSesi),
+                            ),
                       style: gayaAngka,
                       textAlign: TextAlign.right,
                     ),
@@ -1118,7 +1124,7 @@ class _ProsesHitung extends StatelessWidget {
       (
         judul: l10n.detailKetidakpastianGabungan,
         rumus: '=SQRT(A² + B²)',
-        nilai: _fmt(titik.ketidakpastianGabungan, decimals: 6),
+        nilai: _fmtGalat(titik.ketidakpastianGabungan, decimals: 6),
       ),
       if (titik.derajatKebebasanEfektif != null)
         (
@@ -1129,12 +1135,12 @@ class _ProsesHitung extends StatelessWidget {
       (
         judul: l10n.detailFaktorCakupan,
         rumus: '=TINV(0,05; veff)',
-        nilai: _fmt(titik.faktorCakupanK, decimals: 5),
+        nilai: _fmtGalat(titik.faktorCakupanK, decimals: 5),
       ),
       (
         judul: l10n.detailU95,
         rumus: '= uc × k',
-        nilai: _fmt(titik.ketidakpastianDiperluas, decimals: 5),
+        nilai: _fmtGalat(titik.ketidakpastianDiperluas, decimals: 5),
       ),
     ];
 
@@ -1516,21 +1522,23 @@ class _TombolLanjutkanLembar extends ConsumerWidget {
       variant: AppButtonVariant.secondary,
       onPressed: () => Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => BekuLembarKerja(child: LembarKerjaScreen(
-            sesiId: detail.id,
-            // Profil WAJIB ikut — tanpa ini layar jatuh ke formulir pH dan
-            // admin ngedit lembar Conductivity pakai 3 titik 4/7/10,01.
-            //
-            // `detail.profil` (dari backend) DULUAN, nebak dari nama cuma
-            // cadangan buat server lama. Nama alat itu teks bebas pelanggan,
-            // dan buat TITS tebakannya nggak pernah bisa kena: alatnya
-            // terdaftar "Temperature Calibrator" / "Temperature Recorder
-            // Controller".
-            profil:
-                detail.profil ??
-                profilLembarKerjaUntuk(detail.namaAlat) ??
-                'ph_meter',
-          )),
+          builder: (_) => BekuLembarKerja(
+            child: LembarKerjaScreen(
+              sesiId: detail.id,
+              // Profil WAJIB ikut — tanpa ini layar jatuh ke formulir pH dan
+              // admin ngedit lembar Conductivity pakai 3 titik 4/7/10,01.
+              //
+              // `detail.profil` (dari backend) DULUAN, nebak dari nama cuma
+              // cadangan buat server lama. Nama alat itu teks bebas pelanggan,
+              // dan buat TITS tebakannya nggak pernah bisa kena: alatnya
+              // terdaftar "Temperature Calibrator" / "Temperature Recorder
+              // Controller".
+              profil:
+                  detail.profil ??
+                  profilLembarKerjaUntuk(detail.namaAlat) ??
+                  'ph_meter',
+            ),
+          ),
         ),
       ),
     );
