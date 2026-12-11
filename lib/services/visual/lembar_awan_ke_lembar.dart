@@ -928,7 +928,7 @@ HasilBacaAsli? bacaanAwanKeHasilAsli(
     // Pembaca awan memberi tulisan APA ADANYA ("287.5" walau sel 2 desimal).
     // Gerbang jumlah desimal hanya cocok untuk OCR di perangkat; di sini
     // jumlah desimal yang beda tidak membuang nilai, hanya menandainya ragu.
-    final format = AturanFormatSel.dari(aturan);
+    final format = AturanFormatSel.dariLuas(aturan);
     final angka = s.teks == null
         ? null
         : double.tryParse(s.teks!.trim().replaceAll(',', '.'));

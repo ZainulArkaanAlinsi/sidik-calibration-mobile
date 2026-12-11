@@ -626,7 +626,7 @@ int _terapkanHasil({
     // yang hilang tidak bisa dipastikan titik atau koma), dan "4,0" atau
     // "4,011" juga ditolak. Tanpa jumlah desimal di templat, bentuk umum
     // (satu pemisah, digit ASCII saja) tetap dijaga; "701" belum tertangkap.
-    final formatSel = AturanFormatSel.dari(s.aturan);
+    final formatSel = AturanFormatSel.dariLuas(s.aturan);
     // Bacaan awan memberi tulisan apa adanya: jumlah desimal yang beda tidak
     // membuang nilai (sudah ditandai ragu di pemetaan), hanya bentuk umumnya
     // yang dijaga.

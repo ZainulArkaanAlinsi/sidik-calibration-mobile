@@ -16,12 +16,23 @@ class AturanFormatSel {
     required this.desimal,
     required this.bolehNegatif,
     this.nolBulat = false,
-  }) : assert(desimal >= 0 && desimal <= desimalMaks),
+    this.luas = false,
+  }) : assert(
+         desimal >= 0 && desimal <= (luas ? desimalMaksLuas : desimalMaks),
+       ),
        _pola = RegExp(
          desimal == 0
-             ? '^${bolehNegatif ? '-?' : ''}\\d{1,8}\$'
-             : '^${bolehNegatif ? '-?' : ''}\\d{1,8}[.,]\\d{$desimal}\$',
+             ? '^${bolehNegatif ? '-?' : ''}\\d{1,${luas ? digitBulatMaksLuas : 8}}\$'
+             : '^${bolehNegatif ? '-?' : ''}\\d{1,${luas ? digitBulatMaksLuas : 8}}'
+                   '[.,]\\d{$desimal}\$',
        );
+
+  /// Bentuk LUAS: tanpa batas 8 karakter dan sampai [desimalMaksLuas] desimal.
+  /// Hanya untuk teks yang BUKAN keluaran mesin angka TFLite (Gemini, ML Kit):
+  /// batas 8 karakter / 4 desimal diukur di rig untuk mesin itu saja, dan di
+  /// formulir 0541 (resolusi 0,00001 g) membuang bacaan sah seperti `49.99992`.
+  /// Jumlah desimal tetap HARUS persis sama dengan templat.
+  final bool luas;
 
   /// Jumlah angka di belakang pemisah; 0 = bilangan bulat tanpa pemisah.
   final int desimal;
@@ -49,6 +60,10 @@ class AturanFormatSel {
   /// dengan desimal lebih banyak TIDAK dibaca mesin ini: tidak ada buktinya.
   static const desimalMaks = 4;
 
+  /// Batas bentuk [luas] (kolom backend `decimal(20,8)`).
+  static const desimalMaksLuas = 8;
+  static const digitBulatMaksLuas = 10;
+
   /// Aturan dari `aturan` sel di templat server, atau `null` bila templat
   /// belum menyebut format sel ini — jangan ditebak.
   ///
@@ -72,7 +87,24 @@ class AturanFormatSel {
     );
   }
 
-  static final _polaUmum = RegExp(r'^-?\d{1,8}([.,]\d{1,4})?$');
+  /// Seperti [dari] tetapi bentuk [luas]: `desimal` 0..8 dan tanpa batas 8
+  /// karakter. Untuk gerbang bacaan Gemini/ML Kit; mesin angka TFLite tetap
+  /// memakai [dari].
+  static AturanFormatSel? dariLuas(AturanSelAsli? aturan) {
+    final d = aturan?.desimal;
+    if (aturan == null || d == null || d < 0 || d > desimalMaksLuas) {
+      return null;
+    }
+
+    return AturanFormatSel(
+      desimal: d,
+      bolehNegatif: aturan.izinkanMinus == true || (aturan.min ?? 0) < 0,
+      nolBulat: aturan.bolehBulat == true,
+      luas: true,
+    );
+  }
+
+  static final _polaUmum =RegExp(r'^-?\d{1,8}([.,]\d{1,4})?$');
 
   /// Gerbang bentuk UMUM untuk sel yang templat servernya belum menyebut
   /// jumlah desimal (pH 0509, suhu, jam, dst.): hanya angka ASCII, satu
@@ -88,6 +120,6 @@ class AturanFormatSel {
 
   /// Teks hasil mesin cocok dengan aturan sel ini?
   bool lolos(String teks) =>
-      teks.length <= maksKarakter &&
+      (luas || teks.length <= maksKarakter) &&
       (_pola.hasMatch(teks) || (nolBulat && teks == '0'));
 }
