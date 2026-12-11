@@ -1424,6 +1424,17 @@ class GridSensorBentuk {
   /// dibetulkan.
   final String catatanSensorAcuan;
 
+  /// Salinan dengan [jumlahSensorSaran] diganti (foto kertas memuat lebih
+  /// banyak termokopel daripada saran server).
+  GridSensorBentuk denganSensor(int jumlah) => GridSensorBentuk(
+    jumlahSensorSaran: jumlah,
+    pengulangan: pengulangan,
+    butuhChannelUntuk: butuhChannelUntuk,
+    barisIndikator: barisIndikator,
+    barisSuhuRuang: barisSuhuRuang,
+    catatanSensorAcuan: catatanSensorAcuan,
+  );
+
   /// Kalibrator [merk] butuh nomor Channel per termokopel?
   bool butuhChannel(String? merk) {
     if (merk == null || merk.trim().isEmpty) return false;

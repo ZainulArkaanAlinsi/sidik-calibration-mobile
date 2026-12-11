@@ -31,6 +31,7 @@ import '../../models/bacaan_lembar_awan.dart';
 import '../../services/visual/bacaan_halaman_awal.dart';
 import '../pindai/tambahan_foto_isian.dart';
 import '../../services/visual/lembar_awan_ke_lembar.dart';
+import '../../services/visual/perluas_baris_foto.dart';
 import '../../services/visual/tetapkan_isi_sel.dart' show StatusIsiSel;
 import '../../services/pesan_galat_pindai.dart';
 import '../../services/pindai_lembar_awan_service.dart' show JenisGalatAwan;
@@ -38,6 +39,7 @@ import '../../services/peta_tabel_foto.dart' show SelTabelFoto;
 import '../../services/potong_sel_foto.dart' show decodeFotoDiIsolate;
 import '../../widgets/dialog_foto_ulang.dart';
 import '../../widgets/konfirmasi_foto_tertinggal.dart';
+import 'grid_sensor_state.dart' show idTabelGridServer;
 import 'lembar_kerja_state.dart';
 
 /// Batas sisi foto lembar asli (px) — lihat komentar di [pindaiFormulirAsli].
@@ -263,6 +265,7 @@ Future<int> _pindaiSekali({
       ref: ref,
       bita: bita,
       template: template,
+      isian: isian,
     );
     if (!context.mounted) return 0;
     // Bidang di luar tabel (identitas/spesifikasi) dan centang standar: masuk
@@ -272,7 +275,8 @@ Future<int> _pindaiSekali({
     if (awan != null) {
       tambahan =
           isian.terapkanBidangAwan(awan) +
-          isian.terapkanCentangAwan(awan.centang);
+          isian.terapkanCentangAwan(awan.centang) +
+          isian.terapkanCentangPilihanAwan(awan.centang);
     }
     final hasilAwan = dariAwan.hasil;
     if (hasilAwan != null) {
@@ -280,7 +284,7 @@ Future<int> _pindaiSekali({
         context: context,
         ref: ref,
         isian: isian,
-        template: template,
+        template: dariAwan.template,
         hasil: hasilAwan,
         tambahan: tambahan,
         tabelTakCocok: hasilAwan.tabelTakCocok,
@@ -436,11 +440,15 @@ void _tampilkanProgres(BuildContext context, AppLocalizations l10n) {
 /// yang SAMA dipakai ulang (tanpa unggah kedua); selain itu foto dikirim
 /// sekarang. `null` = pakai ML Kit (galat apa pun, atau tidak ada tabel/isian
 /// yang bentuknya bisa dipetakan ke templat ini).
-Future<({HasilBacaAsli? hasil, BacaanLembarAwan? awan})> _bacaDariAwan({
+Future<
+  ({HasilBacaAsli? hasil, BacaanLembarAwan? awan, WorksheetTemplate template})
+>
+_bacaDariAwan({
   required BuildContext context,
   required WidgetRef ref,
   required Uint8List bita,
   required WorksheetTemplate template,
+  required LembarKerjaState isian,
 }) async {
   var awan = ambilBacaanAwan(bita);
   // Beranda sudah mencoba dan gagal (502/429/timeout): jangan unggah ulang.
@@ -481,9 +489,27 @@ Future<({HasilBacaAsli? hasil, BacaanLembarAwan? awan})> _bacaDariAwan({
     }
     if (awan != null) tempelBacaanAwan(bita, awan);
   }
-  if (awan == null) return (hasil: null, awan: null);
+  if (awan == null) return (hasil: null, awan: null, template: template);
 
-  return (hasil: bacaanAwanKeHasilAsli(awan, template), awan: awan);
+  // Kertas memuat lebih banyak termokopel daripada baris lembar (oven/bath:
+  // templat 9, kertas 10+ yang terisi): perluas baris lembar seperti tombol
+  // "tambah termokopel" dan baris templat, lalu petakan seperti biasa.
+  var pakai = template;
+  final luas = perluasGridDariFoto(
+    template,
+    awan,
+    idTabelGrid: idTabelGridServer,
+  );
+  if (luas != null && isian.grid != null) {
+    isian.grid!.sesuaikanJumlahSensor(luas.jumlahTermokopel);
+    pakai = luas.template;
+  }
+
+  return (
+    hasil: bacaanAwanKeHasilAsli(awan, pakai),
+    awan: awan,
+    template: pakai,
+  );
 }
 
 /// Hasil baca (awan atau ML Kit) -> usulan sel -> field lembar. Satu jalur

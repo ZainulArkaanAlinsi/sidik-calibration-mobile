@@ -16,6 +16,7 @@ LembarKerjaState _isian() => LembarKerjaState(
 );
 
 void main() {
+  ujiCentangPilihan();
   group('terapkanCentangAwan', () {
     test('perlu-cek centang foto bertahan lewat salinan lokal (draf)', () {
       final i = _isian();
@@ -182,5 +183,63 @@ void main() {
       expect(id.pemilik, 'PT Contoh Tbk');
       expect(id.alamat, 'Jl. Contoh 1');
     });
+  });
+}
+
+/// Centang PILIHAN (Location Inlab/Insitu): laporan pemilik 11 Des 2026,
+/// kotak centang kertas tidak mengisi kolom pilihan lembar.
+void ujiCentangPilihan() {
+  LembarKerjaState dengan() {
+    final json = contohBentukLembarKerja();
+    final bagian = (json['bagian'] as List).first as Map<String, dynamic>;
+    (bagian['field'] as List).add({
+      'kode': 'lokasi_uji',
+      'label': 'Lokasi',
+      'tipe': 'pilihan',
+      'pilihan': [
+        {'nilai': 'inlab', 'label': 'Inlab'},
+        {'nilai': 'insitu', 'label': 'Insitu'},
+      ],
+    });
+    return LembarKerjaState(
+      bentuk: LembarKerja.fromJson(json),
+      clientRequestId: 'uuid-uji',
+      tanggalKalibrasiAwal: DateTime(2026, 11, 15),
+    );
+  }
+
+  group('terapkanCentangPilihanAwan', () {
+    test('kotak Insitu tercentang jelas mengisi kolom pilihan kosong', () {
+      final i = dengan();
+      final n = i.terapkanCentangPilihanAwan(const [
+        CentangAwan(label: 'Inlab', dicentang: false),
+        CentangAwan(label: 'Insitu', dicentang: true),
+      ]);
+      expect(n, greaterThanOrEqualTo(1));
+      expect(i.teks['lokasi_uji']!.text, 'insitu');
+      expect(i.isianDariFoto, contains('lokasi_uji'));
+    });
+
+    test(
+      'ragu, dua pilihan tercentang, atau kolom terisi = tidak disentuh',
+      () {
+        final a = dengan();
+        a.terapkanCentangPilihanAwan(const [
+          CentangAwan(label: 'Insitu', dicentang: true, ragu: true),
+        ]);
+        expect(a.teks['lokasi_uji']!.text, isEmpty);
+        final b = dengan();
+        b.terapkanCentangPilihanAwan(const [
+          CentangAwan(label: 'Inlab', dicentang: true),
+          CentangAwan(label: 'Insitu', dicentang: true),
+        ]);
+        expect(b.teks['lokasi_uji']!.text, isEmpty);
+        final c = dengan()..teks['lokasi_uji']!.text = 'inlab';
+        c.terapkanCentangPilihanAwan(const [
+          CentangAwan(label: 'Insitu', dicentang: true),
+        ]);
+        expect(c.teks['lokasi_uji']!.text, 'inlab');
+      },
+    );
   });
 }
