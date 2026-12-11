@@ -141,7 +141,7 @@ jobs:
       # Bentuk `A && B || C` itu ternary-nya GitHub Actions. Aman di sini karena
       # `head_sha` selalu terisi pada event `workflow_run`; yang lewat push atau
       # dispatch jatuh ke `github.sha` seperti sebelumnya.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
           fetch-depth: 0
@@ -320,7 +320,7 @@ jobs:
           APP=$(ls -d *.app | head -1)
           ditto -c -k --keepParent "$APP" "$GITHUB_WORKSPACE/sidik-macos.zip"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: sidik-desktop-${{ matrix.nama }}
           # `versi-windows.json` cuma ada di matriks windows; di macos baris
@@ -357,7 +357,7 @@ jobs:
 
     steps:
       # `ref` + `fetch-depth: 0` — alasan yang sama dengan job `build`.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
           fetch-depth: 0
@@ -462,7 +462,7 @@ jobs:
           } | ConvertTo-Json | Set-Content -Encoding utf8NoBOM versi-studio-windows.json
           Get-Content versi-studio-windows.json
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: sidik-studio-windows
           # Path artefak relatif ke akar workspace, bukan `working-directory`.
@@ -507,7 +507,7 @@ jobs:
       # `ref` disamakan dengan job `build` — alasannya ditulis di sana. Bundel
       # web ikut diterbitkan ke situs yang sama, jadi dia harus lahir dari
       # commit yang sama dengan kedua paket desktop.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
 
@@ -544,7 +544,7 @@ jobs:
           --dart-define=API_BASE_URL=${{ vars.API_BASE_URL }}/api
           --dart-define=PINDAI_LEMBAR=false
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: sidik-web
           path: build/web
@@ -579,7 +579,7 @@ jobs:
       # `ref` disamakan dengan dua job di atas. Yang di-checkout di sini isi
       # `public/` — halaman unduh yang benar-benar terbit — jadi commit yang
       # salah di sini menerbitkan halaman versi lain berikut ketiga tombolnya.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
 
@@ -598,7 +598,7 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: unduhan
 

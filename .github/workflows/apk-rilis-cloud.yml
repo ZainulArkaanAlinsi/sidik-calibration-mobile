@@ -138,7 +138,7 @@ jobs:
       # JUMLAH COMMIT (lihat langkah "Susun nomor versi"), sementara checkout
       # bawaan cuma menarik satu commit — hitungannya jadi 1. Penjagaan di
       # langkah itu yang menangkap kalau baris ini kehapus.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -233,7 +233,7 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
@@ -597,7 +597,7 @@ jobs:
       #
       # `if-no-files-found` tetap `error` — biar tetap kedengaran kalau APK-nya
       # tidak ada sama sekali; bedanya sekarang itu tidak ikut menahan rilis.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         continue-on-error: true
         with:
           name: sidik-cloud-apk

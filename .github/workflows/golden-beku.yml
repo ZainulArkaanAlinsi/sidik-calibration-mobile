@@ -111,7 +111,7 @@ jobs:
           echo "::error::menimpa baseline yang justru lagi menjaga main."
           exit 1
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: subosito/flutter-action@v2
         with:
@@ -167,7 +167,7 @@ jobs:
 
       - name: Simpan bukti golden beku yang gagal
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: golden-beku-yang-gagal
           path: test/beku/failures/

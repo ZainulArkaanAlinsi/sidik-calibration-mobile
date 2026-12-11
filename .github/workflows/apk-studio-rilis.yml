@@ -98,7 +98,7 @@ jobs:
       # branch bawaan, bukan commit yang dibangun rilis lab — nomor build
       # (jumlah commit) dan tag-nya akan salah. `fetch-depth: 0` untuk
       # menghitung commit. Alasan lengkap: `rilis-desktop.yml`.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           fetch-depth: 0
@@ -141,7 +141,7 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
