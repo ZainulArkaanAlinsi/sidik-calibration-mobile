@@ -10,6 +10,8 @@ import 'auth_provider.dart';
 import 'calibration_input_provider.dart';
 import 'equipment_provider.dart';
 import 'izin_provider.dart';
+import 'lembar_kerja_provider.dart'
+    show lembarKerjaProvider, lembarKotorProvider;
 import 'master_data_provider.dart';
 
 /// Kunci simpanan ringan untuk versi konfigurasi terakhir yang terlihat.
@@ -66,12 +68,19 @@ class PemantauKonfigurasi {
 
   /// Periksa versi konfigurasi. Aman dipanggil sesering apa pun: dilewati bila
   /// belum login, sedang berjalan, atau masih dalam jeda.
-  Future<void> periksa({bool segar = true}) async {
+  ///
+  /// [paksa] = lewati jeda (tetap tidak jalan bila belum login / sedang
+  /// berjalan). Dipakai saat app kembali ke depan: pemilik menekan tombol di
+  /// Studio lalu membuka HP, dan 30 dtk jeda dari pemeriksaan sebelumnya tidak
+  /// boleh membuat perubahan standar baru tampak beberapa menit kemudian.
+  Future<void> periksa({bool segar = true, bool paksa = false}) async {
     if (!sudahMasuk() || _berjalan) return;
 
     final sekarang = _jam();
     final terakhir = _terakhir;
-    if (terakhir != null && sekarang.difference(terakhir) < _jeda) return;
+    if (!paksa && terakhir != null && sekarang.difference(terakhir) < _jeda) {
+      return;
+    }
 
     _berjalan = true;
     _terakhir = sekarang;
@@ -134,6 +143,14 @@ final pemantauKonfigurasiProvider = Provider<PemantauKonfigurasi>((ref) {
     },
     setelahBerubah: () {
       ref.invalidate(standardListProvider);
+      // Layar Standar Acuan (CRUD) dan lembar kerja yang terbuka: baris
+      // "Standard Used" dibangun server dari tautan standar ↔ alat (Studio).
+      // Lembar yang sedang diketik tidak ditarik ulang (lihat `lembarKotorProvider`);
+      // dibuka berikutnya menarik sendiri.
+      ref.invalidate(standardCrudProvider);
+      if (!ref.read(lembarKotorProvider.notifier).ada) {
+        ref.invalidate(lembarKerjaProvider);
+      }
       ref.invalidate(categoryListProvider);
       ref.invalidate(categoryDetailProvider);
       ref.invalidate(equipmentProvider);
@@ -216,7 +233,7 @@ final konfigurasiSyncProvider = Provider<void>((ref) {
   final pemantau = ref.watch(pemantauKonfigurasiProvider);
 
   final siklus = AppLifecycleListener(
-    onResume: () => unawaited(pemantau.periksa()),
+    onResume: () => unawaited(pemantau.periksa(paksa: true)),
   );
   ref.onDispose(siklus.dispose);
 
