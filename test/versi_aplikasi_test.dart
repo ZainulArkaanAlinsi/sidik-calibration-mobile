@@ -71,7 +71,8 @@ void main() {
         'versi': '1.0.58',
         'build': 58,
         'tag': 'v1.0.58+58',
-        'url_unduh': 'https://github.com/x/y/releases/download/v1.0.58+58/app.apk',
+        'url_unduh':
+            'https://github.com/x/y/releases/download/v1.0.58+58/app.apk',
         'ukuran': 52428800,
         'catatan': 'build 58 · fix(enclosure)',
         'wajib': false,
@@ -151,19 +152,17 @@ void main() {
     }
 
     test('memulangkan rilis kalau memang lebih baru', () async {
-      final hasil = await jalankan(MockVersiService(
-        terpasang: '1.0.9',
-        terbaru: rilis('1.0.12'),
-      ));
+      final hasil = await jalankan(
+        MockVersiService(terpasang: '1.0.9', terbaru: rilis('1.0.12')),
+      );
 
       expect(hasil?.versi, '1.0.12');
     });
 
     test('null kalau sudah paling baru', () async {
-      final hasil = await jalankan(MockVersiService(
-        terpasang: '1.0.58',
-        terbaru: rilis('1.0.58'),
-      ));
+      final hasil = await jalankan(
+        MockVersiService(terpasang: '1.0.58', terbaru: rilis('1.0.58')),
+      );
 
       expect(hasil, isNull);
     });
@@ -172,10 +171,9 @@ void main() {
       // Terjadi di build lokal: pubspec `+2` sengaja lebih kecil dari build CI,
       // tapi kebalikannya bisa muncul waktu ada yang membangun dari laptop
       // dengan angka besar. Jangan menawari "update" ke versi yang lebih tua.
-      final hasil = await jalankan(MockVersiService(
-        terpasang: '2.0.0',
-        terbaru: rilis('1.0.58'),
-      ));
+      final hasil = await jalankan(
+        MockVersiService(terpasang: '2.0.0', terbaru: rilis('1.0.58')),
+      );
 
       expect(hasil, isNull);
     });
@@ -186,14 +184,17 @@ void main() {
       expect(hasil, isNull);
     });
 
-    test('layanan MELEMPAR pun tetap null — aplikasi harus tetap kebuka', () async {
-      // Ini yang paling penting. Pemeriksaan ini jalan waktu aplikasi dibuka,
-      // dan teknisi di lapangan sering tanpa sinyal. Kalau provider ini
-      // melempar, yang rusak justru pembukaan aplikasinya.
-      final hasil = await jalankan(MockVersiService(gagal: true));
+    test(
+      'layanan MELEMPAR pun tetap null — aplikasi harus tetap kebuka',
+      () async {
+        // Ini yang paling penting. Pemeriksaan ini jalan waktu aplikasi dibuka,
+        // dan teknisi di lapangan sering tanpa sinyal. Kalau provider ini
+        // melempar, yang rusak justru pembukaan aplikasinya.
+        final hasil = await jalankan(MockVersiService(gagal: true));
 
-      expect(hasil, isNull);
-    });
+        expect(hasil, isNull);
+      },
+    );
   });
 
   group('versiTerpasangProvider', () {
@@ -207,7 +208,10 @@ void main() {
       );
       addTearDown(wadah.dispose);
 
-      expect(await wadah.read(versiTerpasangProvider.future), '1.0.58 (build 58)');
+      expect(
+        await wadah.read(versiTerpasangProvider.future),
+        '1.0.58 (build 58)',
+      );
     });
 
     test('build kosong tidak menyisakan tanda kurung menggantung', () async {
@@ -221,6 +225,29 @@ void main() {
       addTearDown(wadah.dispose);
 
       expect(await wadah.read(versiTerpasangProvider.future), '1.0.58');
+    });
+  });
+
+  group('versi_minimum', () {
+    VersiAplikasi? baca(Map<String, dynamic> extra) => VersiAplikasi.fromJson({
+      'tersedia': true,
+      'versi': '1.0.60',
+      'url_unduh': 'https://x/a.apk',
+      ...extra,
+    });
+
+    test('dibaca dari JSON; tanpa field = null (perilaku lama)', () {
+      expect(baca({'versi_minimum': '1.0.59'})!.versiMinimum, '1.0.59');
+      expect(baca({})!.versiMinimum, isNull);
+      expect(baca({})!.dibawahMinimum('1.0.1'), isFalse);
+    });
+
+    test('perbandingan angka per ruas, bukan teks', () {
+      final v = baca({'versi_minimum': '1.0.12'})!;
+      expect(v.dibawahMinimum('1.0.9'), isTrue);
+      expect(v.dibawahMinimum('1.0.12'), isFalse);
+      expect(v.dibawahMinimum('1.0.13'), isFalse);
+      expect(v.dibawahMinimum(''), isFalse);
     });
   });
 }

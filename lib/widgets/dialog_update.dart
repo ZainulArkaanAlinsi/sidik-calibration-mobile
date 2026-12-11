@@ -17,14 +17,20 @@ Future<void> tampilkanDialogUpdate(
   required VersiAplikasi rilis,
   required bool siap,
   PengunduhApk? pengunduh,
+  bool blokir = false,
 }) {
   return showDialog<void>(
     context: context,
+    barrierDismissible: !blokir,
     // Mengetuk di luar dialog = "Nanti". Selama mengunduh ditahan `PopScope`
     // di dalam dialog, bukan di sini: nilai ini dipatok waktu rutenya
     // didorong dan tidak bisa ikut berubah mengikuti keadaan unduhan.
-    builder: (_) =>
-        DialogUpdate(rilis: rilis, siap: siap, pengunduh: pengunduh),
+    builder: (_) => DialogUpdate(
+      rilis: rilis,
+      siap: siap,
+      pengunduh: pengunduh,
+      blokir: blokir,
+    ),
   );
 }
 
@@ -54,7 +60,11 @@ class DialogUpdate extends ConsumerStatefulWidget {
     required this.rilis,
     required this.siap,
     this.pengunduh,
+    this.blokir = false,
   });
+
+  /// Versi terpasang di bawah `versi_minimum`: tanpa "Nanti", tidak bisa ditutup.
+  final bool blokir;
 
   final VersiAplikasi rilis;
 
@@ -139,7 +149,7 @@ class _DialogUpdateState extends ConsumerState<DialogUpdate> {
     final progres = _progres;
 
     return PopScope(
-      canPop: !_sibuk,
+      canPop: !_sibuk && !widget.blokir,
       child: AlertDialog(
         key: const Key('dialog_update'),
         icon: Icon(
@@ -147,7 +157,9 @@ class _DialogUpdateState extends ConsumerState<DialogUpdate> {
           color: wajib ? theme.colorScheme.error : theme.colorScheme.primary,
         ),
         title: Text(
-          wajib
+          widget.blokir
+              ? 'Perlu update'
+              : wajib
               ? 'Versi ${rilis.versi} WAJIB dipasang'
               : 'Versi ${rilis.versi} tersedia',
         ),
@@ -156,6 +168,16 @@ class _DialogUpdateState extends ConsumerState<DialogUpdate> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (widget.blokir)
+                Text(
+                  'Versi aplikasi ini terlalu lama (minimum ${rilis.versiMinimum}). '
+                  'Update dulu untuk melanjutkan.',
+                  key: const Key('dialog_update_blokir'),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              if (widget.blokir) const SizedBox(height: AppSpacing.sm),
               if (wajib)
                 Text(
                   'Pengiriman lembar kerja ditahan sampai versi ini dipasang.',
@@ -199,11 +221,12 @@ class _DialogUpdateState extends ConsumerState<DialogUpdate> {
           ),
         ),
         actions: [
-          TextButton(
-            key: const Key('dialog_update_nanti'),
-            onPressed: _sibuk ? null : () => Navigator.of(context).pop(),
-            child: const Text('Nanti'),
-          ),
+          if (!widget.blokir)
+            TextButton(
+              key: const Key('dialog_update_nanti'),
+              onPressed: _sibuk ? null : () => Navigator.of(context).pop(),
+              child: const Text('Nanti'),
+            ),
           FilledButton(
             key: const Key('dialog_update_pasang'),
             onPressed: _sibuk ? null : _update,

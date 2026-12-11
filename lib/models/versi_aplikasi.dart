@@ -38,6 +38,7 @@ class VersiAplikasi {
     this.ukuran,
     this.catatan,
     this.wajib = false,
+    this.versiMinimum,
   });
 
   /// `1.4.12` — tanpa `v` dan tanpa nomor build.
@@ -62,6 +63,21 @@ class VersiAplikasi {
   /// rilis — tidak perlu menunggu aplikasi lama diperbarui lebih dulu, yang
   /// justru mustahil karena aplikasi lama itulah yang mau dipaksa update.
   final bool wajib;
+
+  /// Versi MINIMUM yang boleh dipakai (`versi_minimum` dari Sidik Studio,
+  /// `PUT /studio/setelan/versi`). `null` = tidak ada batas (perilaku lama).
+  final String? versiMinimum;
+
+  /// [terpasang] lebih lama dari [versiMinimum]? Perbandingan angka per ruas.
+  /// Tanpa minimum, atau versi terpasang tidak diketahui, jawabannya `false`.
+  bool dibawahMinimum(String terpasang) {
+    final min = versiMinimum;
+    if (min == null || min.trim().isEmpty || terpasang.trim().isEmpty) {
+      return false;
+    }
+
+    return bandingkanVersi(terpasang, min) < 0;
+  }
 
   /// Ukuran dalam MB, dibulatkan — buat ditulis di tombol unduh. Teknisi di
   /// lapangan memakai data seluler, dan 68 MB itu keputusan buat dia.
@@ -100,6 +116,7 @@ class VersiAplikasi {
       ukuran: (json['ukuran'] as num?)?.toInt(),
       catatan: json['catatan'] as String?,
       wajib: json['wajib'] as bool? ?? false,
+      versiMinimum: (json['versi_minimum'] as String?)?.trim(),
     );
   }
 }
