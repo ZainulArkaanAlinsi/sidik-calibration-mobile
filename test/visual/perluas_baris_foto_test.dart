@@ -105,4 +105,35 @@ void main() {
       expect(grid.bentuk.jumlahSensorSaran, 10);
     },
   );
+
+  test('tabel lain berlabel angka di ujung tidak menambah termokopel', () {
+    const lain = TabelAwan(
+      judul: 'Dimensi',
+      kolom: ['Ukuran', 'Nilai'],
+      baris: [
+        [SelAwan(teks: 'Tinggi: 14'), SelAwan(teks: '50')],
+        [SelAwan(teks: 'Lebar 39'), SelAwan(teks: '20')],
+      ],
+    );
+    final b = BacaanLembarAwan(
+      tabel: [lain, ...bacaan.tabel.where((t) => t.kolom.first == 'No. TC')],
+    );
+    expect(jumlahTermokopelBerisi(b), 10);
+    expect(jumlahTermokopelBerisi(BacaanLembarAwan(tabel: [lain])), 0);
+  });
+
+  test('baris yang semua selnya ragu tidak menambah sensor', () {
+    const t = TabelAwan(
+      kolom: ['No. TC', '1', '2'],
+      baris: [
+        [SelAwan(teks: '1'), SelAwan(teks: '50.1'), SelAwan(teks: '50.2')],
+        [
+          SelAwan(teks: '12'),
+          SelAwan(teks: '~', ragu: true),
+          SelAwan(kosong: true),
+        ],
+      ],
+    );
+    expect(jumlahTermokopelBerisi(const BacaanLembarAwan(tabel: [t])), 1);
+  });
 }

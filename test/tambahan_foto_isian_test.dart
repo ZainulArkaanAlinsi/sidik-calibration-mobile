@@ -220,6 +220,45 @@ void ujiCentangPilihan() {
       expect(i.isianDariFoto, contains('lokasi_uji'));
     });
 
+    test('kata lain di label tidak cocok: "Buffer 1" tidak mengisi "TH-1"', () {
+      final json = contohBentukLembarKerja();
+      final bagian = (json['bagian'] as List).first as Map<String, dynamic>;
+      (bagian['field'] as List).add({
+        'kode': 'th_uji',
+        'label': 'Thermohygro',
+        'tipe': 'pilihan',
+        'pilihan': [
+          {'nilai': 'th1', 'label': 'TH-1', 'grup': 'Inlab'},
+          {'nilai': 'th2', 'label': 'TH-2', 'grup': 'Inlab'},
+        ],
+      });
+      LembarKerjaState baru() => LembarKerjaState(
+        bentuk: LembarKerja.fromJson(json),
+        clientRequestId: 'uuid-uji',
+        tanggalKalibrasiAwal: DateTime(2026, 11, 15),
+      );
+
+      final a = baru()
+        ..terapkanCentangPilihanAwan(const [
+          CentangAwan(label: 'Buffer 1', dicentang: true),
+        ]);
+      expect(a.teks['th_uji']!.text, isEmpty);
+
+      // Tanda tidak jelas ("~" = ragu) tidak mengisi apa pun.
+      final b = baru()
+        ..terapkanCentangPilihanAwan(const [
+          CentangAwan(label: 'TH-1', dicentang: null, ragu: true),
+        ]);
+      expect(b.teks['th_uji']!.text, isEmpty);
+
+      // Label persis (atau grup + label) mengisi.
+      final c = baru()
+        ..terapkanCentangPilihanAwan(const [
+          CentangAwan(label: 'Inlab TH-2', dicentang: true),
+        ]);
+      expect(c.teks['th_uji']!.text, 'th2');
+    });
+
     test(
       'ragu, dua pilihan tercentang, atau kolom terisi = tidak disentuh',
       () {

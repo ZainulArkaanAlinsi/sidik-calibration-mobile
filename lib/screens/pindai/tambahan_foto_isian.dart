@@ -174,8 +174,13 @@ extension TambahanFotoIsian on LembarKerjaState {
         for (final c in tercentang) {
           final k = _kataLabel(c.label);
           for (final p in f.pilihan) {
+            // Himpunan kata HARUS sama persis (label pilihan, atau grup + label):
+            // "Buffer 1" tidak boleh mengisi pilihan "TH-1".
             final kp = _kataLabel(p.label);
-            if (kp.isNotEmpty && _kemiripan(k, kp) >= 1.0) cocok.add(p.nilai);
+            final kg = _kataLabel('${p.grup ?? ''} ${p.label}');
+            if (kp.isNotEmpty && (_samaKata(k, kp) || _samaKata(k, kg))) {
+              cocok.add(p.nilai);
+            }
           }
         }
         if (cocok.length != 1) continue;
@@ -252,6 +257,9 @@ Set<String> _kataLabel(String s) {
 
 /// Kemiripan dua himpunan kata: kata sama, atau salah satu awalan kata lain
 /// (>= 4 huruf), dibagi ukuran himpunan terkecil.
+bool _samaKata(Set<String> a, Set<String> b) =>
+    a.length == b.length && a.containsAll(b);
+
 double _kemiripan(Set<String> a, Set<String> b) {
   if (a.isEmpty || b.isEmpty) return 0;
   var cocok = 0;

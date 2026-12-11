@@ -17,17 +17,39 @@ final _labelNomor = RegExp(r'^\D*?\s*(\d{1,2})$');
 int jumlahTermokopelBerisi(BacaanLembarAwan b) {
   var maks = 0;
   for (final t in b.tabel) {
+    if (!_tabelTermokopel(t)) continue;
     for (final baris in t.baris) {
       if (baris.length < 2) continue;
       final m = _labelNomor.firstMatch((baris.first.teks ?? '').trim());
       if (m == null) continue;
       final nomor = int.parse(m.group(1)!);
-      final berisi = baris.skip(1).any((s) => s.teks != null && !s.dicoret);
+      // Baris yang semua selnya ragu / kosong tidak menambah sensor.
+      final berisi = baris
+          .skip(1)
+          .any((s) => s.teks != null && !s.dicoret && !s.ragu);
       if (berisi && nomor > maks) maks = nomor;
     }
   }
 
   return maks;
+}
+
+final _judulTc = RegExp(
+  r'\b(tc|termokopel|thermocouple|no\.?\s*tc)\b',
+  caseSensitive: false,
+);
+
+/// Tabel foto yang memuat deretan termokopel: judul kolom pertama menyebut TC /
+/// termokopel, atau ada baris berlabel "Indikator". Tabel lain (dimensi, dst.)
+/// yang kolom pertamanya kebetulan berakhir angka tidak dihitung.
+bool _tabelTermokopel(TabelAwan t) {
+  if (t.kolom.isNotEmpty && _judulTc.hasMatch(t.kolom.first)) return true;
+
+  return t.baris.any(
+    (b) =>
+        b.isNotEmpty &&
+        (b.first.teks ?? '').trim().toLowerCase() == 'indikator',
+  );
 }
 
 /// Kertas grid (Enclosure: oven/bath/furnace) memuat LEBIH banyak termokopel
