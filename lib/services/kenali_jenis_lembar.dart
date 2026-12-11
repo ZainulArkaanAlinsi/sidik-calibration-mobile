@@ -38,6 +38,10 @@ typedef PutarFoto = Future<img.Image> Function(img.Image foto, int sudut);
 /// ulang PNG). Orientasinya dihitung dari EXIF [foto] dan [sudut] seperti
 /// `JalankanPindaiAsli._kenali`, dan [MlKitPembacaHalaman] menjaga bingkainya.
 ///
+/// [padaBacaanSudut] (opsional) dipanggil untuk TIAP putaran yang dibaca
+/// (tepat sekali per putaran), supaya pembaca berikutnya tidak membaca ulang
+/// putaran yang sama.
+///
 /// [padaTeksHalaman] (opsional) dipanggil SEKALI dengan elemen teks + kotaknya
 /// dari putaran yang menghasilkan hasil yang dikembalikan (kertas sudah tegak).
 /// Itu bahan membaca identitas kertas (`bacaIdentitasKertas`) tanpa membaca
@@ -52,6 +56,7 @@ Future<HasilJenisLembar?> kenaliJenisLembar({
   List<int> sudut = urutanSudutKenali,
   void Function(List<TeksTerbaca> terbaca)? padaTeksHalaman,
   void Function(int sudut)? padaSudutHalaman,
+  void Function(int sudut, List<TeksTerbaca> terbaca)? padaBacaanSudut,
 }) async {
   final ifd = foto.exif.imageIfd;
   final orientasiAsal = ifd.hasOrientation ? ifd.orientation ?? 1 : 1;
@@ -74,6 +79,8 @@ Future<HasilJenisLembar?> kenaliJenisLembar({
               orientasi: orientasiSetelahPutar(orientasiAsal, s),
             ),
     );
+
+    padaBacaanSudut?.call(s, terbaca);
 
     final hasil = identifikasiLembar(teksHalaman(terbaca), dikenal: dikenal);
     if (hasil == null) continue;

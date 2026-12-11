@@ -26,6 +26,17 @@ void tempelBacaanHalaman(Uint8List jpeg, BacaanHalamanAwal b) =>
 BacaanHalamanAwal? ambilBacaanHalaman(Uint8List? jpeg) =>
     jpeg == null ? null : _bacaan[jpeg];
 
+/// Semua bacaan sehalaman per sudut yang SUDAH dikerjakan untuk satu foto
+/// dalam satu pemindaian (termasuk sudut yang tidak dipilih). Sudut yang sudah
+/// dibaca tidak pernah dibaca ML Kit lagi untuk foto yang sama.
+final _bacaanSudut = Expando<Map<int, List<TeksTerbaca>>>('bacaanSudut');
+
+void tempelBacaanSudut(Uint8List jpeg, int sudut, List<TeksTerbaca> terbaca) =>
+    (_bacaanSudut[jpeg] ??= {})[sudut] = terbaca;
+
+List<TeksTerbaca>? ambilBacaanSudut(Uint8List? jpeg, int sudut) =>
+    jpeg == null ? null : _bacaanSudut[jpeg]?[sudut];
+
 /// Hasil pembaca AWAN (`POST /v1/pindai-lembar`) untuk foto yang sama, dibaca
 /// SEKALI di beranda lalu dipakai ulang saat lembar diisi: foto tidak diunggah
 /// dua kali. Ditempel pada objek byte JPEG yang sama (Expando, referensi
