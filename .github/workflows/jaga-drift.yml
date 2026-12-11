@@ -41,7 +41,7 @@ jobs:
     steps:
       # Riwayat penuh: skrip membandingkan dari titik cabang PR (`base...head`)
       # dan membaca pesan semua commit PR.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
