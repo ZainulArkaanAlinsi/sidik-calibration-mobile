@@ -7972,6 +7972,21 @@ class AppLocalizationsId extends AppLocalizations {
   String get pindaiLembarMembaca => 'Mengenali jenis lembar...';
 
   @override
+  String get pindaiFotoBuram => 'Foto buram — ulangi?';
+
+  @override
+  String get pindaiFotoGelap => 'Foto gelap — ulangi?';
+
+  @override
+  String get pindaiFotoSilau => 'Foto silau — ulangi?';
+
+  @override
+  String get pindaiFotoUlangi => 'Ulangi';
+
+  @override
+  String get pindaiFotoTetapKirim => 'Tetap kirim';
+
+  @override
   String get pindaiLembarButuhKoneksi =>
       'Daftar jenis lembar butuh koneksi. Coba lagi atau mulai manual.';
 

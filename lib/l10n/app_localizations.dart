@@ -13940,6 +13940,36 @@ abstract class AppLocalizations {
   /// **'Recognizing the sheet type...'**
   String get pindaiLembarMembaca;
 
+  /// No description provided for @pindaiFotoBuram.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo is blurry — retake?'**
+  String get pindaiFotoBuram;
+
+  /// No description provided for @pindaiFotoGelap.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo is too dark — retake?'**
+  String get pindaiFotoGelap;
+
+  /// No description provided for @pindaiFotoSilau.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo has glare — retake?'**
+  String get pindaiFotoSilau;
+
+  /// No description provided for @pindaiFotoUlangi.
+  ///
+  /// In en, this message translates to:
+  /// **'Retake'**
+  String get pindaiFotoUlangi;
+
+  /// No description provided for @pindaiFotoTetapKirim.
+  ///
+  /// In en, this message translates to:
+  /// **'Send anyway'**
+  String get pindaiFotoTetapKirim;
+
   /// No description provided for @pindaiLembarButuhKoneksi.
   ///
   /// In en, this message translates to:

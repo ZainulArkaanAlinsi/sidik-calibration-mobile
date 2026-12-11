@@ -37,6 +37,7 @@ import '../../widgets/pilih_jenis_ringkas_sheet.dart';
 import '../calibration/lembar_kerja_screen.dart';
 import '../calibration/pindai_formulir_asli_flow.dart' show batasSisiFotoAsli;
 import 'dari_foto_lembar.dart';
+import 'gerbang_mutu_foto_dialog.dart';
 
 /// "Pindai lembar kerja" dari beranda, SATU-SATUNYA pintu foto: foto lembar ->
 /// jenis dikenali OTOMATIS -> lembar kerja yang tepat terbuka -> terisi sebagai
@@ -581,6 +582,30 @@ Future<_Pengenalan?> _ambilDanKenali({
   await hapusBerkasFoto(berkas);
 
   if (!context.mounted) return null;
+
+  // Gerbang mutu (kamera DAN galeri): foto jelas buram/gelap/silau ditawari
+  // jepret ulang SEBELUM dikirim; tiap panggilan awan memakai jatah bulanan.
+  // Foto baik lewat tanpa dialog. Galat pemeriksaan = lolos.
+  final gerbang = await gerbangMutuFoto(
+    context,
+    bita,
+    periksa: ref.read(pemeriksaMutuFotoProvider),
+  );
+  if (gerbang.masalah != null) {
+    unawaited(
+      ref
+          .read(catatanIdentifikasiLembarProvider)
+          .tulis('gerbang_foto', 'beranda', {
+            'masalah': gerbang.masalah!.name,
+            'pilihan': gerbang.ulangi ? 'ulangi' : 'tetap_kirim',
+          })
+          .then<void>((_) {}, onError: (Object _) {}),
+    );
+  }
+  if (!context.mounted) return null;
+  if (gerbang.ulangi) {
+    return _ambilDanKenali(context: context, ref: ref, kesiapan: kesiapan);
+  }
 
   // ---- Jalur UTAMA: pembaca awan (keputusan pemilik 4 Des 2026) ------------
   // Foto dikecilkan lalu dikirim ke server Sidik (Gemini di server). Nama alat
