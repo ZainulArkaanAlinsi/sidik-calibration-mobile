@@ -3409,7 +3409,7 @@
   "cekLompat": "Lompat ke isian",
   "cekLewati": "Lewati dulu",
   "cekPanelTahan": "{jumlah} isian bacaan kamera belum dicek",
-  "cekPanelAlasan": "Kirim final ditahan sampai semuanya dicek satu per satu. Simpan draf tetap bisa.",
+  "cekPanelAlasan": "Kirim final ditahan sampai semuanya dicek. Yang ragu dicek satu per satu; yang terbaca jelas cukup ketuk Semua benar di tabelnya. Simpan draf tetap bisa.",
   "cekPanelSel": "{judul}: {nilai}",
   "cekPanelSelNomor": "{judul}, pengulangan {nomor}: {nilai}",
   "cekPanelSelesai": "Semua isian bacaan kamera sudah dicek ({jumlah}).",
@@ -4072,5 +4072,7 @@
   "lkAsliIsianSuhuAwal": "Suhu awal",
   "lkAsliIsianKelembabanAwal": "RH awal",
   "lkAsliIsianSuhuAkhir": "Suhu akhir",
-  "lkAsliIsianKelembabanAkhir": "RH akhir"
+  "lkAsliIsianKelembabanAkhir": "RH akhir",
+  "cekTandaYakin": "Terbaca jelas",
+  "cekSemuaBenar": "Semua benar ({jumlah})"
 }

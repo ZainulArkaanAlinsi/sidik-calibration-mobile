@@ -5273,6 +5273,10 @@ class LembarKerjaState {
           status: status,
           sasaranLompat: kodeLompatCek(unik),
           bagianKode: _bagianTabel(bagian[1], tabel),
+          ragu:
+              cekTabel.adaRagu(kunci) ||
+              !selYakin(_keyakinanTabel(state, bagian[1], bagian[2], index)),
+          massal: cekTabel.dikonfirmasiMassal(kunci),
         ),
       );
     }
@@ -5305,6 +5309,10 @@ class LembarKerjaState {
           status: status,
           sasaranLompat: kodeLompatCek(unik),
           bagianKode: bagianMx?.kode,
+          ragu:
+              cekMatriks.adaRagu(kunci) ||
+              !selYakin(bacaanMesinMatriks[kunci]?.keyakinan),
+          massal: cekMatriks.dikonfirmasiMassal(kunci),
         ),
       );
     }
@@ -5327,6 +5335,7 @@ class LembarKerjaState {
           CatatanCek catatan,
           Set<int> dariFoto,
           List<TextEditingController> ctl,
+          Map<int, BacaanMesin> mesin,
         ) {
           for (final i in dariFoto.toList()..sort()) {
             if (i < 0 || i >= ctl.length) continue;
@@ -5351,6 +5360,8 @@ class LembarKerjaState {
                 status: status,
                 sasaranLompat: kodeLompatCek(unik),
                 bagianKode: bagianGrid?.kode,
+                ragu: catatan.adaRagu('$i') || !selYakin(mesin[i]?.keyakinan),
+                massal: catatan.dikonfirmasiMassal('$i'),
               ),
             );
           }
@@ -5392,6 +5403,7 @@ class LembarKerjaState {
             baris.cek,
             baris.dariFoto,
             baris.pembacaanCtl,
+            baris.bacaanMesin,
           );
         }
 
@@ -5402,6 +5414,7 @@ class LembarKerjaState {
           sp.indikator.cek,
           sp.indikator.dariFoto,
           sp.indikator.ctl,
+          sp.indikator.bacaanMesin,
         );
         deret(
           'r',
@@ -5410,12 +5423,23 @@ class LembarKerjaState {
           sp.suhuRuang.cek,
           sp.suhuRuang.dariFoto,
           sp.suhuRuang.ctl,
+          sp.suhuRuang.bacaanMesin,
         );
       }
     }
 
     return hasil;
   }
+
+  /// Keyakinan bacaan mesin sel tabel (kunci bacaan = `titikUkur`, bukan kunci
+  /// peta — lihat [_lampirkanBacaanMesin]). `null` = tidak diketahui.
+  double? _keyakinanTabel(
+    TitikState state,
+    String tahap,
+    String kolom,
+    int index,
+  ) =>
+      bacaanMesinSel[kunciSel(state.titikUkur, tahap, kolom, index)]?.keyakinan;
 
   /// Tabel yang barisnya berkunci peta [kunciPeta] dan bertahap [tahap] —
   /// tempat sel gerbang itu sebenarnya duduk (dua tabel boleh berbagi `tahap`,
@@ -5490,6 +5514,12 @@ class LembarKerjaState {
         for (final s in semua)
           if (s.status == StatusCekSel.sudahDicek) s.kunci,
       ],
+      // Jejak audit: subset `sudah_dicek` yang dikonfirmasi lewat "Semua
+      // benar" (bukan ketukan per sel).
+      'sudah_dicek_massal': [
+        for (final s in semua)
+          if (s.status == StatusCekSel.sudahDicek && s.massal) s.kunci,
+      ],
     };
   }
 
@@ -5517,18 +5547,82 @@ class LembarKerjaState {
   }
 
   /// Teknisi menekan konfirmasi pada SATU sel ([kunciUnik] = [SelCek.kunci]).
-  /// Hanya sel yang memang sedang "perlu dicek" yang berubah; tidak ada
-  /// jalan untuk mengonfirmasi banyak sel sekaligus. `true` = berubah.
+  /// Hanya sel yang memang sedang "perlu dicek" yang berubah. Konfirmasi
+  /// banyak sel sekaligus hanya lewat [konfirmasiSemuaBenar] (sel yakin).
+  /// `true` = berubah.
   bool konfirmasiSelCek(String kunciUnik) {
     final sel = daftarSelCek().where((s) => s.kunci == kunciUnik).firstOrNull;
     if (sel == null || sel.status != StatusCekSel.perluCek) return false;
 
+    if (!_catatKonfirmasi(kunciUnik, massal: false)) return false;
+
+    _cekBerubah();
+
+    return true;
+  }
+
+  /// Tombol "Semua benar": konfirmasi SEMUA sel hasil kamera yang masih
+  /// "perlu dicek", YAKIN (bukan ragu), dan lolos [saring] (satu tabel / satu
+  /// bagian). Sel ragu tidak pernah disentuh: tetap butuh ketukan atau ubahan
+  /// per sel. Dicatat sebagai konfirmasi massal (`sudah_dicek_massal`).
+  /// Mengembalikan jumlah sel yang berubah.
+  int konfirmasiSemuaBenar(bool Function(SelCek sel) saring) {
+    var n = 0;
+
+    for (final sel in daftarSelCek()) {
+      if (sel.status != StatusCekSel.perluCek || sel.ragu || !saring(sel)) {
+        continue;
+      }
+      if (_catatKonfirmasi(sel.kunci, massal: true)) n++;
+    }
+
+    if (n > 0) _cekBerubah();
+
+    return n;
+  }
+
+  /// Berapa sel yang akan dikonfirmasi [konfirmasiSemuaBenar] untuk [saring].
+  int jumlahYakinPerluCek(bool Function(SelCek sel) saring) => daftarSelCek()
+      .where((s) => s.status == StatusCekSel.perluCek && !s.ragu && saring(s))
+      .length;
+
+  /// Sel [sel] (jenis tabel) duduk di [tabel] ini? Kunci sel:
+  /// `tabel|kunciPeta|tahap|kolom|index`; tabel dikenali dari tahap + baris.
+  bool selDiTabel(SelCek sel, TabelHasil tabel) {
+    if (sel.jenis != JenisSelCek.tabel) return false;
+
+    final b = sel.kunci.split('|');
+    if (b.length != 5 || b[2] != tabel.kunciTabel) return false;
+
+    final kp = double.tryParse(b[1]);
+    if (kp == null) return false;
+
+    final baris = barisTabel(tabel);
+    for (var i = 0; i < baris.length; i++) {
+      if (kunciBaris(baris, i, tabel) == kp) return true;
+    }
+
+    return false;
+  }
+
+  /// Catat konfirmasi sel [kunciUnik] ke catatan yang tepat (tanpa memeriksa
+  /// status). `false` = kunci tidak dikenal.
+  bool _catatKonfirmasi(String kunciUnik, {required bool massal}) {
     if (kunciUnik.startsWith(_awalanTabel)) {
-      cekTabel.konfirmasi(kunciUnik.substring(_awalanTabel.length));
+      cekTabel.konfirmasi(
+        kunciUnik.substring(_awalanTabel.length),
+        massal: massal,
+      );
     } else if (kunciUnik.startsWith(_awalanMatriks)) {
-      cekMatriks.konfirmasi(kunciUnik.substring(_awalanMatriks.length));
+      cekMatriks.konfirmasi(
+        kunciUnik.substring(_awalanMatriks.length),
+        massal: massal,
+      );
     } else if (kunciUnik.startsWith(_awalanIsian)) {
-      cekIsian.konfirmasi(kunciUnik.substring(_awalanIsian.length));
+      cekIsian.konfirmasi(
+        kunciUnik.substring(_awalanIsian.length),
+        massal: massal,
+      );
     } else if (kunciUnik.startsWith(_awalanGrid)) {
       final bagian = kunciUnik.split('|');
       final g = grid;
@@ -5549,12 +5643,10 @@ class LembarKerjaState {
       };
       if (catatan == null) return false;
 
-      catatan.konfirmasi(bagian[4]);
+      catatan.konfirmasi(bagian[4], massal: massal);
     } else {
       return false;
     }
-
-    _cekBerubah();
 
     return true;
   }
@@ -5604,6 +5696,7 @@ class LembarKerjaState {
       catatan: cekTabel,
       kunci: kunci,
       sasaranLompat: kodeLompatCek('$_awalanTabel$kunci'),
+      keyakinan: _keyakinanTabel(state, tahap, kolom, index),
     );
   }
 
@@ -5626,6 +5719,7 @@ class LembarKerjaState {
       catatan: cekMatriks,
       kunci: kunci,
       sasaranLompat: kodeLompatCek('$_awalanMatriks$kunci'),
+      keyakinan: bacaanMesinMatriks[kunci]?.keyakinan,
     );
   }
 

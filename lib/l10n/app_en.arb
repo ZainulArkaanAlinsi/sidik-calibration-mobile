@@ -4356,7 +4356,7 @@
   "cekLewati": "Skip for now",
   "cekPanelTahan": "{jumlah, plural, =1{1 camera reading still needs checking} other{{jumlah} camera readings still need checking}}",
   "@cekPanelTahan": {"placeholders": {"jumlah": {"type": "int"}}},
-  "cekPanelAlasan": "Final send is held until each one is checked, one by one. Saving a draft still works.",
+  "cekPanelAlasan": "Final send is held until everything is checked. Doubtful cells are checked one by one; clearly read ones need one tap on All correct in their table. Saving a draft still works.",
   "cekPanelSel": "{judul}: {nilai}",
   "@cekPanelSel": {"placeholders": {"judul": {"type": "String"}, "nilai": {"type": "String"}}},
   "cekPanelSelNomor": "{judul}, repeat {nomor}: {nilai}",
@@ -5744,5 +5744,8 @@
   "lkAsliIsianSuhuAwal": "Temp. start",
   "lkAsliIsianKelembabanAwal": "RH start",
   "lkAsliIsianSuhuAkhir": "Temp. end",
-  "lkAsliIsianKelembabanAkhir": "RH end"
+  "lkAsliIsianKelembabanAkhir": "RH end",
+  "cekTandaYakin": "Read clearly",
+  "cekSemuaBenar": "All correct ({jumlah})",
+  "@cekSemuaBenar": {"placeholders": {"jumlah": {"type": "int"}}}
 }

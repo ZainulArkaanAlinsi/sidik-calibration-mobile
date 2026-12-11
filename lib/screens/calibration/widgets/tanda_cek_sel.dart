@@ -49,8 +49,16 @@ class LapisCekSel extends StatelessWidget {
         listenable: c.dengarkan,
         builder: (context, _) {
           final status = c.status;
+          // Terbaca jelas, belum dikonfirmasi: sel tampil tenang (tanpa
+          // peringatan), hanya ikon kecil. Tetap "perlu dicek" untuk gerbang
+          // kirim sampai "Semua benar" / ketukan per sel.
+          final yakin = status == StatusCekSel.perluCek && !c.ragu;
 
-          return TandaCekSel(status: status, child: bangun(context, status));
+          return TandaCekSel(
+            status: status,
+            yakin: yakin,
+            child: bangun(context, yakin ? StatusCekSel.tanpaTanda : status),
+          );
         },
       ),
     );
@@ -59,9 +67,17 @@ class LapisCekSel extends StatelessWidget {
 
 /// Lencana di sudut sel: ikon (bukan cuma warna) + label untuk pembaca layar.
 class TandaCekSel extends StatelessWidget {
-  const TandaCekSel({super.key, required this.status, required this.child});
+  const TandaCekSel({
+    super.key,
+    required this.status,
+    required this.child,
+    this.yakin = false,
+  });
 
   final StatusCekSel? status;
+
+  /// Sel hasil kamera yang terbaca jelas: ikon tenang, bukan peringatan.
+  final bool yakin;
   final Widget child;
 
   @override
@@ -71,10 +87,12 @@ class TandaCekSel extends StatelessWidget {
 
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
-    final perlu = s == StatusCekSel.perluCek;
+    final perlu = s == StatusCekSel.perluCek && !yakin;
 
     return Semantics(
-      label: perlu ? l10n.cekTandaPerlu : l10n.cekTandaSudah,
+      label: yakin
+          ? l10n.cekTandaYakin
+          : (perlu ? l10n.cekTandaPerlu : l10n.cekTandaSudah),
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -90,11 +108,17 @@ class TandaCekSel extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
-                    perlu
-                        ? Icons.warning_amber_rounded
-                        : Icons.check_circle_outline,
+                    yakin
+                        ? Icons.photo_camera_outlined
+                        : (perlu
+                              ? Icons.warning_amber_rounded
+                              : Icons.check_circle_outline),
                     size: AppUkuran.ikonSebaris,
-                    color: perlu ? kuningPerluDicek : theme.colorScheme.primary,
+                    color: yakin
+                        ? theme.colorScheme.onSurfaceVariant
+                        : (perlu
+                              ? kuningPerluDicek
+                              : theme.colorScheme.primary),
                   ),
                 ),
               ),
@@ -102,6 +126,48 @@ class TandaCekSel extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Tombol "Semua benar" per tabel / bagian: satu ketukan mengonfirmasi semua
+/// sel hasil kamera yang TERBACA JELAS di lingkup [saring] (dicatat sama
+/// seperti mengetuk tiap sel, plus jejak "massal"). Sel ragu tidak ikut.
+/// Hilang kalau tidak ada yang bisa dikonfirmasi.
+class TombolSemuaBenar extends StatelessWidget {
+  const TombolSemuaBenar({
+    super.key,
+    required this.isian,
+    required this.saring,
+  });
+
+  final LembarKerjaState isian;
+  final bool Function(SelCek sel) saring;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return ListenableBuilder(
+      listenable: isian.revisiCek,
+      builder: (context, _) {
+        final n = isian.jumlahYakinPerluCek(saring);
+        if (n == 0) return const SizedBox.shrink();
+
+        return Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              key: const ValueKey('cek-semua-benar'),
+              style: _gayaTombolCek,
+              onPressed: () => isian.konfirmasiSemuaBenar(saring),
+              icon: const Icon(Icons.done_all, size: AppUkuran.ikonSebaris),
+              label: Text(l10n.cekSemuaBenar(n)),
+            ),
+          ),
+        );
+      },
     );
   }
 }

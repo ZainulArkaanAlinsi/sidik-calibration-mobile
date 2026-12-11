@@ -218,6 +218,12 @@ class LembarKerjaTabel extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
 
+        // Satu tombol per tabel: konfirmasi sel foto yang terbaca jelas.
+        TombolSemuaBenar(
+          isian: isian,
+          saring: (sel) => isian.selDiTabel(sel, tabel),
+        ),
+
         // Peringatan "isinya belum punya tempat" duduk DI ATAS tabelnya,
         // bukan di bawah: teknisi yang membaca setelah mengisi 35 kotak sudah
         // terlambat diberi tahu.

@@ -3601,6 +3601,7 @@ class _Bagian extends ConsumerWidget {
                 // Lihat `LembarKerjaGrid.pindaiAktif`.
                 pindaiAktif: pindaiAktif,
                 pemilik: isian.clientRequestId,
+                isian: isian,
               ),
               const SizedBox(height: AppSpacing.lg),
               if (isian.bentuk.catatanPengisian.isNotEmpty)
