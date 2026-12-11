@@ -144,6 +144,7 @@ void main() {
     String versi = '1.0.60',
     bool wajib = false,
     String? catatan,
+    String? versiMinimum,
   }) => VersiAplikasi(
     versi: versi,
     urlUnduh: 'https://github.com/x/y/releases/download/v$versi/app.apk',
@@ -151,6 +152,7 @@ void main() {
     ukuran: 52428800,
     catatan: catatan,
     wajib: wajib,
+    versiMinimum: versiMinimum,
   );
 
   /// Satu `ProviderContainer` dipegang test, bukan dibikin `ProviderScope`
@@ -575,6 +577,54 @@ void main() {
 
       expect(_dialog, findsNothing);
       expect(find.text('dashboard'), findsOneWidget);
+    });
+
+    testWidgets(
+      'terpasang di bawah versi_minimum: "Perlu update", tanpa Nanti, '
+      'tidak bisa ditutup',
+      (tester) async {
+        await pasang(
+          tester,
+          container: wadah(
+            layanan: MockVersiService(
+              terpasang: '1.0.58',
+              terbaru: rilis(versiMinimum: '1.0.59'),
+            ),
+            penyiap: _PenyiapPalsu(siap: true),
+          ),
+          pengunduh: _PengunduhPalsu(),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Perlu update'), findsOneWidget);
+        expect(find.byKey(const Key('dialog_update_blokir')), findsOneWidget);
+        expect(_nanti, findsNothing);
+        expect(_update, findsOneWidget);
+
+        // Tombol kembali tidak menutupnya.
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(_dialog, findsOneWidget);
+      },
+    );
+
+    testWidgets('terpasang SUDAH memenuhi versi_minimum: perilaku lama '
+        '(tetap ada Nanti)', (tester) async {
+      await pasang(
+        tester,
+        container: wadah(
+          layanan: MockVersiService(
+            terpasang: '1.0.58',
+            terbaru: rilis(versiMinimum: '1.0.50'),
+          ),
+          penyiap: _PenyiapPalsu(siap: true),
+        ),
+        pengunduh: _PengunduhPalsu(),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Perlu update'), findsNothing);
+      expect(aktif(tester, _nanti), isTrue);
     });
 
     testWidgets('rilis biasa TIDAK menyebut WAJIB', (tester) async {

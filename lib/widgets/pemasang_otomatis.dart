@@ -221,6 +221,22 @@ class _PemasangOtomatisState extends ConsumerState<PemasangOtomatis>
     // Sudah pindah layar selama menunggu jawaban server di atas.
     if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
 
+    // Di bawah `versi_minimum`: dialog pemblokir, muncul tiap kali (tanpa
+    // giliran sekali-per-proses) dan tanpa "Nanti".
+    final blokir = await ref.read(perluUpdateMinimumProvider.future);
+    if (!mounted) return;
+    if (blokir) {
+      await tampilkanDialogUpdate(
+        context,
+        rilis: rilis,
+        siap: berkas != null,
+        pengunduh: widget.pengunduh,
+        blokir: true,
+      );
+
+      return;
+    }
+
     // Giliran diambil PALING AKHIR, sesudah semua syarat lain lolos. Kalau
     // diambil di awal, pembukaan aplikasi yang kebetulan tanpa sinyal
     // menghabiskan giliran buat pemutakhiran yang bahkan tidak ketahuan ada —

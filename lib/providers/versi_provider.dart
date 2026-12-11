@@ -71,7 +71,26 @@ final updateTersediaProvider = FutureProvider<VersiAplikasi?>((ref) async {
 
   // Perbandingan ANGKA per ruas, bukan teks — `1.4.9` lawan `1.4.12` terbaca
   // terbalik kalau dibandingkan sebagai huruf, dan salahnya diam.
-  return terbaru.lebihBaruDari(terpasang) ? terbaru : null;
+  // Di bawah `versi_minimum` (diatur dari Studio) rilisnya tetap ditawarkan.
+  return terbaru.lebihBaruDari(terpasang) || terbaru.dibawahMinimum(terpasang)
+      ? terbaru
+      : null;
+});
+
+/// Versi terpasang di bawah `versi_minimum` dari server: pembaruan WAJIB, dan
+/// dialognya tidak bisa ditutup. `false` kalau tidak ada minimum, sudah
+/// memenuhi, atau belum bisa dicek (tanpa sinyal tidak mengunci siapa pun).
+final perluUpdateMinimumProvider = FutureProvider<bool>((ref) async {
+  final rilis = await ref.watch(updateTersediaProvider.future);
+  if (rilis == null) return false;
+
+  try {
+    final terpasang = await ref.watch(versiServiceProvider).versiTerpasang();
+
+    return rilis.dibawahMinimum(terpasang);
+  } catch (_) {
+    return false;
+  }
 });
 
 /// Pembaru Windows aplikasi yang sedang jalan, atau `null` (bukan Windows,
