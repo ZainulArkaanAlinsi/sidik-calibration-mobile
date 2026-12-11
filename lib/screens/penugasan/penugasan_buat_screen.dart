@@ -105,7 +105,8 @@ class _PenugasanBuatScreenState extends ConsumerState<PenugasanBuatScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final pengguna = ref.watch(userListProvider).value ?? const <User>[];
+    final daftarPengguna = ref.watch(userListProvider);
+    final pengguna = daftarPengguna.value ?? const <User>[];
     final teknisi = pengguna
         .where(
           (u) => u.role == UserRole.teknisi && u.status == UserStatus.aktif,
@@ -149,7 +150,24 @@ class _PenugasanBuatScreenState extends ConsumerState<PenugasanBuatScreen> {
             Text(l10n.penugasanPilihTeknisi, style: theme.textTheme.titleSmall),
             Text(l10n.penugasanKetuaPertama, style: theme.textTheme.bodySmall),
             const SizedBox(height: AppSpacing.sm),
-            if (teknisi.isEmpty)
+            if (daftarPengguna.isLoading && !daftarPengguna.hasValue)
+              const LinearProgressIndicator()
+            else if (daftarPengguna.hasError && !daftarPengguna.hasValue)
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.crudItemTeknisiGagal,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => ref.invalidate(userListProvider),
+                    child: Text(l10n.saCobaLagi),
+                  ),
+                ],
+              )
+            else if (teknisi.isEmpty)
               Text(
                 l10n.penugasanTeknisiKosong,
                 style: theme.textTheme.bodySmall,
