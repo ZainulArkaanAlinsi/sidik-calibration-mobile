@@ -88,6 +88,12 @@ class LembarKerjaMatriks extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
         ],
 
+        // Satu tombol: konfirmasi sel foto matriks yang terbaca jelas.
+        TombolSemuaBenar(
+          isian: isian,
+          saring: (sel) => sel.jenis == JenisSelCek.matriks,
+        ),
+
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Column(

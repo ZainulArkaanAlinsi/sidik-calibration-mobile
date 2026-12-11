@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../../services/vonis_sel_foto.dart' show AmbangKeyakinan;
+
 /// Status satu sel isian terhadap gerbang "wajib dicek".
 ///
 /// Tiga keadaan, dan hanya tiga:
@@ -37,18 +39,44 @@ class CatatanCek extends ChangeNotifier {
   final Map<String, String> _awal = {};
   final Set<String> _konfirmasi = {};
 
+  /// Sel yang SENGAJA ditandai ragu oleh pemanggil (ditandai model, terpetakan
+  /// lewat fallback, bentuk aneh, dua bacaan beda). Selain ini, ragu juga
+  /// dihitung dari keyakinan bacaan ([selYakin]).
+  final Set<String> _ragu = {};
+
+  /// Subset [_konfirmasi] yang dikonfirmasi lewat tombol "Semua benar" (jejak
+  /// audit: dikirim sebagai `sudah_dicek_massal`).
+  final Set<String> _massal = {};
+
   /// Mesin menaruh [teksAwal] di sel [kunci]: sel jadi "perlu dicek" lagi,
   /// konfirmasi lama (untuk isi sebelumnya) tidak berlaku.
   void tandai(String kunci, String teksAwal) {
     _awal[kunci] = teksAwal;
     _konfirmasi.remove(kunci);
+    _massal.remove(kunci);
+    _ragu.remove(kunci);
     notifyListeners();
   }
 
-  /// Teknisi menekan konfirmasi pada sel [kunci].
-  void konfirmasi(String kunci) {
-    if (_konfirmasi.add(kunci)) notifyListeners();
+  /// Tandai sel [kunci] ragu (peringatan tetap muncul, dan tombol "Semua
+  /// benar" tidak mengonfirmasinya). Panggil SETELAH [tandai].
+  void tandaiRagu(String kunci) {
+    if (_ragu.add(kunci)) notifyListeners();
   }
+
+  bool adaRagu(String kunci) => _ragu.contains(kunci);
+
+  /// Teknisi menekan konfirmasi pada sel [kunci]; [massal] = lewat tombol
+  /// "Semua benar".
+  void konfirmasi(String kunci, {bool massal = false}) {
+    final baru = _konfirmasi.add(kunci);
+    if (massal) _massal.add(kunci);
+    if (baru) notifyListeners();
+  }
+
+  /// Sel [kunci] dikonfirmasi lewat "Semua benar" (dan masih terkonfirmasi).
+  bool dikonfirmasiMassal(String kunci) =>
+      _massal.contains(kunci) && _konfirmasi.contains(kunci);
 
   /// Ganti nama kunci SEMUA catatan lewat [peta] (`null` = sel itu hilang,
   /// catatannya dibuang). Dipakai waktu baris tabel pindah kunci: isi sel ikut
@@ -65,6 +93,8 @@ class CatatanCek extends ChangeNotifier {
     }
 
     final konfirmasiBaru = <String>{for (final k in _konfirmasi) ?peta(k)};
+    final raguBaru = <String>{for (final k in _ragu) ?peta(k)};
+    final massalBaru = <String>{for (final k in _massal) ?peta(k)};
 
     _awal
       ..clear()
@@ -72,6 +102,12 @@ class CatatanCek extends ChangeNotifier {
     _konfirmasi
       ..clear()
       ..addAll(konfirmasiBaru);
+    _ragu
+      ..clear()
+      ..addAll(raguBaru);
+    _massal
+      ..clear()
+      ..addAll(massalBaru);
 
     notifyListeners();
   }
@@ -79,23 +115,32 @@ class CatatanCek extends ChangeNotifier {
   /// Buang catatan semua kunci yang [buang] -nya benar. Hanya memberi tahu
   /// pendengar bila ada yang terbuang.
   void buangJika(bool Function(String kunci) buang) {
-    final sebelum = _awal.length + _konfirmasi.length;
+    final sebelum =
+        _awal.length + _konfirmasi.length + _ragu.length + _massal.length;
     _awal.removeWhere((k, _) => buang(k));
     _konfirmasi.removeWhere(buang);
+    _ragu.removeWhere(buang);
+    _massal.removeWhere(buang);
 
-    if (_awal.length + _konfirmasi.length != sebelum) notifyListeners();
+    final sesudah =
+        _awal.length + _konfirmasi.length + _ragu.length + _massal.length;
+    if (sesudah != sebelum) notifyListeners();
   }
 
   /// Lupakan catatan sel [kunci] (penandanya dilepas).
   void lepas(String kunci) {
     _awal.remove(kunci);
     _konfirmasi.remove(kunci);
+    _ragu.remove(kunci);
+    _massal.remove(kunci);
     notifyListeners();
   }
 
   void kosongkan() {
     _awal.clear();
     _konfirmasi.clear();
+    _ragu.clear();
+    _massal.clear();
     notifyListeners();
   }
 
@@ -124,6 +169,8 @@ class CatatanCek extends ChangeNotifier {
   Map<String, dynamic> toJson() => {
     if (_awal.isNotEmpty) 'awal': Map.of(_awal),
     if (_konfirmasi.isNotEmpty) 'sudah': [..._konfirmasi],
+    if (_ragu.isNotEmpty) 'ragu': [..._ragu],
+    if (_massal.isNotEmpty) 'massal': [..._massal],
   };
 
   void pulihkan(Object? json) {
@@ -144,6 +191,20 @@ class CatatanCek extends ChangeNotifier {
       }
     }
 
+    final ragu = json['ragu'];
+    if (ragu is List) {
+      for (final k in ragu) {
+        _ragu.add('$k');
+      }
+    }
+
+    final massal = json['massal'];
+    if (massal is List) {
+      for (final k in massal) {
+        _massal.add('$k');
+      }
+    }
+
     notifyListeners();
   }
 }
@@ -160,6 +221,11 @@ bool samaNilaiCek(String a, String b) {
   return a.trim() == b.trim();
 }
 
+/// Bacaan [keyakinan] cukup tinggi untuk dianggap "yakin" (>= ambang hijau).
+/// `null` (pengenal tidak memberi skor) = TIDAK yakin: tanpa bukti, ragu.
+bool selYakin(double? keyakinan) =>
+    keyakinan != null && keyakinan >= AmbangKeyakinan.bawaan.hijau;
+
 /// Satu sel bacaan kamera, dilihat dari luar state: bahan untuk panel
 /// gerbang, tautan lompat, dan payload.
 class SelCek {
@@ -175,7 +241,16 @@ class SelCek {
     this.peranGrid,
     this.setPoint,
     this.urutanBaris,
+    this.ragu = true,
+    this.massal = false,
   });
+
+  /// Sel ini ragu: peringatan tampil, dan "Semua benar" tidak menyentuhnya.
+  /// Bawaan `true` (tanpa bukti yakin = ragu).
+  final bool ragu;
+
+  /// Sudah dikonfirmasi lewat tombol "Semua benar" (jejak audit).
+  final bool massal;
 
   /// Kunci unik lintas jenis (`tabel|…`, `matriks|…`, `grid|…`, `isian|…`).
   final String kunci;
@@ -219,7 +294,11 @@ class PemantauCek {
     required this.catatan,
     required this.kunci,
     required this.sasaranLompat,
+    this.keyakinan,
   });
+
+  /// Keyakinan bacaan mesin sel ini (`null` = tidak diketahui = ragu).
+  final double? keyakinan;
 
   final TextEditingController controller;
   final CatatanCek catatan;
@@ -234,6 +313,9 @@ class PemantauCek {
 
   StatusCekSel get status =>
       catatan.status(kunci, ditandai: true, teks: controller.text);
+
+  /// Ragu = ditandai ragu secara eksplisit, atau bacaannya tidak cukup yakin.
+  bool get ragu => catatan.adaRagu(kunci) || !selYakin(keyakinan);
 }
 
 /// Kode `TandaLompat` untuk sel dengan kunci unik [kunciUnik] ([SelCek.kunci]).

@@ -36,9 +36,14 @@ class LembarKerjaGrid extends StatefulWidget {
     required this.pemilik,
     this.merkKalibrator,
     this.pindaiAktif = AppConfig.pindaiLembarAktif,
+    this.isian,
   });
 
   final GridSensorState state;
+
+  /// Lembar pemilik grid — untuk tombol "Semua benar" (gerbang cek). Null =
+  /// tanpa tombol.
+  final LembarKerjaState? isian;
 
   /// `°C` — dari `satuan_suhu` lembar.
   final String satuanSuhu;
@@ -100,6 +105,12 @@ class _LembarKerjaGridState extends State<LembarKerjaGrid> {
       children: [
         if (bentuk.catatanSensorAcuan.isNotEmpty)
           _Catatan(teks: bentuk.catatanSensorAcuan),
+
+        if (widget.isian case final isian?)
+          TombolSemuaBenar(
+            isian: isian,
+            saring: (sel) => sel.jenis == JenisSelCek.grid,
+          ),
 
         for (var i = 0; i < widget.state.setPoint.length; i++) ...[
           if (i > 0) const SizedBox(height: AppSpacing.lg),
@@ -427,6 +438,7 @@ class _KartuSetPoint extends StatelessWidget {
                           controller: s.pembacaanCtl[k],
                           catatan: s.cek,
                           kunci: '$k',
+                          keyakinan: s.bacaanMesin[k]?.keyakinan,
                           sasaranLompat: LembarKerjaState.kodeLompatGrid(
                             nomor - 1,
                             't',
@@ -525,6 +537,7 @@ class _KartuSetPoint extends StatelessWidget {
                           controller: b.ctl[k],
                           catatan: b.cek,
                           kunci: '$k',
+                          keyakinan: b.bacaanMesin[k]?.keyakinan,
                           sasaranLompat: LembarKerjaState.kodeLompatGrid(
                             nomor - 1,
                             jenisKode,

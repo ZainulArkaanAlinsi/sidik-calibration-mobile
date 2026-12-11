@@ -456,7 +456,7 @@ void main() {
     },
   );
 
-  testWidgets('tanda per sel punya label semantik "Perlu dicek"', (
+  testWidgets('tanda per sel yakin punya label semantik "Terbaca jelas"', (
     tester,
   ) async {
     final handle = tester.ensureSemantics();
@@ -465,7 +465,10 @@ void main() {
     await pasang(tester, app(d.hp, d.draf));
     await keHalamanTerakhir(tester);
 
-    expect(find.bySemanticsLabel('Perlu dicek'), findsWidgets);
+    // Fixture: keyakinan 0,99 = terbaca jelas. Sejak 11 Des 2026 sel yakin
+    // tidak berlabel peringatan "Perlu dicek" (itu khusus sel ragu; lihat
+    // gerbang_cek_semua_benar_test.dart), tetapi tetap berlabel semantik.
+    expect(find.bySemanticsLabel('Terbaca jelas'), findsWidgets);
 
     // Dilepas DI DALAM test: pemeriksaan akhir test menolak handle yang hidup.
     handle.dispose();

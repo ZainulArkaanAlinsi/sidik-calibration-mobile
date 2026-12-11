@@ -14231,7 +14231,7 @@ abstract class AppLocalizations {
   /// No description provided for @cekPanelAlasan.
   ///
   /// In en, this message translates to:
-  /// **'Final send is held until each one is checked, one by one. Saving a draft still works.'**
+  /// **'Final send is held until everything is checked. Doubtful cells are checked one by one; clearly read ones need one tap on All correct in their table. Saving a draft still works.'**
   String get cekPanelAlasan;
 
   /// No description provided for @cekPanelSel.
@@ -18145,6 +18145,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'RH end'**
   String get lkAsliIsianKelembabanAkhir;
+
+  /// No description provided for @cekTandaYakin.
+  ///
+  /// In en, this message translates to:
+  /// **'Read clearly'**
+  String get cekTandaYakin;
+
+  /// No description provided for @cekSemuaBenar.
+  ///
+  /// In en, this message translates to:
+  /// **'All correct ({jumlah})'**
+  String cekSemuaBenar(int jumlah);
 }
 
 class _AppLocalizationsDelegate

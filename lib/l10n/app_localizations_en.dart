@@ -8268,7 +8268,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cekPanelAlasan =>
-      'Final send is held until each one is checked, one by one. Saving a draft still works.';
+      'Final send is held until everything is checked. Doubtful cells are checked one by one; clearly read ones need one tap on All correct in their table. Saving a draft still works.';
 
   @override
   String cekPanelSel(String judul, String nilai) {
@@ -10698,4 +10698,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lkAsliIsianKelembabanAkhir => 'RH end';
+
+  @override
+  String get cekTandaYakin => 'Read clearly';
+
+  @override
+  String cekSemuaBenar(int jumlah) {
+    return 'All correct ($jumlah)';
+  }
 }

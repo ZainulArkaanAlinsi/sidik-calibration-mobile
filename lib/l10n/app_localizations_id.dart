@@ -8145,7 +8145,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get cekPanelAlasan =>
-      'Kirim final ditahan sampai semuanya dicek satu per satu. Simpan draf tetap bisa.';
+      'Kirim final ditahan sampai semuanya dicek. Yang ragu dicek satu per satu; yang terbaca jelas cukup ketuk Semua benar di tabelnya. Simpan draf tetap bisa.';
 
   @override
   String cekPanelSel(String judul, String nilai) {
@@ -10515,4 +10515,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get lkAsliIsianKelembabanAkhir => 'RH akhir';
+
+  @override
+  String get cekTandaYakin => 'Terbaca jelas';
+
+  @override
+  String cekSemuaBenar(int jumlah) {
+    return 'Semua benar ($jumlah)';
+  }
 }
