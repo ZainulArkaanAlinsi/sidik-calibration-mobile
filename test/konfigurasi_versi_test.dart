@@ -7,6 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sidik_calibration/models/izin.dart';
+import 'package:sidik_calibration/models/standard.dart';
+import 'package:sidik_calibration/providers/calibration_input_provider.dart';
 import 'package:sidik_calibration/providers/auth_provider.dart';
 import 'package:sidik_calibration/providers/draf_lokal_provider.dart';
 import 'package:sidik_calibration/providers/izin_provider.dart';
@@ -17,6 +19,7 @@ import 'package:sidik_calibration/services/auth_service.dart';
 import 'package:sidik_calibration/services/draf_lokal.dart';
 import 'package:sidik_calibration/services/izin_service.dart';
 import 'package:sidik_calibration/services/mock_auth_service.dart';
+import 'package:sidik_calibration/services/standard_service.dart';
 import 'package:sidik_calibration/services/token_storage.dart';
 
 /// Muat ulang konfigurasi lab di app (versi, 503 fitur_dimatikan, 401 global).
@@ -113,6 +116,25 @@ void main() {
       await p.periksa();
       expect(tarik, 2);
     });
+
+    test(
+      'paksa melewati jeda (app kembali ke depan), tanpa login tetap tidak',
+      () async {
+        versiDariServer = ['v1', 'v2', 'v3'];
+        final p = buat();
+        await p.periksa();
+        await p.periksa();
+        expect(tarik, 1, reason: 'tanpa paksa: masih dalam 30 detik');
+
+        await p.periksa(paksa: true);
+        expect(tarik, 2);
+        expect(berubah, 1, reason: 'v1 -> v2 langsung terdeteksi');
+
+        masuk = false;
+        await p.periksa(paksa: true);
+        expect(tarik, 2);
+      },
+    );
 
     test('belum login: tidak memanggil server', () async {
       masuk = false;
@@ -231,6 +253,83 @@ void main() {
         pengamatGagal: (_, _, _, _) => throw StateError('boom'),
       );
       await expectLater(c.get('/x', token: 't'), throwsA(isA<ApiException>()));
+    });
+  });
+
+  group('Standar dari Studio sampai ke app tanpa update', () {
+    late InMemoryTokenStorage storage;
+    late _IzinVersi izin;
+    late _StandarHitung standar;
+
+    ProviderContainer wadah() {
+      final c = ProviderContainer(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(storage),
+          authServiceProvider.overrideWithValue(
+            MockAuthService(jeda: Duration.zero),
+          ),
+          simpananDrafLokalProvider.overrideWithValue(
+            SimpananDrafLokalMemori(),
+          ),
+          izinServiceProvider.overrideWithValue(izin),
+          standardServiceProvider.overrideWithValue(standar),
+        ],
+      );
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    setUp(() {
+      SharedPreferences.setMockInitialValues({});
+      storage = InMemoryTokenStorage();
+      izin = _IzinVersi('v1');
+      standar = _StandarHitung();
+    });
+
+    Future<ProviderContainer> masuk() async {
+      final c = wadah();
+      await c.read(authProvider.future);
+      await c
+          .read(authProvider.notifier)
+          .login(identifier: 'superadmin@pt-sidik.com', password: 'rahasia123');
+      return c;
+    }
+
+    test(
+      'versi konfigurasi berubah -> daftar standar ditarik ulang dan memuat standar baru',
+      () async {
+        final c = await masuk();
+        final pemantau = c.read(pemantauKonfigurasiProvider);
+
+        expect((await c.read(standardListProvider.future)).map((s) => s.nama), [
+          'Standar lama',
+        ]);
+        await pemantau.periksa(); // garis dasar v1
+        expect(standar.tarik, 1, reason: 'garis dasar tidak membuang apa pun');
+
+        // Studio: standar diganti. Server menaikkan konfigurasi_versi.
+        standar.data = [_standar(2, 'Standar baru')];
+        izin.versi = 'v2';
+
+        // Aplikasi kembali ke depan tepat setelah pemeriksaan sebelumnya:
+        // paksa melewati jeda 30 detik.
+        await pemantau.periksa(paksa: true);
+
+        expect((await c.read(standardListProvider.future)).map((s) => s.nama), [
+          'Standar baru',
+        ]);
+        expect(standar.tarik, 2);
+      },
+    );
+
+    test('versi sama -> tidak menarik ulang (hemat server)', () async {
+      final c = await masuk();
+      final pemantau = c.read(pemantauKonfigurasiProvider);
+      await c.read(standardListProvider.future);
+      await pemantau.periksa();
+      await pemantau.periksa(paksa: true);
+      await c.read(standardListProvider.future);
+      expect(standar.tarik, 1);
     });
   });
 
@@ -394,6 +493,44 @@ void main() {
       expect(c.read(authProvider).value, isNull);
     });
   });
+}
+
+Standard _standar(int id, String nama) => Standard(
+  id: id,
+  nama: nama,
+  merk: 'Merk',
+  serialNumber: 'SN-$id',
+  masihBerlaku: true,
+  ketidakpastian: 0.1,
+  satuanKetidakpastian: 'mm',
+  faktorCakupan: 2,
+);
+
+class _IzinVersi implements IzinService {
+  _IzinVersi(this.versi);
+  String versi;
+  @override
+  Future<Izin> ambil(String token) async =>
+      Izin(role: null, boleh: const {}, konfigurasiVersi: versi);
+}
+
+class _StandarHitung implements StandardService {
+  int tarik = 0;
+  List<Standard> data = [_standar(1, 'Standar lama')];
+  @override
+  Future<List<Standard>> daftar(String token) async {
+    tarik++;
+    return List.of(data);
+  }
+
+  @override
+  Future<Standard> simpan(String token, Standard data) =>
+      throw UnimplementedError();
+  @override
+  Future<Standard> ubah(String token, Standard data) =>
+      throw UnimplementedError();
+  @override
+  Future<void> hapus(String token, int id) => throw UnimplementedError();
 }
 
 class _IzinHitung implements IzinService {
