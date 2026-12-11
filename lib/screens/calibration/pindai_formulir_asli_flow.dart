@@ -501,7 +501,7 @@ _bacaDariAwan({
     idTabelGrid: idTabelGridServer,
   );
   if (luas != null && isian.grid != null) {
-    isian.grid!.sesuaikanJumlahSensor(luas.jumlahTermokopel);
+    isian.grid!.bentuk.perluasSensor(luas.jumlahTermokopel);
     pakai = luas.template;
   }
 

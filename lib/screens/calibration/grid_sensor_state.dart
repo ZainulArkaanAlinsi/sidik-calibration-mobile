@@ -210,7 +210,7 @@ class SetPointGridState {
     }
   }
 
-  GridSensorBentuk bentuk;
+  final GridSensorBentuk bentuk;
 
   /// Set point dalam °C — `titik_ukur` di payload.
   final TextEditingController titikCtl;
@@ -645,19 +645,8 @@ class GridSensorState {
     }
   }
 
-  GridSensorBentuk bentuk;
+  final GridSensorBentuk bentuk;
   final List<SetPointGridState> setPoint = [];
-
-  /// Jumlah baris termokopel di kertas ([jumlah]) lebih banyak dari saran
-  /// server: alamat baris foto (`barisKertasGrid`) ikut jumlah ini, supaya
-  /// termokopel ke-10 dst. punya tempat. Tidak pernah mengurangi.
-  void sesuaikanJumlahSensor(int jumlah) {
-    if (jumlah <= bentuk.jumlahSensorSaran) return;
-    bentuk = bentuk.denganSensor(jumlah);
-    for (final sp in setPoint) {
-      sp.bentuk = bentuk;
-    }
-  }
 
   /// Set point yang layak dikirim. Yang benar-benar kosong dibuang di sini —
   /// backend mengabaikannya juga, tapi mengirimnya cuma bikin payload gemuk

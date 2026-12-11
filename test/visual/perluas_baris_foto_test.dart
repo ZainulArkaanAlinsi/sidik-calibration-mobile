@@ -86,7 +86,7 @@ void main() {
         barisKertasGrid(grid.bentuk, 10)?.jenis,
         JenisBarisKertas.indikator,
       );
-      grid.sesuaikanJumlahSensor(10);
+      grid.bentuk.perluasSensor(10);
       expect(
         barisKertasGrid(grid.bentuk, 10)?.jenis,
         JenisBarisKertas.termokopel,
@@ -101,7 +101,7 @@ void main() {
       );
       expect(grid.setPoint.single.bentuk.jumlahSensorSaran, 10);
       // Tidak pernah mengurangi.
-      grid.sesuaikanJumlahSensor(5);
+      grid.bentuk.perluasSensor(5);
       expect(grid.bentuk.jumlahSensorSaran, 10);
     },
   );
