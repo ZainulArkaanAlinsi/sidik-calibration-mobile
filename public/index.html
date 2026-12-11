@@ -3,363 +3,123 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-<title>Unduh — PT Sidik Kalibrasi</title>
-
-<!--
-  Halaman unduh internal. Firebase Hosting di sini perannya cuma file server:
-  App Distribution nggak nerima binary desktop, jadi Windows & macOS dibagikan
-  sebagai zip biasa, sementara Android tetap lewat App Distribution.
-
-  SEBELUM DEPLOY, dua hal harus diisi:
-    1. href tombol Android di bawah — ganti #ganti-link-app-distribution dengan
-       link undangan dari Firebase Console → App Distribution → Testers & groups.
-    2. Taruh sidik-windows.zip & sidik-macos.zip di folder ini (unduh dari
-       artifact workflow "Rilis desktop (nyambung server)").
-
-  Halaman ini nggak boleh nyantumin URL backend. Repo ini publik.
--->
-
+<title>Unduh Aplikasi SIDIK Kalibrasi — Android, Windows, Web | PT Sidik</title>
+<meta name="description" content="Unduh aplikasi SIDIK Kalibrasi dari PT Sidik: aplikasi Lab untuk Android dan Windows, aplikasi Pelanggan, dan Sidik Studio berbasis web. Gratis dan resmi.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://sidik-kalibrasi.web.app/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f5f6f8">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="PT Sidik">
+<meta property="og:title" content="Unduh Aplikasi SIDIK Kalibrasi">
+<meta property="og:description" content="Aplikasi Lab, Pelanggan, dan Studio untuk layanan kalibrasi PT Sidik. Pasang di Android, Windows, atau buka lewat browser.">
+<meta property="og:url" content="https://sidik-kalibrasi.web.app/">
+<meta property="og:image" content="https://sidik-kalibrasi.web.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Unduh Aplikasi SIDIK Kalibrasi">
+<meta name="twitter:description" content="Aplikasi Lab, Pelanggan, dan Studio untuk layanan kalibrasi PT Sidik.">
+<meta name="twitter:image" content="https://sidik-kalibrasi.web.app/og.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Organization","@id":"https://sidik-kalibrasi.web.app/#org","name":"PT Sidik","url":"https://sidik-kalibrasi.web.app/","logo":"https://sidik-kalibrasi.web.app/favicon.svg"},
+{"@type":"WebSite","url":"https://sidik-kalibrasi.web.app/","name":"SIDIK Kalibrasi","inLanguage":"id","publisher":{"@id":"https://sidik-kalibrasi.web.app/#org"}},
+{"@type":"SoftwareApplication","name":"SIDIK Kalibrasi Lab","applicationCategory":"BusinessApplication","operatingSystem":"Android, Windows, Web","inLanguage":"id","publisher":{"@id":"https://sidik-kalibrasi.web.app/#org"},"downloadUrl":"https://github.com/ZainulArkaanAlinsi/sidik-calibration-mobile/releases/latest/download/sidik-kalibrasi.apk","offers":{"@type":"Offer","price":"0","priceCurrency":"IDR"}},
+{"@type":"SoftwareApplication","name":"SIDIK Pelanggan","applicationCategory":"BusinessApplication","operatingSystem":"Android","inLanguage":"id","publisher":{"@id":"https://sidik-kalibrasi.web.app/#org"},"downloadUrl":"https://github.com/ZainulArkaanAlinsi/sidik-pelanggan-mobile/releases/latest/download/sidik-pelanggan.apk","offers":{"@type":"Offer","price":"0","priceCurrency":"IDR"}},
+{"@type":"SoftwareApplication","name":"Sidik Studio","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://sidik-studio.web.app/","inLanguage":"id","publisher":{"@id":"https://sidik-kalibrasi.web.app/#org"},"offers":{"@type":"Offer","price":"0","priceCurrency":"IDR"}}
+]}
+</script>
 <style>
-  :root {
-    --bg: #f6f7f9;
-    --card: #ffffff;
-    --ink: #14181f;
-    --ink-lembut: #5c6570;
-    --garis: #e2e6ea;
-    --aksen: #1f6feb;
-    --peringatan-bg: #fff8e6;
-    --peringatan-garis: #e8d9a8;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #0f1216;
-      --card: #171b21;
-      --ink: #e8ebef;
-      --ink-lembut: #9aa4b0;
-      --garis: #2a313a;
-      --aksen: #4f8ef7;
-      --peringatan-bg: #241f10;
-      --peringatan-garis: #4a3f1c;
-    }
-  }
-
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    padding: 2.5rem 1.25rem 4rem;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    line-height: 1.55;
-    -webkit-font-smoothing: antialiased;
-  }
-  main { max-width: 44rem; margin: 0 auto; }
-
-  header { margin-bottom: 2.25rem; }
-  h1 { font-size: 1.6rem; margin: 0 0 .35rem; letter-spacing: -.01em; }
-  header p { margin: 0; color: var(--ink-lembut); font-size: .95rem; }
-
-  .kartu {
-    background: var(--card);
-    border: 1px solid var(--garis);
-    border-radius: 12px;
-    padding: 1.25rem 1.35rem;
-    margin-bottom: 1rem;
-  }
-  .kartu h2 { font-size: 1.05rem; margin: 0 0 .2rem; }
-  .kartu .platform { color: var(--ink-lembut); font-size: .85rem; margin: 0 0 1rem; }
-
-  a.tombol {
-    display: inline-block;
-    background: var(--aksen);
-    color: #fff;
-    text-decoration: none;
-    font-weight: 600;
-    font-size: .92rem;
-    padding: .6rem 1.1rem;
-    border-radius: 8px;
-  }
-  a.tombol:hover { filter: brightness(1.08); }
-
-  .label {
-    display: inline-block;
-    font-size: .72rem;
-    font-weight: 600;
-    padding: .1rem .5rem;
-    border-radius: 99px;
-    border: 1px solid var(--garis);
-    color: var(--ink-lembut);
-    vertical-align: middle;
-    margin-left: .4rem;
-  }
-  .versi { color: var(--ink-lembut); font-size: .82rem; margin: .6rem 0 0; }
-  .versi:empty { display: none; }
-
-  details { margin-top: 1rem; }
-  summary {
-    cursor: pointer;
-    font-size: .88rem;
-    font-weight: 600;
-    color: var(--ink-lembut);
-  }
-  details p { font-size: .88rem; margin: .6rem 0 0; }
-
-  code {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: .84em;
-    background: var(--bg);
-    border: 1px solid var(--garis);
-    border-radius: 5px;
-    padding: .12em .4em;
-  }
-  pre {
-    background: var(--bg);
-    border: 1px solid var(--garis);
-    border-radius: 8px;
-    padding: .75rem .9rem;
-    overflow-x: auto;
-    margin: .6rem 0 0;
-  }
-  pre code { background: none; border: 0; padding: 0; }
-
-  .catatan {
-    background: var(--peringatan-bg);
-    border: 1px solid var(--peringatan-garis);
-    border-radius: 10px;
-    padding: .9rem 1.1rem;
-    font-size: .88rem;
-    margin-top: 2rem;
-  }
-  .catatan strong { display: block; margin-bottom: .25rem; }
-  footer {
-    margin-top: 2.5rem;
-    color: var(--ink-lembut);
-    font-size: .8rem;
-    border-top: 1px solid var(--garis);
-    padding-top: 1rem;
-  }
+:root{--bg:#f5f6f8;--card:#fff;--ink:#14181f;--soft:#5b6570;--line:#e3e7ec;--acc:#0b5cd5;--accbg:#eaf1fd;--r:16px}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1216;--card:#171b21;--ink:#e9ecf0;--soft:#9aa4b0;--line:#2a313a;--acc:#4f8ef7;--accbg:#16233a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:68rem;margin:0 auto;padding:0 1.25rem}
+header.top{padding:1rem 0;border-bottom:1px solid var(--line);background:var(--card)}
+.brand{display:flex;align-items:center;gap:.6rem;font-weight:700}
+.brand img{width:28px;height:28px}
+.hero{padding:clamp(2rem,6vw,4.5rem) 0 1.5rem}
+h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.12;letter-spacing:-.02em;margin:0 0 .75rem;max-width:20ch}
+.hero p{color:var(--soft);font-size:1.08rem;max-width:42rem;margin:0}
+.ver{display:inline-block;margin-top:1rem;font-size:.85rem;color:var(--soft);font-variant-numeric:tabular-nums}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(11.5rem,1fr));padding:1.5rem 0 2rem}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.4rem;display:flex;flex-direction:column;gap:.35rem}
+.card.on{border-color:var(--acc);box-shadow:0 0 0 3px var(--accbg)}
+.card h2{font-size:1.15rem;margin:1rem 0 0}
+.card .for{color:var(--soft);font-size:.9rem;margin:0 0 .6rem}
+.card .note{color:var(--soft);font-size:.82rem;margin:.6rem 0 0}
+.badge{display:none;position:absolute;top:.9rem;right:.9rem;font-size:.72rem;font-weight:600;color:var(--acc);background:var(--accbg);border-radius:99px;padding:.15rem .6rem}
+.card.on .badge{display:inline-block}
+a.btn{margin-top:auto;display:flex;align-items:center;justify-content:center;min-height:44px;background:var(--acc);color:#fff;text-decoration:none;font-weight:600;border-radius:12px;padding:.6rem 1rem}
+a.btn.alt{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+a.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+section.help{padding:.5rem 0 2.5rem}
+section.help h2{font-size:1.25rem;margin:0 0 .75rem}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.85rem 1.1rem;margin-bottom:.6rem}
+summary{cursor:pointer;font-weight:600}
+details p{color:var(--soft);margin:.6rem 0 0;font-size:.95rem}
+footer{border-top:1px solid var(--line);padding:1.5rem 0 2.5rem;color:var(--soft);font-size:.85rem}
 </style>
 </head>
 <body>
+<header class="top"><div class="wrap"><div class="brand"><img src="/favicon.svg" alt="" width="28" height="28">PT Sidik</div></div></header>
 <main>
-
-  <header>
-    <h1>PT Sidik Kalibrasi — Unduh Aplikasi</h1>
-    <p>Pilih aplikasi sesuai perannya: teknisi lab, pelanggan, atau admin.</p>
-  </header>
-
-  <div class="catatan" style="margin-top:0">
-    <strong>Nyambung ke server asli — datanya sungguhan.</strong>
-    Semua paket di halaman ini membaca dan menulis data produksi, dan login
-    pakai akun Sidik-mu sendiri. Tidak ada lagi akun contoh dan tidak ada lagi
-    data bundel: apa pun yang kamu simpan lewat sini tersimpan beneran, dan
-    ikut terlihat oleh orang lain di lab yang sama.
-  </div>
-
-  <section class="kartu">
-    <h2>SIDIK Pelanggan <span class="label">untuk pelanggan</span></h2>
-    <p class="platform">Android &middot; lacak alat dan sertifikat kalibrasi &middot; masuk dengan Google</p>
-    <a class="tombol" id="unduh-pelanggan"
-       href="https://github.com/ZainulArkaanAlinsi/sidik-pelanggan-mobile/releases/latest/download/sidik-pelanggan.apk">Unduh
-      APK Pelanggan</a>
-    <p class="versi" id="versi-pelanggan"></p>
-    <details>
-      <summary>Cara pasang</summary>
-      <p>
-        Buka tombol di atas dari HP, tunggu unduhan selesai, lalu buka berkasnya.
-        Android akan bertanya sekali karena aplikasinya tidak lewat Play Store:
-        pilih <em>Setelan</em> lalu izinkan, atau <em>Tetap pasang</em>.
-      </p>
-      <p>
-        Tautan ini permanen dan selalu memberi versi terbaru. Rilis lainnya ada di
-        <a href="https://github.com/ZainulArkaanAlinsi/sidik-pelanggan-mobile/releases">halaman rilis</a>.
-      </p>
-    </details>
-  </section>
-
-  <section class="kartu">
-    <h2>Sidik Studio <span class="label">untuk admin</span></h2>
-    <p class="platform">Web &middot; dipakai di laptop/PC, bukan di HP</p>
-    <a class="tombol" href="https://sidik-studio.web.app">Buka Sidik Studio</a>
-    <p class="versi">Kontrol data dan sistem. Masuk dengan akun admin.</p>
-  </section>
-
-  <section class="kartu">
-    <h2>Browser</h2>
-    <p class="platform">Tanpa pasang apa pun &middot; buka langsung</p>
-    <a class="tombol" href="/app/">Buka aplikasi web</a>
-    <details>
-      <summary>Yang beda dari versi pasang</summary>
-      <p>
-        Isinya sama &mdash; login, lembar kerja, olah data, riwayat, sampai
-        review sebelum sertifikat terbit. Cocok buat admin yang cuma perlu
-        memeriksa dan menyetujui dari laptop mana saja.
-      </p>
-      <p>
-        <strong>Yang nggak ada: pindai lembar (foto tabel &amp; QR).</strong>
-        Pembacanya jalan sepenuhnya di perangkat lewat ML Kit, dan ML Kit nggak
-        punya versi browser. Tombolnya sengaja nggak digambar di sini &mdash;
-        lebih baik nggak kelihatan daripada kelihatan lalu gagal waktu ditekan.
-        Buat memindai, pakai aplikasi HP.
-      </p>
-      <p>
-        Sesi yang diisi lewat browser dan lewat HP masuk ke server yang sama,
-        jadi bisa dilanjutkan bergantian.
-      </p>
-    </details>
-  </section>
-
-  <section class="kartu">
-    <h2>Aplikasi Lab (Android) <span class="label">internal, untuk teknisi lab</span></h2>
-    <p class="platform">HP teknisi &middot; unduh langsung, atau lewat App Distribution</p>
-    <a class="tombol"
-       href="https://github.com/ZainulArkaanAlinsi/sidik-calibration-mobile/releases/latest/download/sidik-kalibrasi.apk">Unduh
-      APK terbaru</a>
-    <p class="versi" id="versi-lab"></p>
-    <details open>
-      <summary>Tautan ini permanen &mdash; boleh disebar sekali lalu ditinggal</summary>
-      <p>
-        Alamatnya <strong>tidak</strong> memuat nomor versi, jadi dia selalu
-        memberi rilis terbaru. Tempel di grup, cetak di dokumen, kirim ke orang
-        baru enam bulan lagi &mdash; tetap benar.
-      </p>
-      <p>
-        Jangan pakai tautan yang bernomor (<code>&hellip;-1.0.529.apk</code>).
-        Itu berguna buat arsip, tapi kalau disebar dia mengunci orang di versi
-        itu selamanya, tanpa ada yang kelihatan salah.
-      </p>
-    </details>
-    <details>
-      <summary>Lewat Firebase App Distribution</summary>
-      <p>
-        Alternatifnya, teknisi yang emailnya sudah didaftarkan di grup
-        <code>teknisi</code> bisa lewat
-        <a href="https://appdistribution.firebase.google.com/testerapps/1:573275146800:android:6b5ffb7202167a0ccb3bf5">halaman
-        tester</a>. Tiap build baru masuk sendiri ke aplikasi App Tester.
-      </p>
-    </details>
-    <details>
-      <summary>Cara pasang</summary>
-      <p>
-        Buka tombol di atas dari HP, tunggu unduhannya selesai (68 MB), lalu
-        buka berkasnya.
-      </p>
-      <p>
-        <strong>Android bakal memperingatkan dulu</strong> &mdash; &#8220;Blocked
-        by Play Protect&#8221; atau &#8220;demi keamanan&#8221;. Itu normal:
-        aplikasinya nggak lewat Play Store, jadi Android selalu bertanya sekali.
-        Pilih <em>Setelan</em> lalu izinkan pemasangan dari sumber itu, atau
-        <em>Tetap pasang</em>. Cuma di pemasangan pertama.
-      </p>
-      <p>
-        Sesudah terpasang, aplikasinya memeriksa versi baru sendiri dan
-        mengunduhnya di latar waktu kena Wi-Fi &mdash; jadi nggak perlu balik ke
-        halaman ini. Pembaruannya yang menawarkan diri, bukan sebaliknya: begitu
-        aplikasi dibuka lagi, layar konfirmasi pemasangan Android muncul sendiri.
-        Yang tersisa cuma satu ketukan di layar itu, dan layar itu nggak bisa
-        dilewati aplikasi mana pun di luar Play Store.
-      </p>
-      <p>
-        Kalau HP-nya pernah dipakai buat <code>flutter run</code>, copot dulu
-        versi debug-nya. Dua versi itu ditandatangani kunci yang beda, jadi
-        Android nolak pasang yang baru di atas yang lama.
-      </p>
-    </details>
-  </section>
-
-  <section class="kartu">
-    <h2>macOS</h2>
-    <p class="platform">Apple Silicon &amp; Intel · file .zip</p>
-    <a class="tombol" href="sidik-macos.zip" download>Unduh untuk macOS</a>
-    <details open>
-      <summary>Muncul &#8220;PTSidikCalibration Tidak Dibuka&#8221;? Baca ini dulu</summary>
-      <p>
-        Kotak yang muncul bunyinya <em>&#8220;Apple tidak dapat memverifikasi apakah
-        PTSidikCalibration bebas dari malware&#8221;</em>, dengan dua tombol:
-        <strong>Pindahkan ke Tong Sampah</strong> dan <strong>Selesai</strong>.
-      </p>
-      <p>
-        <strong>Klik Selesai.</strong> Jangan Tong Sampah &#8212; aplikasinya
-        nggak rusak dan nggak bervirus. Dia cuma belum ditandatangani sertifikat
-        Apple berbayar, jadi Gatekeeper nolak duluan tanpa pernah membukanya.
-        Ini muncul di SETIAP Mac, sekali per pemasangan.
-      </p>
-      <p>Sesudah klik Selesai, pilih salah satu &#8212; sekali saja, nggak perlu diulang:</p>
-      <p><strong>Pakai Terminal (paling cepat)</strong></p>
-      <pre><code>xattr -dr com.apple.quarantine ~/Downloads/PTSidikCalibration.app</code></pre>
-      <p>
-        Kalau aplikasinya sudah dipindah ke <strong>Applications</strong>, ganti
-        jalurnya jadi <code>/Applications/PTSidikCalibration.app</code>. Terminal
-        yang diam tanpa pesan apa pun itu tandanya berhasil.
-      </p>
-      <p><strong>Tanpa Terminal</strong></p>
-      <p>
-        Buka <strong>System Settings</strong> &#8594; <strong>Privacy &amp; Security</strong>,
-        gulung ke paling bawah. Di situ ada baris yang nyebut PTSidikCalibration
-        diblokir &#8212; klik <strong>Open Anyway</strong>, masukkan password Mac,
-        lalu buka aplikasinya lagi.
-      </p>
-      <p>
-        Trik lama klik-kanan &#8594; <strong>Open</strong> <em>sudah nggak jalan</em>
-        di macOS Sequoia ke atas. Dua cara di atas yang tersisa.
-      </p>
-    </details>
-  </section>
-
-  <section class="kartu">
-    <h2>Windows</h2>
-    <p class="platform">Windows 10/11 64-bit · file .zip</p>
-    <a class="tombol" href="sidik-windows.zip" download>Unduh untuk Windows</a>
-    <details>
-      <summary>Cara pasang &amp; peringatan SmartScreen</summary>
-      <p>
-        Ekstrak <strong>seluruh isi</strong> zip-nya ke satu folder, baru jalankan
-        <code>sidik_calibration.exe</code> dari dalam situ. Jangan cuma menyeret
-        file .exe-nya keluar — file DLL dan folder <code>data</code> di sebelahnya
-        itu bagian dari aplikasinya, dan tanpa mereka aplikasinya mati begitu
-        diklik.
-      </p>
-      <p>
-        Windows bakal munculkan layar biru "Windows protected your PC" karena
-        aplikasinya belum ditandatangani. Klik <strong>More info</strong> →
-        <strong>Run anyway</strong>.
-      </p>
-    </details>
-  </section>
-
-  <div class="catatan">
-    <strong>Fitur pindai lembar kerja cuma jalan di HP.</strong>
-    Pembacaan OCR pakai ML Kit yang jalan di sisi perangkat Android/iOS. Di
-    Windows dan macOS menu itu ada tapi kameranya nggak tersedia — angkanya
-    diisi manual.
-  </div>
-
-  <footer>
-    Aplikasi Lab, Windows, macOS, dan Browser untuk internal PT Sidik; jangan
-    sebarkan di luar tim. Aplikasi Pelanggan boleh dibagikan ke pelanggan.
-  </footer>
-
-<script>
-  // Versi terbaru dari GitHub. Kalau gagal (offline, kena batas API), teks
-  // versi dikosongkan saja; tombol unduh tetap jalan lewat tautan statis.
-  (function () {
-    function tampil(id, repo) {
-      fetch('https://api.github.com/repos/' + repo + '/releases/latest',
-            { headers: { Accept: 'application/vnd.github+json' } })
-        .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-        .then(function (d) {
-          var v = String(d.tag_name || '').replace(/^v/, '').split('+')[0];
-          var el = document.getElementById(id);
-          if (v && el) el.textContent = 'Versi terbaru: ' + v;
-        })
-        .catch(function () {});
-    }
-    tampil('versi-pelanggan', 'ZainulArkaanAlinsi/sidik-pelanggan-mobile');
-    tampil('versi-lab', 'ZainulArkaanAlinsi/sidik-calibration-mobile');
-  })();
-</script>
-
+<div class="wrap">
+<section class="hero">
+<h1>Unduh aplikasi SIDIK Kalibrasi</h1>
+<p>Pasang di Android atau Windows, atau buka lewat browser. Pilih aplikasi sesuai peran Anda.</p>
+<span class="ver" id="ver">Versi terbaru Lab: 1.0.848</span>
+</section>
+<section class="grid" aria-label="Daftar aplikasi">
+<article class="card" data-os="android">
+<span class="badge">Untuk Anda</span>
+<h2>Lab untuk Android</h2><p class="for">Teknisi lab · Android</p>
+<a class="btn" href="https://github.com/ZainulArkaanAlinsi/sidik-calibration-mobile/releases/latest/download/sidik-kalibrasi.apk" rel="noopener">Unduh APK</a>
+<p class="note">Sekitar 90 MB. Izinkan pemasangan dari sumber ini saat diminta.</p>
+</article>
+<article class="card" data-os="windows">
+<span class="badge">Untuk Anda</span>
+<h2>Lab untuk Windows</h2><p class="for">Teknisi dan admin · Windows 10/11</p>
+<a class="btn" href="/sidik-windows.zip" download>Unduh untuk Windows</a>
+<p class="note">Ekstrak seluruh isi zip, lalu jalankan sidik_calibration.exe.</p>
+</article>
+<article class="card" data-os="web">
+<span class="badge">Untuk Anda</span>
+<h2>Lab versi web</h2><p class="for">Tanpa pasang · semua browser</p>
+<a class="btn alt" href="/app/">Buka aplikasi web</a>
+<p class="note">Pindai lembar kerja hanya tersedia di aplikasi HP.</p>
+</article>
+<article class="card" data-os="pelanggan">
+<span class="badge">Untuk Anda</span>
+<h2>Pelanggan</h2><p class="for">Pelanggan · Android</p>
+<a class="btn" href="https://github.com/ZainulArkaanAlinsi/sidik-pelanggan-mobile/releases/latest/download/sidik-pelanggan.apk" rel="noopener">Unduh APK</a>
+<p class="note">Lihat alat dan sertifikat Anda. Hanya baca.</p>
+</article>
+<article class="card" data-os="studio">
+<span class="badge">Untuk Anda</span>
+<h2>Sidik Studio</h2><p class="for">Admin · browser laptop</p>
+<a class="btn alt" href="https://sidik-studio.web.app/" rel="noopener">Buka Studio</a>
+<p class="note">Kelola data dan metode. Perlu akun admin.</p>
+</article>
+</section>
+<section class="help">
+<h2>Bantuan pemasangan</h2>
+<details><summary>Android memberi peringatan keamanan</summary><p>Aplikasi tidak lewat Play Store, jadi Android bertanya sekali. Pilih Setelan, izinkan pemasangan dari sumber ini, lalu Tetap pasang. Pembaruan berikutnya otomatis dari dalam aplikasi.</p></details>
+<details><summary>Windows menampilkan "Windows protected your PC"</summary><p>Klik More info, lalu Run anyway. Aplikasi belum bertanda tangan digital berbayar.</p></details>
+<details><summary>Butuh akun?</summary><p>Ya. Masuk memakai akun SIDIK dari PT Sidik. Hubungi admin lab Anda bila belum punya.</p></details>
+</section>
+</div>
 </main>
+<footer><div class="wrap">&copy; 2026 PT Sidik. Layanan kalibrasi.</div></footer>
+<script>
+(function(){
+var ua=navigator.userAgent||"",mob=/Android/i.test(ua),win=/Windows/i.test(ua),os=mob?"android":win?"windows":"web";
+var c=document.querySelector('[data-os="'+os+'"]');if(c)c.classList.add("on");
+fetch("https://sidik-calibration-api.onrender.com/api/app/versi-terbaru",{headers:{Accept:"application/json"}})
+.then(function(r){return r.ok?r.json():Promise.reject()})
+.then(function(d){if(d&&d.tersedia&&d.versi)document.getElementById("ver").textContent="Versi terbaru Lab: "+d.versi})
+.catch(function(){});
+})();
+</script>
 </body>
 </html>

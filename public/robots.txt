@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /app/
+
+Sitemap: https://sidik-kalibrasi.web.app/sitemap.xml
