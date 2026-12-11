@@ -20,6 +20,9 @@ const templatAsliUji = [
   'oven-0504',
   'ph_meter-0509',
   'pressure_gauge-0507',
+  'piston_pipette-0528',
+  'piston_pipette-0529',
+  'timer_stopwatch-0512',
   'tids-0506',
 ];
 
@@ -127,10 +130,21 @@ FotoUji fotoSempurna(WorksheetTemplate t) {
     final label = {for (final b in tb.baris) b.barisKe: b.label};
     final kertas = barisKertasUji(sel);
     final baris = <List<Map<String, Object?>>>[];
+    // Baris kertas yang sama-sama `barisKe` (piston: M0..M10 untuk satu titik;
+    // stopwatch: Repeatability 1..3 per blok): yang tercetak = pengulangannya.
+    final perBaris = <int, int>{};
+    for (final b in kertas) {
+      if (b.map((s) => s.barisKe).toSet().length == 1) {
+        perBaris[b.first.barisKe] = (perBaris[b.first.barisKe] ?? 0) + 1;
+      }
+    }
+    final labelUlang = perBaris.values.any((n) => n > 1);
     for (final b in kertas) {
       final satuBaris = b.map((s) => s.barisKe).toSet().length == 1;
       String lab;
-      if (satuBaris) {
+      if (satuBaris && labelUlang) {
+        lab = tb.labelPengulangan[b.first.repeatNo] ?? '${b.first.repeatNo}';
+      } else if (satuBaris) {
         final l = label[b.first.barisKe] ?? '${b.first.barisKe}';
         final m = RegExp(r'^\D*\s(\d+)$').firstMatch(l);
         lab = m != null ? m.group(1)! : l;

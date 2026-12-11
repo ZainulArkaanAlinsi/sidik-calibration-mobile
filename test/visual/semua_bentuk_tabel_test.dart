@@ -12,6 +12,12 @@ import 'bentuk_foto_uji.dart';
 /// dibangun dari tiap templat asli lalu diubah bentuknya (lihat
 /// `bentuk_foto_uji.dart`). Jalur cadangan: tiap sel yang masuk ditandai ragu.
 void main() {
+  // Dua blok bertumpuk yang sama-sama dicetak "Repeatability 1 2 3" (stopwatch):
+  // baris tambahan/kurang/tertukar TIDAK bisa dijodohkan lewat label. Yang
+  // dijamin: tidak ada nilai salah tanpa tanda ragu, dan bila tidak bisa
+  // dipetakan teknisi dikabari (tabelAwanTakCocok), bukan lembar kosong diam-diam.
+  const labelKembar = {'timer_stopwatch-0512'};
+
   for (final nama in templatAsliUji) {
     group('templat $nama', () {
       final f = fotoSempurna(muatTemplat(nama));
@@ -36,7 +42,35 @@ void main() {
         });
       }
 
+      void aman(String ket, FotoUji x) {
+        test('$ket: tidak ada nilai salah tanpa ragu; bila tak terpetakan '
+            'teknisi dikabari', () {
+          final r = ukurFoto(x);
+          final h = r.hasil;
+          if (h == null || r.terisi == 0) {
+            expect(tabelAwanTakCocok(x.awan(), x.template), isTrue);
+          } else {
+            expect(r.salah, lessThanOrEqualTo(r.ragu), reason: '$r');
+            expect(r.ragu, r.terisi, reason: '$r');
+          }
+        });
+      }
+
       utuh('bentuk persis', f);
+      if (labelKembar.contains(nama)) {
+        aman('baris lebih', f.ubah(barisLebih));
+        aman('baris tertukar', f.ubah(barisTertukar));
+        aman('baris lebih sedikit', f.ubah(barisKurang));
+        utuh('judul gabungan di atas', f.ubah(judulGabungan));
+        utuh('judul kolom gabungan', f.ubah(kolomGabungan));
+        utuh('tanpa judul kolom', f.ubah(tanpaJudulKolom));
+        cadangan('kolom kosong tambahan di kanan', f.ubah(kolomKosongKanan));
+        cadangan(
+          'kolom kosong tambahan setelah label',
+          f.ubah(kolomKosongKiri),
+        );
+        return;
+      }
       utuh('baris lebih (label di luar templat)', f.ubah(barisLebih));
       utuh('judul gabungan di atas', f.ubah(judulGabungan));
       utuh('judul kolom gabungan', f.ubah(kolomGabungan));

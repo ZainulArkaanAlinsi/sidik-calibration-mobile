@@ -3789,6 +3789,14 @@
   },
   "lkAsliTakAdaSel": "No numbers could be taken from this photo.",
   "lkAsliTabelTakCocok": "The photo table does not match this form — fill it in by hand or retake the photo.",
+  "lkAsliNilaiTakDitempatkan": "{n} values from the photo could not be placed — check by hand.",
+  "@lkAsliNilaiTakDitempatkan": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "lkAsliGagalUmum": "The photo could not be processed. Fill in manually or retake it.",
   "lkAsliFotoTerbalik": "The sheet appears upside down in the photo. Retake it with the sheet upright.",
   "lkAsliPembacaMati": "The text reader is not working: no cell could be read. Retake the photo or fill in manually.",

@@ -2918,6 +2918,7 @@
   "lkAsliTerisiCentangManual": "{terisi} isian terisi dari foto. Kotak centang (Thermohygro, standar dipakai) tetap diisi manual. Periksa lagi sebelum dikirim.",
   "lkAsliTakAdaSel": "Tidak ada angka yang bisa dimasukkan dari foto ini.",
   "lkAsliTabelTakCocok": "Tabel foto tidak cocok dengan formulir ini — isi manual atau foto ulang.",
+  "lkAsliNilaiTakDitempatkan": "{n} nilai dari foto tidak bisa ditempatkan — cek manual.",
   "lkAsliGagalUmum": "Foto gagal diproses. Isi manual atau coba foto ulang.",
   "lkAsliFotoTerbalik": "Lembar tampak terbalik di foto. Ulangi foto dengan lembar tegak.",
   "lkAsliPembacaMati": "Pembaca teks tidak jalan: tidak satu sel pun terbaca. Ulangi foto atau isi manual.",

@@ -1,0 +1,2258 @@
+{
+    "data": {
+        "template_id": "timer_stopwatch",
+        "kertas": "asli",
+        "kode_dokumen": "SIDIK-FM-CAL-0512",
+        "revisi": "4",
+        "sumber_sha256": "e1c5a3d8257985e221d8be5b9d45cccd275692e4efd831acd29e1d082860137d",
+        "judul": "Calibration Worksheet - Stop Watch/Timer",
+        "satuan": "s",
+        "jumlah_pengulangan": 3,
+        "tabel": [
+            {
+                "tabel_id": "waktu_standar",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_standar",
+                "judul": "Standard",
+                "sumbu_pengulangan": "kolom",
+                "slot_cetak": [],
+                "pita_cetak": 0,
+                "baris": [
+                    {
+                        "baris_ke": 1,
+                        "titik_ukur": 60,
+                        "label": "Set point 1",
+                        "tipe": "angka",
+                        "standard_id": null,
+                        "satuan": "s",
+                        "resolusi": null,
+                        "desimal": null
+                    },
+                    {
+                        "baris_ke": 2,
+                        "titik_ukur": 300,
+                        "label": "Set point 2",
+                        "tipe": "angka",
+                        "standard_id": null,
+                        "satuan": "s",
+                        "resolusi": null,
+                        "desimal": null
+                    },
+                    {
+                        "baris_ke": 3,
+                        "titik_ukur": 600,
+                        "label": "Set point 3",
+                        "tipe": "angka",
+                        "standard_id": null,
+                        "satuan": "s",
+                        "resolusi": null,
+                        "desimal": null
+                    },
+                    {
+                        "baris_ke": 4,
+                        "titik_ukur": 900,
+                        "label": "Set point 4",
+                        "tipe": "angka",
+                        "standard_id": null,
+                        "satuan": "s",
+                        "resolusi": null,
+                        "desimal": null
+                    },
+                    {
+                        "baris_ke": 5,
+                        "titik_ukur": 1800,
+                        "label": "Set point 5",
+                        "tipe": "angka",
+                        "standard_id": null,
+                        "satuan": "s",
+                        "resolusi": null,
+                        "desimal": null
+                    },
+                    {
+                        "baris_ke": 6,
+                        "titik_ukur": 2400,
+                        "label": "Set point 6",
+                        "tipe": "angka",
+                        "standard_id": null,
+                        "satuan": "s",
+                        "resolusi": null,
+                        "desimal": null
+                    },
+                    {
+                        "baris_ke": 7,
+                        "titik_ukur": 3600,
+                        "label": "Set point 7",
+                        "tipe": "angka",
+                        "standard_id": null,
+                        "satuan": "s",
+                        "resolusi": null,
+                        "desimal": null
+                    },
+                    {
+                        "baris_ke": 8,
+                        "titik_ukur": 120,
+                        "label": "Set point 8",
+                        "tipe": "angka",
+                        "standard_id": null,
+                        "satuan": "s",
+                        "resolusi": null,
+                        "desimal": null
+                    },
+                    {
+                        "baris_ke": 9,
+                        "titik_ukur": 180,
+                        "label": "Set point 9",
+                        "tipe": "angka",
+                        "standard_id": null,
+                        "satuan": "s",
+                        "resolusi": null,
+                        "desimal": null
+                    },
+                    {
+                        "baris_ke": 10,
+                        "titik_ukur": 240,
+                        "label": "Set point 10",
+                        "tipe": "angka",
+                        "standard_id": null,
+                        "satuan": "s",
+                        "resolusi": null,
+                        "desimal": null
+                    }
+                ],
+                "kolom": [
+                    {
+                        "field_id": "jam",
+                        "label": "J",
+                        "satuan": "jam"
+                    },
+                    {
+                        "field_id": "menit",
+                        "label": "M",
+                        "satuan": "min"
+                    },
+                    {
+                        "field_id": "detik",
+                        "label": "S",
+                        "satuan": "s"
+                    },
+                    {
+                        "field_id": "milidetik",
+                        "label": "0.001 S",
+                        "satuan": "ms"
+                    }
+                ],
+                "pengulangan": [
+                    1,
+                    2,
+                    3
+                ],
+                "label_pengulangan": []
+            },
+            {
+                "tabel_id": "waktu_uut",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_uut",
+                "judul": "UUT",
+                "sumbu_pengulangan": "kolom",
+                "slot_cetak": [],
+                "pita_cetak": 0,
+                "baris": [
+                    {
+                        "baris_ke": 1,
+                        "titik_ukur": 60,
+                        "label": "Set point 1",
+                        "tipe": "angka",
+                        "standard_id": null,
+                        "satuan": "s",
+                        "resolusi": null,
+                        "desimal": null
+                    },
+                    {
+                        "baris_ke": 2,
+                        "titik_ukur": 300,
+                        "label": "Set point 2",
+                        "tipe": "angka",
+                        "standard_id": null,
+                        "satuan": "s",
+                        "resolusi": null,
+                        "desimal": null
+                    },
+                    {
+                        "baris_ke": 3,
+                        "titik_ukur": 600,
+                        "label": "Set point 3",
+                        "tipe": "angka",
+                        "standard_id": null,
+                        "satuan": "s",
+                        "resolusi": null,
+                        "desimal": null
+                    },
+                    {
+                        "baris_ke": 4,
+                        "titik_ukur": 900,
+                        "label": "Set point 4",
+                        "tipe": "angka",
+                        "standard_id": null,
+                        "satuan": "s",
+                        "resolusi": null,
+                        "desimal": null
+                    },
+                    {
+                        "baris_ke": 5,
+                        "titik_ukur": 1800,
+                        "label": "Set point 5",
+                        "tipe": "angka",
+                        "standard_id": null,
+                        "satuan": "s",
+                        "resolusi": null,
+                        "desimal": null
+                    },
+                    {
+                        "baris_ke": 6,
+                        "titik_ukur": 2400,
+                        "label": "Set point 6",
+                        "tipe": "angka",
+                        "standard_id": null,
+                        "satuan": "s",
+                        "resolusi": null,
+                        "desimal": null
+                    },
+                    {
+                        "baris_ke": 7,
+                        "titik_ukur": 3600,
+                        "label": "Set point 7",
+                        "tipe": "angka",
+                        "standard_id": null,
+                        "satuan": "s",
+                        "resolusi": null,
+                        "desimal": null
+                    },
+                    {
+                        "baris_ke": 8,
+                        "titik_ukur": 120,
+                        "label": "Set point 8",
+                        "tipe": "angka",
+                        "standard_id": null,
+                        "satuan": "s",
+                        "resolusi": null,
+                        "desimal": null
+                    },
+                    {
+                        "baris_ke": 9,
+                        "titik_ukur": 180,
+                        "label": "Set point 9",
+                        "tipe": "angka",
+                        "standard_id": null,
+                        "satuan": "s",
+                        "resolusi": null,
+                        "desimal": null
+                    },
+                    {
+                        "baris_ke": 10,
+                        "titik_ukur": 240,
+                        "label": "Set point 10",
+                        "tipe": "angka",
+                        "standard_id": null,
+                        "satuan": "s",
+                        "resolusi": null,
+                        "desimal": null
+                    }
+                ],
+                "kolom": [
+                    {
+                        "field_id": "jam",
+                        "label": "J",
+                        "satuan": "jam"
+                    },
+                    {
+                        "field_id": "menit",
+                        "label": "M",
+                        "satuan": "min"
+                    },
+                    {
+                        "field_id": "detik",
+                        "label": "S",
+                        "satuan": "s"
+                    },
+                    {
+                        "field_id": "milidetik",
+                        "label": "0.001 S",
+                        "satuan": "ms"
+                    }
+                ],
+                "pengulangan": [
+                    1,
+                    2,
+                    3
+                ],
+                "label_pengulangan": []
+            }
+        ],
+        "geometri": {
+            "koordinat": "ternormal_0_1",
+            "ukuran_referensi": {
+                "w": 792,
+                "h": 612,
+                "satuan": "pt",
+                "orientasi": "lanskap"
+            },
+            "jangkar_teks": [
+                {
+                    "teks": "PT.",
+                    "kotak": {
+                        "x": 0.06291,
+                        "y": 0.06682,
+                        "w": 0.02551,
+                        "h": 0.02124
+                    }
+                },
+                {
+                    "teks": "SIDIK",
+                    "kotak": {
+                        "x": 0.09298,
+                        "y": 0.06682,
+                        "w": 0.04365,
+                        "h": 0.02124
+                    }
+                },
+                {
+                    "teks": "Calibration",
+                    "kotak": {
+                        "x": 0.34354,
+                        "y": 0.06682,
+                        "w": 0.08573,
+                        "h": 0.02124
+                    }
+                },
+                {
+                    "teks": "Worksheet",
+                    "kotak": {
+                        "x": 0.43388,
+                        "y": 0.06682,
+                        "w": 0.0837,
+                        "h": 0.02124
+                    }
+                },
+                {
+                    "teks": "Stop",
+                    "kotak": {
+                        "x": 0.53228,
+                        "y": 0.06682,
+                        "w": 0.03647,
+                        "h": 0.02124
+                    }
+                },
+                {
+                    "teks": "Watch/Timer",
+                    "kotak": {
+                        "x": 0.57337,
+                        "y": 0.06682,
+                        "w": 0.0985,
+                        "h": 0.02124
+                    }
+                },
+                {
+                    "teks": "LK-285-IDN",
+                    "kotak": {
+                        "x": 0.86563,
+                        "y": 0.06682,
+                        "w": 0.08857,
+                        "h": 0.02124
+                    }
+                },
+                {
+                    "teks": "Received",
+                    "kotak": {
+                        "x": 0.35059,
+                        "y": 0.11724,
+                        "w": 0.04153,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Date",
+                    "kotak": {
+                        "x": 0.39474,
+                        "y": 0.11724,
+                        "w": 0.02033,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Calibration",
+                    "kotak": {
+                        "x": 0.34328,
+                        "y": 0.1362,
+                        "w": 0.04885,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Date",
+                    "kotak": {
+                        "x": 0.39475,
+                        "y": 0.1362,
+                        "w": 0.02033,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "CALIBRATION",
+                    "kotak": {
+                        "x": 0.42458,
+                        "y": 0.16486,
+                        "w": 0.09429,
+                        "h": 0.01797
+                    }
+                },
+                {
+                    "teks": "RESULT",
+                    "kotak": {
+                        "x": 0.52272,
+                        "y": 0.16486,
+                        "w": 0.05589,
+                        "h": 0.01797
+                    }
+                },
+                {
+                    "teks": "Environment",
+                    "kotak": {
+                        "x": 0.43167,
+                        "y": 0.19142,
+                        "w": 0.0576,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Condition",
+                    "kotak": {
+                        "x": 0.49171,
+                        "y": 0.19142,
+                        "w": 0.0438,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Thermohygro",
+                    "kotak": {
+                        "x": 0.72973,
+                        "y": 0.19142,
+                        "w": 0.06047,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "used",
+                    "kotak": {
+                        "x": 0.79282,
+                        "y": 0.19142,
+                        "w": 0.02211,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "EQUIPMENT",
+                    "kotak": {
+                        "x": 0.03485,
+                        "y": 0.21075,
+                        "w": 0.05566,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "First",
+                    "kotak": {
+                        "x": 0.44811,
+                        "y": 0.21038,
+                        "w": 0.01773,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "End",
+                    "kotak": {
+                        "x": 0.50063,
+                        "y": 0.21038,
+                        "w": 0.0168,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "First",
+                    "kotak": {
+                        "x": 0.59814,
+                        "y": 0.20974,
+                        "w": 0.01773,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "End",
+                    "kotak": {
+                        "x": 0.64688,
+                        "y": 0.20974,
+                        "w": 0.0168,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Insitu:",
+                    "kotak": {
+                        "x": 0.72973,
+                        "y": 0.21075,
+                        "w": 0.02429,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "TH-2",
+                    "kotak": {
+                        "x": 0.77346,
+                        "y": 0.20987,
+                        "w": 0.02012,
+                        "h": 0.01201
+                    }
+                },
+                {
+                    "teks": "Inlab:",
+                    "kotak": {
+                        "x": 0.80246,
+                        "y": 0.2094,
+                        "w": 0.02228,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "TH-4",
+                    "kotak": {
+                        "x": 0.84148,
+                        "y": 0.20987,
+                        "w": 0.02009,
+                        "h": 0.01201
+                    }
+                },
+                {
+                    "teks": "Name",
+                    "kotak": {
+                        "x": 0.05432,
+                        "y": 0.23461,
+                        "w": 0.02561,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "(oC)",
+                    "kotak": {
+                        "x": 0.53573,
+                        "y": 0.22988,
+                        "w": 0.0165,
+                        "h": 0.01486
+                    }
+                },
+                {
+                    "teks": "(%)",
+                    "kotak": {
+                        "x": 0.68122,
+                        "y": 0.23134,
+                        "w": 0.01444,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "TH-6",
+                    "kotak": {
+                        "x": 0.77346,
+                        "y": 0.22904,
+                        "w": 0.02012,
+                        "h": 0.01201
+                    }
+                },
+                {
+                    "teks": "TH-7",
+                    "kotak": {
+                        "x": 0.77346,
+                        "y": 0.24718,
+                        "w": 0.02012,
+                        "h": 0.01201
+                    }
+                },
+                {
+                    "teks": "Range/Resolution",
+                    "kotak": {
+                        "x": 0.05432,
+                        "y": 0.27742,
+                        "w": 0.08013,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Set",
+                    "kotak": {
+                        "x": 0.63047,
+                        "y": 0.27252,
+                        "w": 0.01472,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Point",
+                    "kotak": {
+                        "x": 0.64762,
+                        "y": 0.27252,
+                        "w": 0.02355,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "…..",
+                    "kotak": {
+                        "x": 0.69662,
+                        "y": 0.27256,
+                        "w": 0.01446,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Type/Model",
+                    "kotak": {
+                        "x": 0.05432,
+                        "y": 0.2954,
+                        "w": 0.0518,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Repeatability",
+                    "kotak": {
+                        "x": 0.4529,
+                        "y": 0.29049,
+                        "w": 0.05842,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Standard",
+                    "kotak": {
+                        "x": 0.61027,
+                        "y": 0.29441,
+                        "w": 0.04077,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "UUT",
+                    "kotak": {
+                        "x": 0.81484,
+                        "y": 0.29441,
+                        "w": 0.01935,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Serial",
+                    "kotak": {
+                        "x": 0.05432,
+                        "y": 0.31337,
+                        "w": 0.02555,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Number/LPI",
+                    "kotak": {
+                        "x": 0.08233,
+                        "y": 0.31337,
+                        "w": 0.05281,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "0.01",
+                    "kotak": {
+                        "x": 0.68981,
+                        "y": 0.31239,
+                        "w": 0.01831,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "0.01",
+                    "kotak": {
+                        "x": 0.88381,
+                        "y": 0.31239,
+                        "w": 0.01831,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Merk/Manufacture",
+                    "kotak": {
+                        "x": 0.05432,
+                        "y": 0.33138,
+                        "w": 0.08037,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "OWNER",
+                    "kotak": {
+                        "x": 0.03485,
+                        "y": 0.3853,
+                        "w": 0.03602,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Name",
+                    "kotak": {
+                        "x": 0.05432,
+                        "y": 0.40327,
+                        "w": 0.02561,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Address",
+                    "kotak": {
+                        "x": 0.05432,
+                        "y": 0.42124,
+                        "w": 0.03774,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "STANDARD",
+                    "kotak": {
+                        "x": 0.03485,
+                        "y": 0.45626,
+                        "w": 0.05291,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Standarad",
+                    "kotak": {
+                        "x": 0.06241,
+                        "y": 0.47718,
+                        "w": 0.04607,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Name",
+                    "kotak": {
+                        "x": 0.11109,
+                        "y": 0.47718,
+                        "w": 0.02561,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Merk",
+                    "kotak": {
+                        "x": 0.25461,
+                        "y": 0.47718,
+                        "w": 0.02184,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Stopwatch",
+                    "kotak": {
+                        "x": 0.07781,
+                        "y": 0.50136,
+                        "w": 0.0438,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "SW-1",
+                    "kotak": {
+                        "x": 0.16771,
+                        "y": 0.50201,
+                        "w": 0.02412,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Casio",
+                    "kotak": {
+                        "x": 0.25385,
+                        "y": 0.50136,
+                        "w": 0.02337,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Set",
+                    "kotak": {
+                        "x": 0.63047,
+                        "y": 0.50136,
+                        "w": 0.01472,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Point",
+                    "kotak": {
+                        "x": 0.64762,
+                        "y": 0.50136,
+                        "w": 0.02355,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "…..",
+                    "kotak": {
+                        "x": 0.69662,
+                        "y": 0.5014,
+                        "w": 0.01446,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Repeatability",
+                    "kotak": {
+                        "x": 0.4529,
+                        "y": 0.51933,
+                        "w": 0.05842,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Standard",
+                    "kotak": {
+                        "x": 0.61027,
+                        "y": 0.52162,
+                        "w": 0.04077,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "UUT",
+                    "kotak": {
+                        "x": 0.81484,
+                        "y": 0.52162,
+                        "w": 0.01935,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "0.01",
+                    "kotak": {
+                        "x": 0.68981,
+                        "y": 0.53959,
+                        "w": 0.01831,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "0.01",
+                    "kotak": {
+                        "x": 0.88381,
+                        "y": 0.53959,
+                        "w": 0.01831,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "CALIBRATION",
+                    "kotak": {
+                        "x": 0.03485,
+                        "y": 0.5586,
+                        "w": 0.06426,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "DATA",
+                    "kotak": {
+                        "x": 0.1017,
+                        "y": 0.5586,
+                        "w": 0.02617,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Location",
+                    "kotak": {
+                        "x": 0.05432,
+                        "y": 0.57657,
+                        "w": 0.03926,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Calibration",
+                    "kotak": {
+                        "x": 0.05432,
+                        "y": 0.59455,
+                        "w": 0.04885,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Methode",
+                    "kotak": {
+                        "x": 0.10579,
+                        "y": 0.59455,
+                        "w": 0.03875,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": ":SIDIK-IK-CAL-0509",
+                    "kotak": {
+                        "x": 0.1609,
+                        "y": 0.59422,
+                        "w": 0.0887,
+                        "h": 0.01242
+                    }
+                },
+                {
+                    "teks": "Catatan:",
+                    "kotak": {
+                        "x": 0.05432,
+                        "y": 0.64847,
+                        "w": 0.03767,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Calibrated",
+                    "kotak": {
+                        "x": 0.52235,
+                        "y": 0.72366,
+                        "w": 0.04582,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Chacked",
+                    "kotak": {
+                        "x": 0.7714,
+                        "y": 0.72366,
+                        "w": 0.03951,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Sign",
+                    "kotak": {
+                        "x": 0.43167,
+                        "y": 0.76353,
+                        "w": 0.01857,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Sign",
+                    "kotak": {
+                        "x": 0.68122,
+                        "y": 0.76353,
+                        "w": 0.01857,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Name",
+                    "kotak": {
+                        "x": 0.43167,
+                        "y": 0.79396,
+                        "w": 0.02488,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Name",
+                    "kotak": {
+                        "x": 0.68122,
+                        "y": 0.79396,
+                        "w": 0.02488,
+                        "h": 0.01209
+                    }
+                },
+                {
+                    "teks": "Page",
+                    "kotak": {
+                        "x": 0.03333,
+                        "y": 0.96645,
+                        "w": 0.03023,
+                        "h": 0.01634
+                    }
+                },
+                {
+                    "teks": "Revise",
+                    "kotak": {
+                        "x": 0.47538,
+                        "y": 0.96645,
+                        "w": 0.04059,
+                        "h": 0.01634
+                    }
+                },
+                {
+                    "teks": "SIDIK-FM-CAL-0512",
+                    "kotak": {
+                        "x": 0.85932,
+                        "y": 0.96645,
+                        "w": 0.11803,
+                        "h": 0.01634
+                    }
+                }
+            ]
+        },
+        "sel": {
+            "waktu_standar|1|1|jam": {
+                "kunci": "waktu_standar|1|1|jam",
+                "tabel_id": "waktu_standar",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_standar",
+                "baris_ke": 1,
+                "repeat_no": 1,
+                "field_id": "jam",
+                "titik_ukur": 60,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 60,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 54,
+                    "maks": 66,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.53386,
+                    "y": 0.32737,
+                    "w": 0.04841,
+                    "h": 0.03598
+                }
+            },
+            "waktu_standar|1|2|jam": {
+                "kunci": "waktu_standar|1|2|jam",
+                "tabel_id": "waktu_standar",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_standar",
+                "baris_ke": 1,
+                "repeat_no": 2,
+                "field_id": "jam",
+                "titik_ukur": 60,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 60,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 54,
+                    "maks": 66,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.53386,
+                    "y": 0.36335,
+                    "w": 0.04841,
+                    "h": 0.03595
+                }
+            },
+            "waktu_standar|1|3|jam": {
+                "kunci": "waktu_standar|1|3|jam",
+                "tabel_id": "waktu_standar",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_standar",
+                "baris_ke": 1,
+                "repeat_no": 3,
+                "field_id": "jam",
+                "titik_ukur": 60,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 60,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 54,
+                    "maks": 66,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.53386,
+                    "y": 0.3993,
+                    "w": 0.04841,
+                    "h": 0.0366
+                }
+            },
+            "waktu_standar|1|1|menit": {
+                "kunci": "waktu_standar|1|1|menit",
+                "tabel_id": "waktu_standar",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_standar",
+                "baris_ke": 1,
+                "repeat_no": 1,
+                "field_id": "menit",
+                "titik_ukur": 60,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 60,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 54,
+                    "maks": 66,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.58227,
+                    "y": 0.32737,
+                    "w": 0.04832,
+                    "h": 0.03598
+                }
+            },
+            "waktu_standar|1|2|menit": {
+                "kunci": "waktu_standar|1|2|menit",
+                "tabel_id": "waktu_standar",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_standar",
+                "baris_ke": 1,
+                "repeat_no": 2,
+                "field_id": "menit",
+                "titik_ukur": 60,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 60,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 54,
+                    "maks": 66,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.58227,
+                    "y": 0.36335,
+                    "w": 0.04832,
+                    "h": 0.03595
+                }
+            },
+            "waktu_standar|1|3|menit": {
+                "kunci": "waktu_standar|1|3|menit",
+                "tabel_id": "waktu_standar",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_standar",
+                "baris_ke": 1,
+                "repeat_no": 3,
+                "field_id": "menit",
+                "titik_ukur": 60,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 60,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 54,
+                    "maks": 66,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.58227,
+                    "y": 0.3993,
+                    "w": 0.04832,
+                    "h": 0.0366
+                }
+            },
+            "waktu_standar|1|1|detik": {
+                "kunci": "waktu_standar|1|1|detik",
+                "tabel_id": "waktu_standar",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_standar",
+                "baris_ke": 1,
+                "repeat_no": 1,
+                "field_id": "detik",
+                "titik_ukur": 60,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 60,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 54,
+                    "maks": 66,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.63059,
+                    "y": 0.32737,
+                    "w": 0.04856,
+                    "h": 0.03598
+                }
+            },
+            "waktu_standar|1|2|detik": {
+                "kunci": "waktu_standar|1|2|detik",
+                "tabel_id": "waktu_standar",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_standar",
+                "baris_ke": 1,
+                "repeat_no": 2,
+                "field_id": "detik",
+                "titik_ukur": 60,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 60,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 54,
+                    "maks": 66,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.63059,
+                    "y": 0.36335,
+                    "w": 0.04856,
+                    "h": 0.03595
+                }
+            },
+            "waktu_standar|1|3|detik": {
+                "kunci": "waktu_standar|1|3|detik",
+                "tabel_id": "waktu_standar",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_standar",
+                "baris_ke": 1,
+                "repeat_no": 3,
+                "field_id": "detik",
+                "titik_ukur": 60,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 60,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 54,
+                    "maks": 66,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.63059,
+                    "y": 0.3993,
+                    "w": 0.04856,
+                    "h": 0.0366
+                }
+            },
+            "waktu_standar|2|1|jam": {
+                "kunci": "waktu_standar|2|1|jam",
+                "tabel_id": "waktu_standar",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_standar",
+                "baris_ke": 2,
+                "repeat_no": 1,
+                "field_id": "jam",
+                "titik_ukur": 300,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 300,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 270,
+                    "maks": 330,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.53386,
+                    "y": 0.55458,
+                    "w": 0.04841,
+                    "h": 0.036
+                }
+            },
+            "waktu_standar|2|2|jam": {
+                "kunci": "waktu_standar|2|2|jam",
+                "tabel_id": "waktu_standar",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_standar",
+                "baris_ke": 2,
+                "repeat_no": 2,
+                "field_id": "jam",
+                "titik_ukur": 300,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 300,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 270,
+                    "maks": 330,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.53386,
+                    "y": 0.59057,
+                    "w": 0.04841,
+                    "h": 0.03595
+                }
+            },
+            "waktu_standar|2|3|jam": {
+                "kunci": "waktu_standar|2|3|jam",
+                "tabel_id": "waktu_standar",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_standar",
+                "baris_ke": 2,
+                "repeat_no": 3,
+                "field_id": "jam",
+                "titik_ukur": 300,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 300,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 270,
+                    "maks": 330,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.53386,
+                    "y": 0.62652,
+                    "w": 0.04841,
+                    "h": 0.03656
+                }
+            },
+            "waktu_standar|2|1|menit": {
+                "kunci": "waktu_standar|2|1|menit",
+                "tabel_id": "waktu_standar",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_standar",
+                "baris_ke": 2,
+                "repeat_no": 1,
+                "field_id": "menit",
+                "titik_ukur": 300,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 300,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 270,
+                    "maks": 330,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.58227,
+                    "y": 0.55458,
+                    "w": 0.04832,
+                    "h": 0.036
+                }
+            },
+            "waktu_standar|2|2|menit": {
+                "kunci": "waktu_standar|2|2|menit",
+                "tabel_id": "waktu_standar",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_standar",
+                "baris_ke": 2,
+                "repeat_no": 2,
+                "field_id": "menit",
+                "titik_ukur": 300,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 300,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 270,
+                    "maks": 330,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.58227,
+                    "y": 0.59057,
+                    "w": 0.04832,
+                    "h": 0.03595
+                }
+            },
+            "waktu_standar|2|3|menit": {
+                "kunci": "waktu_standar|2|3|menit",
+                "tabel_id": "waktu_standar",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_standar",
+                "baris_ke": 2,
+                "repeat_no": 3,
+                "field_id": "menit",
+                "titik_ukur": 300,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 300,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 270,
+                    "maks": 330,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.58227,
+                    "y": 0.62652,
+                    "w": 0.04832,
+                    "h": 0.03656
+                }
+            },
+            "waktu_standar|2|1|detik": {
+                "kunci": "waktu_standar|2|1|detik",
+                "tabel_id": "waktu_standar",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_standar",
+                "baris_ke": 2,
+                "repeat_no": 1,
+                "field_id": "detik",
+                "titik_ukur": 300,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 300,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 270,
+                    "maks": 330,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.63059,
+                    "y": 0.55458,
+                    "w": 0.04856,
+                    "h": 0.036
+                }
+            },
+            "waktu_standar|2|2|detik": {
+                "kunci": "waktu_standar|2|2|detik",
+                "tabel_id": "waktu_standar",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_standar",
+                "baris_ke": 2,
+                "repeat_no": 2,
+                "field_id": "detik",
+                "titik_ukur": 300,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 300,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 270,
+                    "maks": 330,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.63059,
+                    "y": 0.59057,
+                    "w": 0.04856,
+                    "h": 0.03595
+                }
+            },
+            "waktu_standar|2|3|detik": {
+                "kunci": "waktu_standar|2|3|detik",
+                "tabel_id": "waktu_standar",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_standar",
+                "baris_ke": 2,
+                "repeat_no": 3,
+                "field_id": "detik",
+                "titik_ukur": 300,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 300,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 270,
+                    "maks": 330,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.63059,
+                    "y": 0.62652,
+                    "w": 0.04856,
+                    "h": 0.03656
+                }
+            },
+            "waktu_uut|1|1|jam": {
+                "kunci": "waktu_uut|1|1|jam",
+                "tabel_id": "waktu_uut",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_uut",
+                "baris_ke": 1,
+                "repeat_no": 1,
+                "field_id": "jam",
+                "titik_ukur": 60,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 60,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 54,
+                    "maks": 66,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.72759,
+                    "y": 0.32737,
+                    "w": 0.04848,
+                    "h": 0.03598
+                }
+            },
+            "waktu_uut|1|2|jam": {
+                "kunci": "waktu_uut|1|2|jam",
+                "tabel_id": "waktu_uut",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_uut",
+                "baris_ke": 1,
+                "repeat_no": 2,
+                "field_id": "jam",
+                "titik_ukur": 60,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 60,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 54,
+                    "maks": 66,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.72759,
+                    "y": 0.36335,
+                    "w": 0.04848,
+                    "h": 0.03595
+                }
+            },
+            "waktu_uut|1|3|jam": {
+                "kunci": "waktu_uut|1|3|jam",
+                "tabel_id": "waktu_uut",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_uut",
+                "baris_ke": 1,
+                "repeat_no": 3,
+                "field_id": "jam",
+                "titik_ukur": 60,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 60,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 54,
+                    "maks": 66,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.72759,
+                    "y": 0.3993,
+                    "w": 0.04848,
+                    "h": 0.0366
+                }
+            },
+            "waktu_uut|1|1|menit": {
+                "kunci": "waktu_uut|1|1|menit",
+                "tabel_id": "waktu_uut",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_uut",
+                "baris_ke": 1,
+                "repeat_no": 1,
+                "field_id": "menit",
+                "titik_ukur": 60,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 60,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 54,
+                    "maks": 66,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.77607,
+                    "y": 0.32737,
+                    "w": 0.04848,
+                    "h": 0.03598
+                }
+            },
+            "waktu_uut|1|2|menit": {
+                "kunci": "waktu_uut|1|2|menit",
+                "tabel_id": "waktu_uut",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_uut",
+                "baris_ke": 1,
+                "repeat_no": 2,
+                "field_id": "menit",
+                "titik_ukur": 60,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 60,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 54,
+                    "maks": 66,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.77607,
+                    "y": 0.36335,
+                    "w": 0.04848,
+                    "h": 0.03595
+                }
+            },
+            "waktu_uut|1|3|menit": {
+                "kunci": "waktu_uut|1|3|menit",
+                "tabel_id": "waktu_uut",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_uut",
+                "baris_ke": 1,
+                "repeat_no": 3,
+                "field_id": "menit",
+                "titik_ukur": 60,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 60,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 54,
+                    "maks": 66,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.77607,
+                    "y": 0.3993,
+                    "w": 0.04848,
+                    "h": 0.0366
+                }
+            },
+            "waktu_uut|1|1|detik": {
+                "kunci": "waktu_uut|1|1|detik",
+                "tabel_id": "waktu_uut",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_uut",
+                "baris_ke": 1,
+                "repeat_no": 1,
+                "field_id": "detik",
+                "titik_ukur": 60,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 60,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 54,
+                    "maks": 66,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.82456,
+                    "y": 0.32737,
+                    "w": 0.04852,
+                    "h": 0.03598
+                }
+            },
+            "waktu_uut|1|2|detik": {
+                "kunci": "waktu_uut|1|2|detik",
+                "tabel_id": "waktu_uut",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_uut",
+                "baris_ke": 1,
+                "repeat_no": 2,
+                "field_id": "detik",
+                "titik_ukur": 60,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 60,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 54,
+                    "maks": 66,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.82456,
+                    "y": 0.36335,
+                    "w": 0.04852,
+                    "h": 0.03595
+                }
+            },
+            "waktu_uut|1|3|detik": {
+                "kunci": "waktu_uut|1|3|detik",
+                "tabel_id": "waktu_uut",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_uut",
+                "baris_ke": 1,
+                "repeat_no": 3,
+                "field_id": "detik",
+                "titik_ukur": 60,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 60,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 54,
+                    "maks": 66,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.82456,
+                    "y": 0.3993,
+                    "w": 0.04852,
+                    "h": 0.0366
+                }
+            },
+            "waktu_uut|2|1|jam": {
+                "kunci": "waktu_uut|2|1|jam",
+                "tabel_id": "waktu_uut",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_uut",
+                "baris_ke": 2,
+                "repeat_no": 1,
+                "field_id": "jam",
+                "titik_ukur": 300,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 300,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 270,
+                    "maks": 330,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.72759,
+                    "y": 0.55458,
+                    "w": 0.04848,
+                    "h": 0.036
+                }
+            },
+            "waktu_uut|2|2|jam": {
+                "kunci": "waktu_uut|2|2|jam",
+                "tabel_id": "waktu_uut",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_uut",
+                "baris_ke": 2,
+                "repeat_no": 2,
+                "field_id": "jam",
+                "titik_ukur": 300,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 300,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 270,
+                    "maks": 330,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.72759,
+                    "y": 0.59057,
+                    "w": 0.04848,
+                    "h": 0.03595
+                }
+            },
+            "waktu_uut|2|3|jam": {
+                "kunci": "waktu_uut|2|3|jam",
+                "tabel_id": "waktu_uut",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_uut",
+                "baris_ke": 2,
+                "repeat_no": 3,
+                "field_id": "jam",
+                "titik_ukur": 300,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 300,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 270,
+                    "maks": 330,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.72759,
+                    "y": 0.62652,
+                    "w": 0.04848,
+                    "h": 0.03656
+                }
+            },
+            "waktu_uut|2|1|menit": {
+                "kunci": "waktu_uut|2|1|menit",
+                "tabel_id": "waktu_uut",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_uut",
+                "baris_ke": 2,
+                "repeat_no": 1,
+                "field_id": "menit",
+                "titik_ukur": 300,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 300,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 270,
+                    "maks": 330,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.77607,
+                    "y": 0.55458,
+                    "w": 0.04848,
+                    "h": 0.036
+                }
+            },
+            "waktu_uut|2|2|menit": {
+                "kunci": "waktu_uut|2|2|menit",
+                "tabel_id": "waktu_uut",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_uut",
+                "baris_ke": 2,
+                "repeat_no": 2,
+                "field_id": "menit",
+                "titik_ukur": 300,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 300,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 270,
+                    "maks": 330,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.77607,
+                    "y": 0.59057,
+                    "w": 0.04848,
+                    "h": 0.03595
+                }
+            },
+            "waktu_uut|2|3|menit": {
+                "kunci": "waktu_uut|2|3|menit",
+                "tabel_id": "waktu_uut",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_uut",
+                "baris_ke": 2,
+                "repeat_no": 3,
+                "field_id": "menit",
+                "titik_ukur": 300,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 300,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 270,
+                    "maks": 330,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.77607,
+                    "y": 0.62652,
+                    "w": 0.04848,
+                    "h": 0.03656
+                }
+            },
+            "waktu_uut|2|1|detik": {
+                "kunci": "waktu_uut|2|1|detik",
+                "tabel_id": "waktu_uut",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_uut",
+                "baris_ke": 2,
+                "repeat_no": 1,
+                "field_id": "detik",
+                "titik_ukur": 300,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 300,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 270,
+                    "maks": 330,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.82456,
+                    "y": 0.55458,
+                    "w": 0.04852,
+                    "h": 0.036
+                }
+            },
+            "waktu_uut|2|2|detik": {
+                "kunci": "waktu_uut|2|2|detik",
+                "tabel_id": "waktu_uut",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_uut",
+                "baris_ke": 2,
+                "repeat_no": 2,
+                "field_id": "detik",
+                "titik_ukur": 300,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 300,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 270,
+                    "maks": 330,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.82456,
+                    "y": 0.59057,
+                    "w": 0.04852,
+                    "h": 0.03595
+                }
+            },
+            "waktu_uut|2|3|detik": {
+                "kunci": "waktu_uut|2|3|detik",
+                "tabel_id": "waktu_uut",
+                "tahap": "sesudah_adjustment",
+                "grup": "waktu_uut",
+                "baris_ke": 2,
+                "repeat_no": 3,
+                "field_id": "detik",
+                "titik_ukur": 300,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": "s",
+                    "nominal": 300,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": 270,
+                    "maks": 330,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.82456,
+                    "y": 0.62652,
+                    "w": 0.04852,
+                    "h": 0.03656
+                }
+            }
+        },
+        "isian": [
+            {
+                "kode": "suhu_awal",
+                "cara": "angka",
+                "kotak": {
+                    "x": 0.42994,
+                    "y": 0.2247,
+                    "w": 0.0534,
+                    "h": 0.0244
+                }
+            },
+            {
+                "kode": "suhu_akhir",
+                "cara": "angka",
+                "kotak": {
+                    "x": 0.48333,
+                    "y": 0.2247,
+                    "w": 0.05053,
+                    "h": 0.0244
+                }
+            },
+            {
+                "kode": "kelembaban_awal",
+                "cara": "angka",
+                "kotak": {
+                    "x": 0.58227,
+                    "y": 0.2247,
+                    "w": 0.04832,
+                    "h": 0.0244
+                }
+            },
+            {
+                "kode": "kelembaban_akhir",
+                "cara": "angka",
+                "kotak": {
+                    "x": 0.63059,
+                    "y": 0.2247,
+                    "w": 0.04856,
+                    "h": 0.0244
+                }
+            }
+        ],
+        "centang": [
+            {
+                "kode": "thermohygro_standard_id",
+                "pilihan": "TH-2",
+                "baris_ke": null,
+                "label": null,
+                "kotak": {
+                    "x": 0.75975,
+                    "y": 0.20745,
+                    "w": 0.01096,
+                    "h": 0.01413
+                }
+            },
+            {
+                "kode": "thermohygro_standard_id",
+                "pilihan": "TH-6",
+                "baris_ke": null,
+                "label": null,
+                "kotak": {
+                    "x": 0.75975,
+                    "y": 0.22654,
+                    "w": 0.01096,
+                    "h": 0.01423
+                }
+            },
+            {
+                "kode": "thermohygro_standard_id",
+                "pilihan": "TH-7",
+                "baris_ke": null,
+                "label": null,
+                "kotak": {
+                    "x": 0.75975,
+                    "y": 0.24459,
+                    "w": 0.01096,
+                    "h": 0.01441
+                }
+            },
+            {
+                "kode": "thermohygro_standard_id",
+                "pilihan": "TH-4",
+                "baris_ke": null,
+                "label": null,
+                "kotak": {
+                    "x": 0.82776,
+                    "y": 0.20745,
+                    "w": 0.01099,
+                    "h": 0.01413
+                }
+            }
+        ],
+        "siap_pindai": false,
+        "alasan_belum_siap": "geometri_belum_diverifikasi",
+        "revisi_tercetak": true,
+        "perlu_konfirmasi_lab": false,
+        "mode_uji": false,
+        "pipeline_versi": "ocr-1.0.0",
+        "aturan_versi": "val-1.1.0+asli-1"
+    }
+}

@@ -621,7 +621,12 @@ class TabelTemplate {
     required this.kolom,
     required this.pengulangan,
     this.tahap,
+    this.labelPengulangan = const {},
   });
+
+  /// Label pengulangan yang tercetak di kertas (piston: 1 -> "M0", 2 -> "M1").
+  /// Kosong bila kertas tidak mencetaknya; server mengirim `[]` atau peta.
+  final Map<int, String> labelPengulangan;
 
   /// Tahap tabel; bersama [tabelId] menentukan tabel lembar yang dituju.
   final String? tahap;
@@ -653,6 +658,12 @@ class TabelTemplate {
         .whereType<num>()
         .map((e) => e.toInt())
         .toList(),
+    labelPengulangan: {
+      if (json['label_pengulangan'] is Map)
+        for (final e in (json['label_pengulangan'] as Map).entries)
+          if (int.tryParse('${e.key}') != null && e.value is String)
+            int.parse('${e.key}'): e.value as String,
+    },
   );
 }
 

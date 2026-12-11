@@ -1,0 +1,2278 @@
+{
+    "data": {
+        "template_id": "piston_pipette",
+        "kertas": "asli",
+        "kode_dokumen": "SIDIK-FM-CAL-0529",
+        "revisi": "3",
+        "sumber_sha256": "dd6c714f85905d8b33e084fe9853b0f724cef892601b43c0055c4de1f9f965b0",
+        "judul": "Calibration Worksheet - Piston Volume",
+        "satuan": null,
+        "jumlah_pengulangan": 10,
+        "tabel": [
+            {
+                "tabel_id": "piston_kumulatif",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_kumulatif",
+                "judul": "Weight of Content — massa KUMULATIF (gram)",
+                "sumbu_pengulangan": "kolom",
+                "slot_cetak": [],
+                "pita_cetak": 0,
+                "baris": [
+                    {
+                        "baris_ke": 1,
+                        "titik_ukur": 0,
+                        "label": "Titik 1 / MIN",
+                        "tipe": "angka",
+                        "standard_id": null,
+                        "satuan": null,
+                        "resolusi": null,
+                        "desimal": null
+                    },
+                    {
+                        "baris_ke": 2,
+                        "titik_ukur": 0,
+                        "label": "MID",
+                        "tipe": "angka",
+                        "standard_id": null,
+                        "satuan": null,
+                        "resolusi": null,
+                        "desimal": null
+                    },
+                    {
+                        "baris_ke": 3,
+                        "titik_ukur": 0,
+                        "label": "MAX",
+                        "tipe": "angka",
+                        "standard_id": null,
+                        "satuan": null,
+                        "resolusi": null,
+                        "desimal": null
+                    }
+                ],
+                "kolom": [
+                    {
+                        "field_id": "pembacaan",
+                        "label": "Massa (g)",
+                        "satuan": null
+                    }
+                ],
+                "pengulangan": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11
+                ],
+                "label_pengulangan": {
+                    "1": "M0",
+                    "2": "M1",
+                    "3": "M2",
+                    "4": "M3",
+                    "5": "M4",
+                    "6": "M5",
+                    "7": "M6",
+                    "8": "M7",
+                    "9": "M8",
+                    "10": "M9",
+                    "11": "M10"
+                }
+            },
+            {
+                "tabel_id": "piston_suhu_air",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_suhu_air",
+                "judul": "Suhu Air Destilasi (°C)",
+                "sumbu_pengulangan": "kolom",
+                "slot_cetak": [],
+                "pita_cetak": 0,
+                "baris": [
+                    {
+                        "baris_ke": 1,
+                        "titik_ukur": 0,
+                        "label": "Titik 1 / MIN",
+                        "tipe": "angka",
+                        "standard_id": null,
+                        "satuan": null,
+                        "resolusi": null,
+                        "desimal": null
+                    },
+                    {
+                        "baris_ke": 2,
+                        "titik_ukur": 0,
+                        "label": "MID",
+                        "tipe": "angka",
+                        "standard_id": null,
+                        "satuan": null,
+                        "resolusi": null,
+                        "desimal": null
+                    },
+                    {
+                        "baris_ke": 3,
+                        "titik_ukur": 0,
+                        "label": "MAX",
+                        "tipe": "angka",
+                        "standard_id": null,
+                        "satuan": null,
+                        "resolusi": null,
+                        "desimal": null
+                    }
+                ],
+                "kolom": [
+                    {
+                        "field_id": "pembacaan",
+                        "label": "Suhu (°C)",
+                        "satuan": null
+                    }
+                ],
+                "pengulangan": [
+                    1,
+                    2
+                ],
+                "label_pengulangan": {
+                    "1": "Awal",
+                    "2": "Akhir"
+                }
+            }
+        ],
+        "geometri": {
+            "koordinat": "ternormal_0_1",
+            "ukuran_referensi": {
+                "w": 841.8,
+                "h": 595.2,
+                "satuan": "pt",
+                "orientasi": "lanskap"
+            },
+            "jangkar_teks": [
+                {
+                    "teks": "PT.",
+                    "kotak": {
+                        "x": 0.05488,
+                        "y": 0.06761,
+                        "w": 0.0242,
+                        "h": 0.02319
+                    }
+                },
+                {
+                    "teks": "SIDIK",
+                    "kotak": {
+                        "x": 0.08433,
+                        "y": 0.06761,
+                        "w": 0.0407,
+                        "h": 0.02319
+                    }
+                },
+                {
+                    "teks": "Calibration",
+                    "kotak": {
+                        "x": 0.33698,
+                        "y": 0.06761,
+                        "w": 0.0757,
+                        "h": 0.02319
+                    }
+                },
+                {
+                    "teks": "Worksheet",
+                    "kotak": {
+                        "x": 0.41793,
+                        "y": 0.06761,
+                        "w": 0.07423,
+                        "h": 0.02319
+                    }
+                },
+                {
+                    "teks": "Graduated",
+                    "kotak": {
+                        "x": 0.51267,
+                        "y": 0.06761,
+                        "w": 0.07308,
+                        "h": 0.02319
+                    }
+                },
+                {
+                    "teks": "Piston",
+                    "kotak": {
+                        "x": 0.591,
+                        "y": 0.06761,
+                        "w": 0.04366,
+                        "h": 0.02319
+                    }
+                },
+                {
+                    "teks": "Volume",
+                    "kotak": {
+                        "x": 0.63988,
+                        "y": 0.06761,
+                        "w": 0.05248,
+                        "h": 0.02319
+                    }
+                },
+                {
+                    "teks": "LK-285-IDN",
+                    "kotak": {
+                        "x": 0.88475,
+                        "y": 0.06761,
+                        "w": 0.09056,
+                        "h": 0.02319
+                    }
+                },
+                {
+                    "teks": "Received",
+                    "kotak": {
+                        "x": 0.42632,
+                        "y": 0.11121,
+                        "w": 0.03663,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Date",
+                    "kotak": {
+                        "x": 0.46574,
+                        "y": 0.11121,
+                        "w": 0.01836,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Calibration",
+                    "kotak": {
+                        "x": 0.42014,
+                        "y": 0.13405,
+                        "w": 0.04279,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Date",
+                    "kotak": {
+                        "x": 0.4657,
+                        "y": 0.13405,
+                        "w": 0.01836,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "EQUIPMENT",
+                    "kotak": {
+                        "x": 0.13331,
+                        "y": 0.15716,
+                        "w": 0.06468,
+                        "h": 0.01647
+                    }
+                },
+                {
+                    "teks": "IDENTITY",
+                    "kotak": {
+                        "x": 0.20146,
+                        "y": 0.15716,
+                        "w": 0.05035,
+                        "h": 0.01647
+                    }
+                },
+                {
+                    "teks": "AND",
+                    "kotak": {
+                        "x": 0.25535,
+                        "y": 0.15716,
+                        "w": 0.02298,
+                        "h": 0.01647
+                    }
+                },
+                {
+                    "teks": "CUSTOMER",
+                    "kotak": {
+                        "x": 0.28193,
+                        "y": 0.15716,
+                        "w": 0.06178,
+                        "h": 0.01647
+                    }
+                },
+                {
+                    "teks": "DATA",
+                    "kotak": {
+                        "x": 0.34723,
+                        "y": 0.15716,
+                        "w": 0.02917,
+                        "h": 0.01647
+                    }
+                },
+                {
+                    "teks": "CALIBRATION",
+                    "kotak": {
+                        "x": 0.68205,
+                        "y": 0.15716,
+                        "w": 0.07312,
+                        "h": 0.01647
+                    }
+                },
+                {
+                    "teks": "RESULT",
+                    "kotak": {
+                        "x": 0.75875,
+                        "y": 0.15716,
+                        "w": 0.04288,
+                        "h": 0.01647
+                    }
+                },
+                {
+                    "teks": "First",
+                    "kotak": {
+                        "x": 0.65019,
+                        "y": 0.18512,
+                        "w": 0.01632,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "(oC)",
+                    "kotak": {
+                        "x": 0.75214,
+                        "y": 0.18144,
+                        "w": 0.0218,
+                        "h": 0.01678
+                    }
+                },
+                {
+                    "teks": "First",
+                    "kotak": {
+                        "x": 0.82915,
+                        "y": 0.18512,
+                        "w": 0.01632,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "(%RH)",
+                    "kotak": {
+                        "x": 0.90162,
+                        "y": 0.18512,
+                        "w": 0.03128,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Env.",
+                    "kotak": {
+                        "x": 0.49905,
+                        "y": 0.1952,
+                        "w": 0.01741,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Condition",
+                    "kotak": {
+                        "x": 0.52185,
+                        "y": 0.1952,
+                        "w": 0.03479,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Name",
+                    "kotak": {
+                        "x": 0.0449,
+                        "y": 0.20533,
+                        "w": 0.02266,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "End",
+                    "kotak": {
+                        "x": 0.65019,
+                        "y": 0.20533,
+                        "w": 0.01461,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "(oC)",
+                    "kotak": {
+                        "x": 0.75214,
+                        "y": 0.20161,
+                        "w": 0.0218,
+                        "h": 0.01683
+                    }
+                },
+                {
+                    "teks": "End",
+                    "kotak": {
+                        "x": 0.82915,
+                        "y": 0.20533,
+                        "w": 0.01461,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "(%RH)",
+                    "kotak": {
+                        "x": 0.90162,
+                        "y": 0.20533,
+                        "w": 0.03128,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Thermohygro",
+                    "kotak": {
+                        "x": 0.49905,
+                        "y": 0.22415,
+                        "w": 0.04903,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Used:",
+                    "kotak": {
+                        "x": 0.55343,
+                        "y": 0.22415,
+                        "w": 0.0224,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "TH-3",
+                    "kotak": {
+                        "x": 0.58122,
+                        "y": 0.22415,
+                        "w": 0.02177,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Capacity",
+                    "kotak": {
+                        "x": 0.0449,
+                        "y": 0.2433,
+                        "w": 0.03428,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Reading",
+                    "kotak": {
+                        "x": 0.49929,
+                        "y": 0.24626,
+                        "w": 0.04096,
+                        "h": 0.01647
+                    }
+                },
+                {
+                    "teks": "Weighing",
+                    "kotak": {
+                        "x": 0.55675,
+                        "y": 0.24626,
+                        "w": 0.04642,
+                        "h": 0.01647
+                    }
+                },
+                {
+                    "teks": "Result",
+                    "kotak": {
+                        "x": 0.60661,
+                        "y": 0.24626,
+                        "w": 0.03165,
+                        "h": 0.01647
+                    }
+                },
+                {
+                    "teks": "Resolution",
+                    "kotak": {
+                        "x": 0.0449,
+                        "y": 0.27186,
+                        "w": 0.04163,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Nominal",
+                    "kotak": {
+                        "x": 0.52115,
+                        "y": 0.27452,
+                        "w": 0.03652,
+                        "h": 0.01478
+                    }
+                },
+                {
+                    "teks": "UUT",
+                    "kotak": {
+                        "x": 0.56101,
+                        "y": 0.27452,
+                        "w": 0.0203,
+                        "h": 0.01478
+                    }
+                },
+                {
+                    "teks": "Class/Toterance",
+                    "kotak": {
+                        "x": 0.0449,
+                        "y": 0.30043,
+                        "w": 0.06371,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": ":Class:",
+                    "kotak": {
+                        "x": 0.15042,
+                        "y": 0.30009,
+                        "w": 0.03263,
+                        "h": 0.01344
+                    }
+                },
+                {
+                    "teks": "….........",
+                    "kotak": {
+                        "x": 0.18535,
+                        "y": 0.30009,
+                        "w": 0.03877,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "erance",
+                    "kotak": {
+                        "x": 0.255,
+                        "y": 0.30009,
+                        "w": 0.02837,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "…......",
+                    "kotak": {
+                        "x": 0.30585,
+                        "y": 0.30009,
+                        "w": 0.02951,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Weight",
+                    "kotak": {
+                        "x": 0.51663,
+                        "y": 0.30782,
+                        "w": 0.02721,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Content",
+                    "kotak": {
+                        "x": 0.55701,
+                        "y": 0.30782,
+                        "w": 0.0303,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "(gram)",
+                    "kotak": {
+                        "x": 0.59026,
+                        "y": 0.30782,
+                        "w": 0.02511,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "gram",
+                    "kotak": {
+                        "x": 0.67061,
+                        "y": 0.30342,
+                        "w": 0.02233,
+                        "h": 0.01478
+                    }
+                },
+                {
+                    "teks": "gram",
+                    "kotak": {
+                        "x": 0.76734,
+                        "y": 0.30342,
+                        "w": 0.02233,
+                        "h": 0.01478
+                    }
+                },
+                {
+                    "teks": "gram",
+                    "kotak": {
+                        "x": 0.8636,
+                        "y": 0.30342,
+                        "w": 0.02233,
+                        "h": 0.01478
+                    }
+                },
+                {
+                    "teks": "Temperature",
+                    "kotak": {
+                        "x": 0.0449,
+                        "y": 0.32902,
+                        "w": 0.04974,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Manufacture",
+                    "kotak": {
+                        "x": 0.0449,
+                        "y": 0.34818,
+                        "w": 0.04854,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Model/Type",
+                    "kotak": {
+                        "x": 0.0449,
+                        "y": 0.36766,
+                        "w": 0.04543,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Serial",
+                    "kotak": {
+                        "x": 0.0449,
+                        "y": 0.38783,
+                        "w": 0.02294,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Number",
+                    "kotak": {
+                        "x": 0.07078,
+                        "y": 0.38783,
+                        "w": 0.03044,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "OWNER",
+                    "kotak": {
+                        "x": 0.02542,
+                        "y": 0.44903,
+                        "w": 0.03288,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Name",
+                    "kotak": {
+                        "x": 0.0449,
+                        "y": 0.46919,
+                        "w": 0.02266,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Address",
+                    "kotak": {
+                        "x": 0.0449,
+                        "y": 0.48935,
+                        "w": 0.03195,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "STANDARD",
+                    "kotak": {
+                        "x": 0.02542,
+                        "y": 0.52968,
+                        "w": 0.04776,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "M10",
+                    "kotak": {
+                        "x": 0.55773,
+                        "y": 0.53001,
+                        "w": 0.01651,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Standard",
+                    "kotak": {
+                        "x": 0.10338,
+                        "y": 0.54984,
+                        "w": 0.03524,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Name",
+                    "kotak": {
+                        "x": 0.14139,
+                        "y": 0.54984,
+                        "w": 0.02266,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "M11",
+                    "kotak": {
+                        "x": 0.51901,
+                        "y": 0.55017,
+                        "w": 0.01651,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "(Jika",
+                    "kotak": {
+                        "x": 0.53847,
+                        "y": 0.55017,
+                        "w": 0.01902,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "UUT",
+                    "kotak": {
+                        "x": 0.56032,
+                        "y": 0.55017,
+                        "w": 0.01773,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Timbangan",
+                    "kotak": {
+                        "x": 0.02566,
+                        "y": 0.57003,
+                        "w": 0.04097,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Excellent/HSEX1403752",
+                    "kotak": {
+                        "x": 0.07198,
+                        "y": 0.57003,
+                        "w": 0.09679,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Timbangan",
+                    "kotak": {
+                        "x": 0.02566,
+                        "y": 0.59288,
+                        "w": 0.04097,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Mettler",
+                    "kotak": {
+                        "x": 0.07198,
+                        "y": 0.59288,
+                        "w": 0.02531,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Toledo/1129063525",
+                    "kotak": {
+                        "x": 0.10283,
+                        "y": 0.59288,
+                        "w": 0.0799,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "RTD",
+                    "kotak": {
+                        "x": 0.02566,
+                        "y": 0.61573,
+                        "w": 0.01693,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Sensor/SH1/20",
+                    "kotak": {
+                        "x": 0.04799,
+                        "y": 0.61573,
+                        "w": 0.06281,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Suhu",
+                    "kotak": {
+                        "x": 0.52138,
+                        "y": 0.61573,
+                        "w": 0.02003,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Air",
+                    "kotak": {
+                        "x": 0.5442,
+                        "y": 0.61573,
+                        "w": 0.0114,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Destilasi",
+                    "kotak": {
+                        "x": 0.55843,
+                        "y": 0.61573,
+                        "w": 0.03385,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "(oC)",
+                    "kotak": {
+                        "x": 0.59521,
+                        "y": 0.61207,
+                        "w": 0.01523,
+                        "h": 0.01676
+                    }
+                },
+                {
+                    "teks": "Temperature",
+                    "kotak": {
+                        "x": 0.02566,
+                        "y": 0.63858,
+                        "w": 0.04713,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Calibrator",
+                    "kotak": {
+                        "x": 0.07813,
+                        "y": 0.63858,
+                        "w": 0.03577,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Constant",
+                    "kotak": {
+                        "x": 0.11944,
+                        "y": 0.63858,
+                        "w": 0.03294,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Awal",
+                    "kotak": {
+                        "x": 0.55631,
+                        "y": 0.649,
+                        "w": 0.01914,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Temperature",
+                    "kotak": {
+                        "x": 0.02566,
+                        "y": 0.66143,
+                        "w": 0.04713,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Calibrator",
+                    "kotak": {
+                        "x": 0.07813,
+                        "y": 0.66143,
+                        "w": 0.03577,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Yokogawa",
+                    "kotak": {
+                        "x": 0.11944,
+                        "y": 0.66143,
+                        "w": 0.03836,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Akhir",
+                    "kotak": {
+                        "x": 0.5556,
+                        "y": 0.69475,
+                        "w": 0.02066,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "CALIBRATION",
+                    "kotak": {
+                        "x": 0.02542,
+                        "y": 0.73003,
+                        "w": 0.05845,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "DATA",
+                    "kotak": {
+                        "x": 0.08667,
+                        "y": 0.73003,
+                        "w": 0.02341,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Location",
+                    "kotak": {
+                        "x": 0.0449,
+                        "y": 0.75288,
+                        "w": 0.03353,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": ":Lab.",
+                    "kotak": {
+                        "x": 0.15042,
+                        "y": 0.75254,
+                        "w": 0.02528,
+                        "h": 0.01344
+                    }
+                },
+                {
+                    "teks": "Volumetrik",
+                    "kotak": {
+                        "x": 0.178,
+                        "y": 0.75288,
+                        "w": 0.04215,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "SIDIK",
+                    "kotak": {
+                        "x": 0.23856,
+                        "y": 0.75288,
+                        "w": 0.02477,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Time",
+                    "kotak": {
+                        "x": 0.50832,
+                        "y": 0.7633,
+                        "w": 0.01954,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "(s)",
+                    "kotak": {
+                        "x": 0.53064,
+                        "y": 0.7633,
+                        "w": 0.00991,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Calibration",
+                    "kotak": {
+                        "x": 0.0449,
+                        "y": 0.77573,
+                        "w": 0.04279,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Methode",
+                    "kotak": {
+                        "x": 0.09047,
+                        "y": 0.77573,
+                        "w": 0.03357,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": ":SIDIK-IK-CAL-0522",
+                    "kotak": {
+                        "x": 0.15042,
+                        "y": 0.77539,
+                        "w": 0.09205,
+                        "h": 0.01344
+                    }
+                },
+                {
+                    "teks": "Calibrated",
+                    "kotak": {
+                        "x": 0.02542,
+                        "y": 0.84398,
+                        "w": 0.04042,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Checked",
+                    "kotak": {
+                        "x": 0.14923,
+                        "y": 0.84398,
+                        "w": 0.03427,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Catatan:",
+                    "kotak": {
+                        "x": 0.28896,
+                        "y": 0.84398,
+                        "w": 0.03292,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Sign",
+                    "kotak": {
+                        "x": 0.02566,
+                        "y": 0.91661,
+                        "w": 0.01651,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Sign",
+                    "kotak": {
+                        "x": 0.14947,
+                        "y": 0.91661,
+                        "w": 0.01651,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Name",
+                    "kotak": {
+                        "x": 0.02566,
+                        "y": 0.93845,
+                        "w": 0.02198,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Name",
+                    "kotak": {
+                        "x": 0.14947,
+                        "y": 0.93845,
+                        "w": 0.02198,
+                        "h": 0.0131
+                    }
+                },
+                {
+                    "teks": "Page",
+                    "kotak": {
+                        "x": 0.02138,
+                        "y": 0.96615,
+                        "w": 0.02319,
+                        "h": 0.01647
+                    }
+                },
+                {
+                    "teks": "Revise",
+                    "kotak": {
+                        "x": 0.48171,
+                        "y": 0.96615,
+                        "w": 0.03147,
+                        "h": 0.01647
+                    }
+                },
+                {
+                    "teks": "SIDIK-FM-CAL-0529",
+                    "kotak": {
+                        "x": 0.89544,
+                        "y": 0.96615,
+                        "w": 0.09348,
+                        "h": 0.01647
+                    }
+                }
+            ]
+        },
+        "sel": {
+            "piston_kumulatif|1|1|pembacaan": {
+                "kunci": "piston_kumulatif|1|1|pembacaan",
+                "tabel_id": "piston_kumulatif",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_kumulatif",
+                "baris_ke": 1,
+                "repeat_no": 1,
+                "field_id": "pembacaan",
+                "titik_ukur": 0,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": null,
+                    "nominal": 0,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": null,
+                    "maks": null,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.63382,
+                    "y": 0.32317,
+                    "w": 0.09563,
+                    "h": 0.0202
+                }
+            },
+            "piston_kumulatif|1|2|pembacaan": {
+                "kunci": "piston_kumulatif|1|2|pembacaan",
+                "tabel_id": "piston_kumulatif",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_kumulatif",
+                "baris_ke": 1,
+                "repeat_no": 2,
+                "field_id": "pembacaan",
+                "titik_ukur": 0,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": null,
+                    "nominal": 0,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": null,
+                    "maks": null,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.63382,
+                    "y": 0.34337,
+                    "w": 0.09563,
+                    "h": 0.02017
+                }
+            },
+            "piston_kumulatif|1|3|pembacaan": {
+                "kunci": "piston_kumulatif|1|3|pembacaan",
+                "tabel_id": "piston_kumulatif",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_kumulatif",
+                "baris_ke": 1,
+                "repeat_no": 3,
+                "field_id": "pembacaan",
+                "titik_ukur": 0,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": null,
+                    "nominal": 0,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": null,
+                    "maks": null,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.63382,
+                    "y": 0.36353,
+                    "w": 0.09563,
+                    "h": 0.02016
+                }
+            },
+            "piston_kumulatif|1|4|pembacaan": {
+                "kunci": "piston_kumulatif|1|4|pembacaan",
+                "tabel_id": "piston_kumulatif",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_kumulatif",
+                "baris_ke": 1,
+                "repeat_no": 4,
+                "field_id": "pembacaan",
+                "titik_ukur": 0,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": null,
+                    "nominal": 0,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": null,
+                    "maks": null,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.63382,
+                    "y": 0.38369,
+                    "w": 0.09563,
+                    "h": 0.02016
+                }
+            },
+            "piston_kumulatif|1|5|pembacaan": {
+                "kunci": "piston_kumulatif|1|5|pembacaan",
+                "tabel_id": "piston_kumulatif",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_kumulatif",
+                "baris_ke": 1,
+                "repeat_no": 5,
+                "field_id": "pembacaan",
+                "titik_ukur": 0,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": null,
+                    "nominal": 0,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": null,
+                    "maks": null,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.63382,
+                    "y": 0.40386,
+                    "w": 0.09563,
+                    "h": 0.02016
+                }
+            },
+            "piston_kumulatif|1|6|pembacaan": {
+                "kunci": "piston_kumulatif|1|6|pembacaan",
+                "tabel_id": "piston_kumulatif",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_kumulatif",
+                "baris_ke": 1,
+                "repeat_no": 6,
+                "field_id": "pembacaan",
+                "titik_ukur": 0,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": null,
+                    "nominal": 0,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": null,
+                    "maks": null,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.63382,
+                    "y": 0.42402,
+                    "w": 0.09563,
+                    "h": 0.02016
+                }
+            },
+            "piston_kumulatif|1|7|pembacaan": {
+                "kunci": "piston_kumulatif|1|7|pembacaan",
+                "tabel_id": "piston_kumulatif",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_kumulatif",
+                "baris_ke": 1,
+                "repeat_no": 7,
+                "field_id": "pembacaan",
+                "titik_ukur": 0,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": null,
+                    "nominal": 0,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": null,
+                    "maks": null,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.63382,
+                    "y": 0.44418,
+                    "w": 0.09563,
+                    "h": 0.02021
+                }
+            },
+            "piston_kumulatif|1|8|pembacaan": {
+                "kunci": "piston_kumulatif|1|8|pembacaan",
+                "tabel_id": "piston_kumulatif",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_kumulatif",
+                "baris_ke": 1,
+                "repeat_no": 8,
+                "field_id": "pembacaan",
+                "titik_ukur": 0,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": null,
+                    "nominal": 0,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": null,
+                    "maks": null,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.63382,
+                    "y": 0.46438,
+                    "w": 0.09563,
+                    "h": 0.02016
+                }
+            },
+            "piston_kumulatif|1|9|pembacaan": {
+                "kunci": "piston_kumulatif|1|9|pembacaan",
+                "tabel_id": "piston_kumulatif",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_kumulatif",
+                "baris_ke": 1,
+                "repeat_no": 9,
+                "field_id": "pembacaan",
+                "titik_ukur": 0,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": null,
+                    "nominal": 0,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": null,
+                    "maks": null,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.63382,
+                    "y": 0.48454,
+                    "w": 0.09563,
+                    "h": 0.02016
+                }
+            },
+            "piston_kumulatif|1|10|pembacaan": {
+                "kunci": "piston_kumulatif|1|10|pembacaan",
+                "tabel_id": "piston_kumulatif",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_kumulatif",
+                "baris_ke": 1,
+                "repeat_no": 10,
+                "field_id": "pembacaan",
+                "titik_ukur": 0,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": null,
+                    "nominal": 0,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": null,
+                    "maks": null,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.63382,
+                    "y": 0.5047,
+                    "w": 0.09563,
+                    "h": 0.02016
+                }
+            },
+            "piston_kumulatif|1|11|pembacaan": {
+                "kunci": "piston_kumulatif|1|11|pembacaan",
+                "tabel_id": "piston_kumulatif",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_kumulatif",
+                "baris_ke": 1,
+                "repeat_no": 11,
+                "field_id": "pembacaan",
+                "titik_ukur": 0,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": null,
+                    "nominal": 0,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": null,
+                    "maks": null,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.63382,
+                    "y": 0.52487,
+                    "w": 0.09563,
+                    "h": 0.02016
+                }
+            },
+            "piston_kumulatif|2|1|pembacaan": {
+                "kunci": "piston_kumulatif|2|1|pembacaan",
+                "tabel_id": "piston_kumulatif",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_kumulatif",
+                "baris_ke": 2,
+                "repeat_no": 1,
+                "field_id": "pembacaan",
+                "titik_ukur": 0,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": null,
+                    "nominal": 0,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": null,
+                    "maks": null,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.72945,
+                    "y": 0.32317,
+                    "w": 0.09783,
+                    "h": 0.0202
+                }
+            },
+            "piston_kumulatif|2|2|pembacaan": {
+                "kunci": "piston_kumulatif|2|2|pembacaan",
+                "tabel_id": "piston_kumulatif",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_kumulatif",
+                "baris_ke": 2,
+                "repeat_no": 2,
+                "field_id": "pembacaan",
+                "titik_ukur": 0,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": null,
+                    "nominal": 0,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": null,
+                    "maks": null,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.72945,
+                    "y": 0.34337,
+                    "w": 0.09783,
+                    "h": 0.02017
+                }
+            },
+            "piston_kumulatif|2|3|pembacaan": {
+                "kunci": "piston_kumulatif|2|3|pembacaan",
+                "tabel_id": "piston_kumulatif",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_kumulatif",
+                "baris_ke": 2,
+                "repeat_no": 3,
+                "field_id": "pembacaan",
+                "titik_ukur": 0,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": null,
+                    "nominal": 0,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": null,
+                    "maks": null,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.72945,
+                    "y": 0.36353,
+                    "w": 0.09783,
+                    "h": 0.02016
+                }
+            },
+            "piston_kumulatif|2|4|pembacaan": {
+                "kunci": "piston_kumulatif|2|4|pembacaan",
+                "tabel_id": "piston_kumulatif",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_kumulatif",
+                "baris_ke": 2,
+                "repeat_no": 4,
+                "field_id": "pembacaan",
+                "titik_ukur": 0,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": null,
+                    "nominal": 0,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": null,
+                    "maks": null,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.72945,
+                    "y": 0.38369,
+                    "w": 0.09783,
+                    "h": 0.02016
+                }
+            },
+            "piston_kumulatif|2|5|pembacaan": {
+                "kunci": "piston_kumulatif|2|5|pembacaan",
+                "tabel_id": "piston_kumulatif",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_kumulatif",
+                "baris_ke": 2,
+                "repeat_no": 5,
+                "field_id": "pembacaan",
+                "titik_ukur": 0,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": null,
+                    "nominal": 0,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": null,
+                    "maks": null,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.72945,
+                    "y": 0.40386,
+                    "w": 0.09783,
+                    "h": 0.02016
+                }
+            },
+            "piston_kumulatif|2|6|pembacaan": {
+                "kunci": "piston_kumulatif|2|6|pembacaan",
+                "tabel_id": "piston_kumulatif",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_kumulatif",
+                "baris_ke": 2,
+                "repeat_no": 6,
+                "field_id": "pembacaan",
+                "titik_ukur": 0,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": null,
+                    "nominal": 0,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": null,
+                    "maks": null,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.72945,
+                    "y": 0.42402,
+                    "w": 0.09783,
+                    "h": 0.02016
+                }
+            },
+            "piston_kumulatif|2|7|pembacaan": {
+                "kunci": "piston_kumulatif|2|7|pembacaan",
+                "tabel_id": "piston_kumulatif",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_kumulatif",
+                "baris_ke": 2,
+                "repeat_no": 7,
+                "field_id": "pembacaan",
+                "titik_ukur": 0,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": null,
+                    "nominal": 0,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": null,
+                    "maks": null,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.72945,
+                    "y": 0.44418,
+                    "w": 0.09783,
+                    "h": 0.02021
+                }
+            },
+            "piston_kumulatif|2|8|pembacaan": {
+                "kunci": "piston_kumulatif|2|8|pembacaan",
+                "tabel_id": "piston_kumulatif",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_kumulatif",
+                "baris_ke": 2,
+                "repeat_no": 8,
+                "field_id": "pembacaan",
+                "titik_ukur": 0,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": null,
+                    "nominal": 0,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": null,
+                    "maks": null,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.72945,
+                    "y": 0.46438,
+                    "w": 0.09783,
+                    "h": 0.02016
+                }
+            },
+            "piston_kumulatif|2|9|pembacaan": {
+                "kunci": "piston_kumulatif|2|9|pembacaan",
+                "tabel_id": "piston_kumulatif",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_kumulatif",
+                "baris_ke": 2,
+                "repeat_no": 9,
+                "field_id": "pembacaan",
+                "titik_ukur": 0,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": null,
+                    "nominal": 0,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": null,
+                    "maks": null,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.72945,
+                    "y": 0.48454,
+                    "w": 0.09783,
+                    "h": 0.02016
+                }
+            },
+            "piston_kumulatif|2|10|pembacaan": {
+                "kunci": "piston_kumulatif|2|10|pembacaan",
+                "tabel_id": "piston_kumulatif",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_kumulatif",
+                "baris_ke": 2,
+                "repeat_no": 10,
+                "field_id": "pembacaan",
+                "titik_ukur": 0,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": null,
+                    "nominal": 0,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": null,
+                    "maks": null,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.72945,
+                    "y": 0.5047,
+                    "w": 0.09783,
+                    "h": 0.02016
+                }
+            },
+            "piston_kumulatif|2|11|pembacaan": {
+                "kunci": "piston_kumulatif|2|11|pembacaan",
+                "tabel_id": "piston_kumulatif",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_kumulatif",
+                "baris_ke": 2,
+                "repeat_no": 11,
+                "field_id": "pembacaan",
+                "titik_ukur": 0,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": null,
+                    "nominal": 0,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": null,
+                    "maks": null,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.72945,
+                    "y": 0.52487,
+                    "w": 0.09783,
+                    "h": 0.02016
+                }
+            },
+            "piston_kumulatif|3|1|pembacaan": {
+                "kunci": "piston_kumulatif|3|1|pembacaan",
+                "tabel_id": "piston_kumulatif",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_kumulatif",
+                "baris_ke": 3,
+                "repeat_no": 1,
+                "field_id": "pembacaan",
+                "titik_ukur": 0,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": null,
+                    "nominal": 0,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": null,
+                    "maks": null,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.82728,
+                    "y": 0.32317,
+                    "w": 0.0952,
+                    "h": 0.0202
+                }
+            },
+            "piston_kumulatif|3|2|pembacaan": {
+                "kunci": "piston_kumulatif|3|2|pembacaan",
+                "tabel_id": "piston_kumulatif",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_kumulatif",
+                "baris_ke": 3,
+                "repeat_no": 2,
+                "field_id": "pembacaan",
+                "titik_ukur": 0,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": null,
+                    "nominal": 0,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": null,
+                    "maks": null,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.82728,
+                    "y": 0.34337,
+                    "w": 0.0952,
+                    "h": 0.02017
+                }
+            },
+            "piston_kumulatif|3|3|pembacaan": {
+                "kunci": "piston_kumulatif|3|3|pembacaan",
+                "tabel_id": "piston_kumulatif",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_kumulatif",
+                "baris_ke": 3,
+                "repeat_no": 3,
+                "field_id": "pembacaan",
+                "titik_ukur": 0,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": null,
+                    "nominal": 0,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": null,
+                    "maks": null,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.82728,
+                    "y": 0.36353,
+                    "w": 0.0952,
+                    "h": 0.02016
+                }
+            },
+            "piston_kumulatif|3|4|pembacaan": {
+                "kunci": "piston_kumulatif|3|4|pembacaan",
+                "tabel_id": "piston_kumulatif",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_kumulatif",
+                "baris_ke": 3,
+                "repeat_no": 4,
+                "field_id": "pembacaan",
+                "titik_ukur": 0,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": null,
+                    "nominal": 0,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": null,
+                    "maks": null,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.82728,
+                    "y": 0.38369,
+                    "w": 0.0952,
+                    "h": 0.02016
+                }
+            },
+            "piston_kumulatif|3|5|pembacaan": {
+                "kunci": "piston_kumulatif|3|5|pembacaan",
+                "tabel_id": "piston_kumulatif",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_kumulatif",
+                "baris_ke": 3,
+                "repeat_no": 5,
+                "field_id": "pembacaan",
+                "titik_ukur": 0,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": null,
+                    "nominal": 0,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": null,
+                    "maks": null,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.82728,
+                    "y": 0.40386,
+                    "w": 0.0952,
+                    "h": 0.02016
+                }
+            },
+            "piston_kumulatif|3|6|pembacaan": {
+                "kunci": "piston_kumulatif|3|6|pembacaan",
+                "tabel_id": "piston_kumulatif",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_kumulatif",
+                "baris_ke": 3,
+                "repeat_no": 6,
+                "field_id": "pembacaan",
+                "titik_ukur": 0,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": null,
+                    "nominal": 0,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": null,
+                    "maks": null,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.82728,
+                    "y": 0.42402,
+                    "w": 0.0952,
+                    "h": 0.02016
+                }
+            },
+            "piston_kumulatif|3|7|pembacaan": {
+                "kunci": "piston_kumulatif|3|7|pembacaan",
+                "tabel_id": "piston_kumulatif",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_kumulatif",
+                "baris_ke": 3,
+                "repeat_no": 7,
+                "field_id": "pembacaan",
+                "titik_ukur": 0,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": null,
+                    "nominal": 0,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": null,
+                    "maks": null,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.82728,
+                    "y": 0.44418,
+                    "w": 0.0952,
+                    "h": 0.02021
+                }
+            },
+            "piston_kumulatif|3|8|pembacaan": {
+                "kunci": "piston_kumulatif|3|8|pembacaan",
+                "tabel_id": "piston_kumulatif",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_kumulatif",
+                "baris_ke": 3,
+                "repeat_no": 8,
+                "field_id": "pembacaan",
+                "titik_ukur": 0,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": null,
+                    "nominal": 0,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": null,
+                    "maks": null,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.82728,
+                    "y": 0.46438,
+                    "w": 0.0952,
+                    "h": 0.02016
+                }
+            },
+            "piston_kumulatif|3|9|pembacaan": {
+                "kunci": "piston_kumulatif|3|9|pembacaan",
+                "tabel_id": "piston_kumulatif",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_kumulatif",
+                "baris_ke": 3,
+                "repeat_no": 9,
+                "field_id": "pembacaan",
+                "titik_ukur": 0,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": null,
+                    "nominal": 0,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": null,
+                    "maks": null,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.82728,
+                    "y": 0.48454,
+                    "w": 0.0952,
+                    "h": 0.02016
+                }
+            },
+            "piston_kumulatif|3|10|pembacaan": {
+                "kunci": "piston_kumulatif|3|10|pembacaan",
+                "tabel_id": "piston_kumulatif",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_kumulatif",
+                "baris_ke": 3,
+                "repeat_no": 10,
+                "field_id": "pembacaan",
+                "titik_ukur": 0,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": null,
+                    "nominal": 0,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": null,
+                    "maks": null,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.82728,
+                    "y": 0.5047,
+                    "w": 0.0952,
+                    "h": 0.02016
+                }
+            },
+            "piston_kumulatif|3|11|pembacaan": {
+                "kunci": "piston_kumulatif|3|11|pembacaan",
+                "tabel_id": "piston_kumulatif",
+                "tahap": "sesudah_adjustment",
+                "grup": "piston_kumulatif",
+                "baris_ke": 3,
+                "repeat_no": 11,
+                "field_id": "pembacaan",
+                "titik_ukur": 0,
+                "standard_id": null,
+                "aturan": {
+                    "tipe": "desimal",
+                    "satuan": null,
+                    "nominal": 0,
+                    "resolusi": null,
+                    "desimal": null,
+                    "min": null,
+                    "maks": null,
+                    "rasio_min": 0.5,
+                    "rasio_maks": 2,
+                    "maks_digit": 9,
+                    "izinkan_minus": false,
+                    "boleh_kosong": true,
+                    "tulisan_tangan": true
+                },
+                "kotak": {
+                    "x": 0.82728,
+                    "y": 0.52487,
+                    "w": 0.0952,
+                    "h": 0.02016
+                }
+            }
+        },
+        "isian": [
+            {
+                "kode": "suhu_awal",
+                "cara": "angka",
+                "kotak": {
+                    "x": 0.66888,
+                    "y": 0.18199,
+                    "w": 0.08088,
+                    "h": 0.01794
+                }
+            },
+            {
+                "kode": "kelembaban_awal",
+                "cara": "angka",
+                "kotak": {
+                    "x": 0.84784,
+                    "y": 0.18199,
+                    "w": 0.05139,
+                    "h": 0.01979
+                }
+            },
+            {
+                "kode": "suhu_akhir",
+                "cara": "angka",
+                "kotak": {
+                    "x": 0.66718,
+                    "y": 0.19993,
+                    "w": 0.08258,
+                    "h": 0.01907
+                }
+            },
+            {
+                "kode": "kelembaban_akhir",
+                "cara": "angka",
+                "kotak": {
+                    "x": 0.84614,
+                    "y": 0.20178,
+                    "w": 0.0531,
+                    "h": 0.01722
+                }
+            }
+        ],
+        "centang": [
+            {
+                "kode": "standar_dicek.*.dipakai",
+                "pilihan": null,
+                "baris_ke": 1,
+                "label": "Timbangan Excellent/HSEX1403752",
+                "kotak": {
+                    "x": 0.31097,
+                    "y": 0.5718,
+                    "w": 0.00776,
+                    "h": 0.01043
+                }
+            },
+            {
+                "kode": "standar_dicek.*.dipakai",
+                "pilihan": null,
+                "baris_ke": 2,
+                "label": "Timbangan Mettler Toledo/1129063525",
+                "kotak": {
+                    "x": 0.31097,
+                    "y": 0.5894,
+                    "w": 0.00776,
+                    "h": 0.01029
+                }
+            },
+            {
+                "kode": "standar_dicek.*.dipakai",
+                "pilihan": null,
+                "baris_ke": 4,
+                "label": "RTD Sensor/SH1/20",
+                "kotak": {
+                    "x": 0.31097,
+                    "y": 0.61005,
+                    "w": 0.00776,
+                    "h": 0.01037
+                }
+            },
+            {
+                "kode": "standar_dicek.*.dipakai",
+                "pilihan": null,
+                "baris_ke": 5,
+                "label": "Temp. Calibrator Constant",
+                "kotak": {
+                    "x": 0.31144,
+                    "y": 0.63388,
+                    "w": 0.00736,
+                    "h": 0.01037
+                }
+            },
+            {
+                "kode": "standar_dicek.*.dipakai",
+                "pilihan": null,
+                "baris_ke": 6,
+                "label": "Temp. Calibrator Yokogawa",
+                "kotak": {
+                    "x": 0.31097,
+                    "y": 0.65905,
+                    "w": 0.00776,
+                    "h": 0.01037
+                }
+            }
+        ],
+        "siap_pindai": false,
+        "alasan_belum_siap": "geometri_belum_diverifikasi",
+        "revisi_tercetak": true,
+        "perlu_konfirmasi_lab": false,
+        "mode_uji": false,
+        "pipeline_versi": "ocr-1.0.0",
+        "aturan_versi": "val-1.1.0+asli-1"
+    }
+}

@@ -6846,6 +6846,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'The photo table does not match this form — fill it in by hand or retake the photo.';
 
   @override
+  String lkAsliNilaiTakDitempatkan(int n) {
+    return '$n values from the photo could not be placed — check by hand.';
+  }
+
+  @override
   String get lkAsliGagalUmum =>
       'The photo could not be processed. Fill in manually or retake it.';
 
