@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ffi' show Abi;
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
@@ -6,6 +7,40 @@ import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'pemasang_sesi.dart';
+
+/// Nama ABI APK terpisah (`--split-per-abi`) yang cocok dengan aplikasi yang
+/// SEDANG JALAN, atau `null` bila bukan Android ARM.
+///
+/// Memakai `Abi.current()` (ABI proses Dart ini), bukan ABI perangkat: aplikasi
+/// yang terpasang adalah APK ABI itu, jadi penggantinya harus ABI yang sama.
+String? abiApkSaatIni() {
+  if (Abi.current() == Abi.androidArm64) return 'arm64-v8a';
+  if (Abi.current() == Abi.androidArm) return 'armeabi-v7a';
+
+  return null;
+}
+
+/// Konvensi nama aset rilis (dipakai `apk-rilis-cloud.yml` dan di sini):
+///
+///   - `sidik-kalibrasi-<versi>.apk`            universal (arm + arm64)
+///   - `sidik-kalibrasi-<versi>-arm64-v8a.apk`  64-bit  (jalur update otomatis)
+///   - `sidik-kalibrasi-<versi>-armeabi-v7a.apk` 32-bit
+///
+/// Server (`url_unduh`) tetap menunjuk APK universal. Fungsi ini mengubahnya
+/// ke APK ABI yang cocok; URL yang bukan pola itu dikembalikan apa adanya.
+String urlApkSesuaiAbi(String url, String? abi) {
+  if (abi == null) return url;
+  final cocok = RegExp(
+    r'^(.*/sidik-kalibrasi-[^/?#]+?)\.apk([?#].*)?$',
+  ).firstMatch(url);
+  if (cocok == null) return url;
+  final dasar = cocok.group(1)!;
+  if (dasar.endsWith('-arm64-v8a') || dasar.endsWith('-armeabi-v7a')) {
+    return url;
+  }
+
+  return '$dasar-$abi.apk${cocok.group(2) ?? ''}';
+}
 
 /// Hasil akhir usaha memasang pemutakhiran.
 enum HasilPasang {
@@ -89,7 +124,9 @@ class PengunduhApkAsli implements PengunduhApk {
     Duration batasSambung = batasSambungBawaan,
     Duration batasDiam = batasDiamBawaan,
     Future<File> Function(File parsial, String tujuan)? pindahkan,
-  }) : _client = client ?? http.Client(),
+    String? Function()? abiApk,
+  }) : _abiApk = abiApk ?? abiApkSaatIni,
+       _client = client ?? http.Client(),
        _sesi = sesi ?? PemasangSesiAndroid(),
        _direktori = direktori ?? getTemporaryDirectory,
        _batasSambung = batasSambung,
@@ -113,6 +150,7 @@ class PengunduhApkAsli implements PengunduhApk {
   /// Pembeda nama `.part` di dalam satu proses. Lihat [_unduh].
   static int _urut = 0;
 
+  final String? Function() _abiApk;
   final http.Client _client;
   final PemasangSesi _sesi;
 
@@ -135,6 +173,16 @@ class PengunduhApkAsli implements PengunduhApk {
     required String namaBerkas,
     void Function(double? progres)? onProgres,
   }) async {
+    // APK sesuai ABI dulu (lebih kecil); gagal apa pun (mis. aset belum ada
+    // di rilis lama) jatuh ke URL universal dari server.
+    final urlAbi = urlApkSesuaiAbi(url, _abiApk());
+    if (urlAbi != url) {
+      try {
+        return await _unduh(urlAbi, namaBerkas, onProgres);
+      } catch (_) {
+        // lanjut ke URL universal
+      }
+    }
     try {
       return await _unduh(url, namaBerkas, onProgres);
     } catch (_) {

@@ -73,6 +73,7 @@ class _PengunduhInstan implements PengunduhApk {
 }
 
 void main() {
+  _ujiAbiApk();
   late Directory dir;
 
   setUp(() {
@@ -398,6 +399,34 @@ void main() {
         namaAkhir,
         '$namaAkhir.999-3-0.part',
       ]);
+    });
+  });
+}
+
+void _ujiAbiApk() {
+  group('urlApkSesuaiAbi', () {
+    const dasar =
+        'https://github.com/o/r/releases/download/v1.0.9/sidik-kalibrasi-1.0.9.apk';
+
+    test('arm64 dan arm32 memakai APK per-ABI', () {
+      expect(
+        urlApkSesuaiAbi(dasar, 'arm64-v8a'),
+        endsWith('sidik-kalibrasi-1.0.9-arm64-v8a.apk'),
+      );
+      expect(
+        urlApkSesuaiAbi(dasar, 'armeabi-v7a'),
+        endsWith('sidik-kalibrasi-1.0.9-armeabi-v7a.apk'),
+      );
+    });
+
+    test('ABI tidak dikenal, URL tetap, atau sudah per-ABI: tidak diubah', () {
+      expect(urlApkSesuaiAbi(dasar, null), dasar);
+      expect(
+        urlApkSesuaiAbi('https://x/sidik-kalibrasi.apk', 'arm64-v8a'),
+        'https://x/sidik-kalibrasi.apk',
+      );
+      final sudah = dasar.replaceFirst('.apk', '-arm64-v8a.apk');
+      expect(urlApkSesuaiAbi(sudah, 'arm64-v8a'), sudah);
     });
   });
 }
