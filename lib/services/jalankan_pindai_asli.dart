@@ -576,7 +576,7 @@ class JalankanPindaiAsli {
       for (final i in template.isian) kunciPotonganIsian(i.kode),
     ];
     final formatSemua = <AturanFormatSel?>[
-      for (final s in template.selAsli) AturanFormatSel.dari(s.aturan),
+      for (final s in template.selAsli) AturanFormatSel.dariLuas(s.aturan),
       for (final _ in template.isian) null,
     ];
     final batasSemua = <bool Function(double)?>[

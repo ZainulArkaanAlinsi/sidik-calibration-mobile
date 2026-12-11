@@ -205,7 +205,9 @@ HasilNormalisasiAngka normalisasiAngka(
     return (teks: null, alasan: 'nol_di_depan');
   }
 
-  if (format != null ? !format.lolos(t) : !AturanFormatSel.bentukUmumLolos(t)) {
+  if (format != null
+      ? !format.lolos(t)
+      : !AturanFormatSel.bentukUmumLolos(t)) {
     return (teks: null, alasan: 'format');
   }
 
