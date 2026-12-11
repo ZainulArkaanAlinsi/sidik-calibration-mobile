@@ -800,9 +800,13 @@ Map<String, SelAwan> _petakanIsian(
         ? 'tekanan_'
         : null;
     if (keluarga == null) continue;
-    final fase = RegExp(r'awal|start|before|mulai').hasMatch(l)
+    // Satuan saja ("°C", "%RH") atau kata cetak bukan bacaan lingkungan.
+    final nilaiIsi = i.nilai;
+    if (nilaiIsi != null && !RegExp(r'\d').hasMatch(nilaiIsi)) continue;
+    // "First"/"End" = baris awal/akhir pada kotak Environment Condition.
+    final fase = RegExp(r'awal|start|before|mulai|first|pertama').hasMatch(l)
         ? 'awal'
-        : RegExp(r'akhir|end|after|selesai').hasMatch(l)
+        : RegExp(r'akhir|\bend\b|after|selesai|last|final').hasMatch(l)
         ? 'akhir'
         : null;
     // Satu baris kertas memuat dua nilai ("awal 23.5 akhir 24.1 °C"): tiap
