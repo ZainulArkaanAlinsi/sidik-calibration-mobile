@@ -84,6 +84,18 @@ KeputusanPindai putuskanAlatDariAwan(
   required List<FormulirDikenal> dikenal,
   required bool Function(String templateId) boleh,
 }) {
+  // Kode profil dari resolver server menang bila dikenal (templateId yang
+  // sama dengan `kode_profil` yang dikirim klien) dan boleh dipindai.
+  // Null / tak dikenal / tidak boleh: jatuh ke jalur nama di bawah.
+  final kodeServer = b.kodeProfilTerdeteksi;
+  if (kodeServer != null) {
+    for (final d in dikenal) {
+      if (d.templateId == kodeServer && boleh(d.templateId)) {
+        return BukaOtomatis(d, 0);
+      }
+    }
+  }
+
   final nama = identitasDariAwan(b).namaAlat;
   final teks = [?b.judul, ?nama].join('\n');
   final hasil = teks.trim().isEmpty
