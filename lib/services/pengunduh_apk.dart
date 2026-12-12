@@ -1,24 +1,14 @@
 import 'dart:async';
-import 'dart:ffi' show Abi;
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'abi_apk.dart';
 import 'pemasang_sesi.dart';
 
-/// Nama ABI APK terpisah (`--split-per-abi`) yang cocok dengan aplikasi yang
-/// SEDANG JALAN, atau `null` bila bukan Android ARM.
-///
-/// Memakai `Abi.current()` (ABI proses Dart ini), bukan ABI perangkat: aplikasi
-/// yang terpasang adalah APK ABI itu, jadi penggantinya harus ABI yang sama.
-String? abiApkSaatIni() {
-  if (Abi.current() == Abi.androidArm64) return 'arm64-v8a';
-  if (Abi.current() == Abi.androidArm) return 'armeabi-v7a';
-
-  return null;
-}
+export 'abi_apk.dart' show abiApkSaatIni;
 
 /// Konvensi nama aset rilis (dipakai `apk-rilis-cloud.yml` dan di sini):
 ///
