@@ -21,7 +21,16 @@ class BacaanLembarAwan {
     this.model = '',
     this.durasiMs = 0,
     this.semantik,
+    this.kodeProfilTerdeteksi,
+    this.sumberDeteksi,
   });
+
+  /// Kode profil/form hasil resolver server (`data.kode_profil_terdeteksi`),
+  /// atau `null`. Usulan: dipakai hanya bila dikenal daftar formulir klien.
+  final String? kodeProfilTerdeteksi;
+
+  /// Asal deteksi di server ("kode_form", "nama", "petunjuk", ...), catatan saja.
+  final String? sumberDeteksi;
 
   /// Nama alat yang tertulis di kepala kertas ("BATH"), atau `null`.
   final String? namaAlat;
@@ -68,6 +77,8 @@ class BacaanLembarAwan {
           ? (data['durasi_ms'] as num).toInt()
           : 0,
       semantik: SemantikAwan.dari(data['semantik']),
+      kodeProfilTerdeteksi: _teks(data['kode_profil_terdeteksi']),
+      sumberDeteksi: _teks(data['sumber_deteksi']),
     );
   }
 }
@@ -76,11 +87,7 @@ class BacaanLembarAwan {
 /// `false` = kotak kosong, `null` = tidak jelas. Hanya `true` TANPA [ragu]
 /// yang boleh dipakai mencentang sesuatu di lembar.
 class CentangAwan {
-  const CentangAwan({
-    required this.label,
-    this.dicentang,
-    this.ragu = false,
-  });
+  const CentangAwan({required this.label, this.dicentang, this.ragu = false});
 
   final String label;
   final bool? dicentang;

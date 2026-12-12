@@ -414,6 +414,81 @@ void main() {
     });
   });
 
+  group('kode profil dari server', () {
+    test('parsing: terisi, tanpa field, string kosong', () {
+      final a = _jawab({
+        'kode_profil_terdeteksi': ' oven ',
+        'sumber_deteksi': 'judul',
+      });
+      expect(a.kodeProfilTerdeteksi, 'oven');
+      expect(a.sumberDeteksi, 'judul');
+
+      final b = _jawab({'nama_alat': 'OVEN'});
+      expect(b.kodeProfilTerdeteksi, isNull);
+      expect(b.sumberDeteksi, isNull);
+
+      final c = _jawab({'kode_profil_terdeteksi': '  ', 'sumber_deteksi': ''});
+      expect(c.kodeProfilTerdeteksi, isNull);
+      expect(c.sumberDeteksi, isNull);
+    });
+
+    final dikenal = <FormulirDikenal>[
+      (
+        templateId: 'bath',
+        kodeDokumen: 'SIDIK-FM-CAL-0504',
+        judul: 'Calibration Worksheet - Bath',
+      ),
+      (
+        templateId: 'oven',
+        kodeDokumen: 'SIDIK-FM-CAL-0504',
+        judul: 'Calibration Worksheet - Oven',
+      ),
+    ];
+
+    test('kode dikenal -> profil itu dipilih, mengalahkan nama', () {
+      final k = putuskanAlatDariAwan(
+        _jawab({'nama_alat': 'OVEN', 'kode_profil_terdeteksi': 'bath'}),
+        dikenal: dikenal,
+        boleh: (_) => true,
+      );
+      expect((k as BukaOtomatis).formulir.templateId, 'bath');
+    });
+
+    test('kode null -> hasil sama dengan jalur nama lama', () {
+      final k = putuskanAlatDariAwan(
+        _jawab({'nama_alat': 'OVEN', 'judul': 'Calibration Worksheet'}),
+        dikenal: dikenal,
+        boleh: (_) => true,
+      );
+      expect((k as BukaOtomatis).formulir.templateId, 'oven');
+    });
+
+    test('kode tak dikenal atau tidak boleh -> fallback nama', () {
+      bool bukanBath(String id) => id != 'bath';
+      final data = {'nama_alat': 'OVEN', 'judul': 'Calibration Worksheet'};
+      final dasar = putuskanAlatDariAwan(
+        _jawab(data),
+        dikenal: dikenal,
+        boleh: bukanBath,
+      );
+      expect((dasar as BukaOtomatis).formulir.templateId, 'oven');
+
+      final takDikenal = putuskanAlatDariAwan(
+        _jawab({...data, 'kode_profil_terdeteksi': 'xyz'}),
+        dikenal: dikenal,
+        boleh: bukanBath,
+      );
+      expect((takDikenal as BukaOtomatis).formulir.templateId, 'oven');
+
+      final dilarang = putuskanAlatDariAwan(
+        _jawab({...data, 'kode_profil_terdeteksi': 'bath'}),
+        dikenal: dikenal,
+        boleh: bukanBath,
+      );
+      expect((dilarang as BukaOtomatis).formulir.templateId, 'oven');
+    });
+  });
+
   group('fallback: pembaca awan gagal -> ML Kit, tanpa melempar', () {
     final jpeg = Uint8List.fromList([1, 2, 3]);
     Future<Uint8List> lewat(Uint8List b) async => b;
