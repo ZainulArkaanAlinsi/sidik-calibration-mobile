@@ -1467,13 +1467,31 @@ class _TombolVerifikasiState extends ConsumerState<_TombolVerifikasi> {
 
   @override
   Widget build(BuildContext context) {
+    // HIJAU sengaja: aksi "sudah saya cek" harus tak mungkin salah dibaca.
+    // Warna dari tema (hijau status), teks hitam/putih menurut kontras.
+    final hijau = AppColors.statusSukses(context);
+    final teks = ThemeData.estimateBrightnessForColor(hijau) == Brightness.dark
+        ? Colors.white
+        : Colors.black;
+    final tema = Theme.of(context);
     return SizedBox(
       width: double.infinity,
-      child: AppButton(
-        label: AppLocalizations.of(context).detailVerifikasiTombol,
-        icon: Icons.check_circle_outline,
-        isLoading: _sibuk,
-        onPressed: _sibuk ? null : _kirim,
+      child: Theme(
+        data: tema.copyWith(
+          filledButtonTheme: FilledButtonThemeData(
+            style: FilledButton.styleFrom(
+              backgroundColor: hijau,
+              foregroundColor: teks,
+              minimumSize: const Size.fromHeight(56),
+            ),
+          ),
+        ),
+        child: AppButton(
+          label: AppLocalizations.of(context).detailVerifikasiTombol,
+          icon: Icons.check_circle,
+          isLoading: _sibuk,
+          onPressed: _sibuk ? null : _kirim,
+        ),
       ),
     );
   }

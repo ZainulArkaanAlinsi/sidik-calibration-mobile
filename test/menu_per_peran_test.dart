@@ -112,7 +112,7 @@ void main() {
 
     _ada([
       antreanApproval,
-      'Alur Kerja',
+      'Tahapan Kalibrasi',
       penugasan,
       pelacakan,
       draf,
@@ -144,7 +144,7 @@ void main() {
 
     _ada([
       antreanApproval,
-      'Alur Kerja',
+      'Tahapan Kalibrasi',
       penugasan,
       pelacakan,
       draf,
