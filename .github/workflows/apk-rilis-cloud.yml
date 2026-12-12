@@ -482,18 +482,32 @@ jobs:
           NOMOR_BUILD: ${{ steps.versi.outputs.build }}
           NAMA_VERSI: ${{ steps.versi.outputs.nama }}
         run: |
-          flutter build apk --release \
+          # (1) APK per-ABI: arm64-v8a (jalur update otomatis) dan armeabi-v7a.
+          # Flutter menambah offset versionCode per ABI: arm=+1000, arm64=+2000.
+          flutter build apk --release --split-per-abi \
             --target-platform android-arm,android-arm64 \
             --build-name="$NAMA_VERSI" \
             --build-number="$NOMOR_BUILD" \
             --dart-define=APP_ENV=prod \
             --dart-define=API_BASE_URL="${{ vars.API_BASE_URL }}/api"
 
+          # (2) APK universal (arm+arm64) buat halaman unduh publik & cadangan.
+          # versionCode-nya DISAMAKAN dengan arm64 (+2000): universal tidak
+          # dapat offset dari Flutter, dan tanpa ini memasang universal di atas
+          # arm64 terbaca downgrade dan ditolak Android.
+          flutter build apk --release \
+            --target-platform android-arm,android-arm64 \
+            --build-name="$NAMA_VERSI" \
+            --build-number="$((NOMOR_BUILD + 2000))" \
+            --dart-define=APP_ENV=prod \
+            --dart-define=API_BASE_URL="${{ vars.API_BASE_URL }}/api"
+
           # Ukurannya dicetak ke ringkasan run. Kalau suatu hari ada yang
-          # nambah dependensi berat, kenaikannya kelihatan di sini — bukan baru
-          # kerasa sama teknisi yang unduhnya lewat data lapangan.
-          UKURAN=$(du -m build/app/outputs/flutter-apk/app-release.apk | cut -f1)
-          echo "APK arm+arm64: ${UKURAN} MB (build $NOMOR_BUILD)" >> "$GITHUB_STEP_SUMMARY"
+          # nambah dependensi berat, kenaikannya kelihatan di sini.
+          for f in app-arm64-v8a-release app-armeabi-v7a-release app-release; do
+            UKURAN=$(du -m "build/app/outputs/flutter-apk/$f.apk" | cut -f1)
+            echo "$f.apk: ${UKURAN} MB (build $NOMOR_BUILD)" >> "$GITHUB_STEP_SUMMARY"
+          done
 
       # Penjagaan di atas memastikan kuncinya ADA. Langkah ini memastikan
       # kunci itu yang BENERAN DIPAKAI — dua hal berbeda, dan yang kedua yang
@@ -532,7 +546,8 @@ jobs:
             exit 1
           fi
 
-          CETAK=$("$APKSIGNER" verify --print-certs build/app/outputs/flutter-apk/app-release.apk)
+          # Satu kunci buat ketiga APK; yang diperiksa APK arm64 (jalur update).
+          CETAK=$("$APKSIGNER" verify --print-certs build/app/outputs/flutter-apk/app-arm64-v8a-release.apk)
 
           # `|| true` dengan alasan yang sama: `grep` yang nggak nemu
           # memulangkan 1, dan kalau dia yang mematikan langkah ini, yang
@@ -601,7 +616,10 @@ jobs:
         continue-on-error: true
         with:
           name: sidik-cloud-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: |
+            build/app/outputs/flutter-apk/app-release.apk
+            build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+            build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -644,6 +662,15 @@ jobs:
           BERKAS="sidik-kalibrasi-${NAMA_VERSI}.apk"
           cp build/app/outputs/flutter-apk/app-release.apk "$BERKAS"
 
+          # Konvensi nama aset per-ABI (dibaca `urlApkSesuaiAbi` di
+          # lib/services/pengunduh_apk.dart): `<nama universal>` dengan
+          # `-<abi>` sebelum `.apk`. Universal tetap bernama lama, jadi
+          # `url_unduh` dari server & aplikasi lama tidak berubah.
+          BERKAS_ARM64="sidik-kalibrasi-${NAMA_VERSI}-arm64-v8a.apk"
+          BERKAS_ARM32="sidik-kalibrasi-${NAMA_VERSI}-armeabi-v7a.apk"
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "$BERKAS_ARM64"
+          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk "$BERKAS_ARM32"
+
           # Salinan KEDUA, namanya tetap. Isinya sama persis dengan yang di
           # atas — yang beda cuma namanya, dan itu yang bikin dia berguna.
           #
@@ -680,10 +707,10 @@ jobs:
           # terakhir sesudah sepuluh menit build itu mahal, dan gagalnya cuma
           # karena hal yang seharusnya boleh diulang.
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$BERKAS" "$BERKAS_TETAP" --clobber
+            gh release upload "$TAG" "$BERKAS" "$BERKAS_ARM64" "$BERKAS_ARM32" "$BERKAS_TETAP" --clobber
             echo "Release $TAG sudah ada — APK-nya ditimpa." >> "$GITHUB_STEP_SUMMARY"
           else
-            gh release create "$TAG" "$BERKAS" "$BERKAS_TETAP" \
+            gh release create "$TAG" "$BERKAS" "$BERKAS_ARM64" "$BERKAS_ARM32" "$BERKAS_TETAP" \
               --title "$NAMA_VERSI (build $NOMOR_BUILD)" \
               --notes "$PESAN" \
               --latest
