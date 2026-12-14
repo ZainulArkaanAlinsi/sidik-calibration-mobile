@@ -3743,6 +3743,7 @@
   "lkAsliMemproses": "Reading the photo on this phone... it is not sent anywhere.",
   "lkAsliBelumSiap": "This form cannot be scanned yet. Fill it in manually.",
   "lkAsliGeometriBelumLengkap": "The cell map for this form is incomplete. Fill it in manually.",
+  "pindaiAiGagal": "AI reading failed. Try again or fill in manually.",
   "lkAsliKodeTidakTerbaca": "The form code (SIDIK-FM-CAL-xxxx) at the bottom right was not readable. Photograph the whole sheet, upright and well lit.",
   "lkAsliFormulirLain": "This is a different form ({kode}), not the one for this instrument. Use the right sheet or fill in manually.",
   "@lkAsliFormulirLain": {

@@ -6721,6 +6721,9 @@ class AppLocalizationsId extends AppLocalizations {
       'Peta kotak formulir ini belum lengkap. Isi manual dulu.';
 
   @override
+  String get pindaiAiGagal => 'Pembacaan AI gagal, coba lagi atau isi manual.';
+
+  @override
   String get lkAsliKodeTidakTerbaca =>
       'Kode formulir (SIDIK-FM-CAL-xxxx) di pojok kanan bawah tidak terbaca. Foto seluruh lembar, tegak, cukup terang.';
 

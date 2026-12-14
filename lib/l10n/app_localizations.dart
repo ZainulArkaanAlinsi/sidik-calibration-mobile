@@ -11845,6 +11845,12 @@ abstract class AppLocalizations {
   /// **'The cell map for this form is incomplete. Fill it in manually.'**
   String get lkAsliGeometriBelumLengkap;
 
+  /// No description provided for @pindaiAiGagal.
+  ///
+  /// In en, this message translates to:
+  /// **'AI reading failed. Try again or fill in manually.'**
+  String get pindaiAiGagal;
+
   /// No description provided for @lkAsliKodeTidakTerbaca.
   ///
   /// In en, this message translates to:
