@@ -6126,7 +6126,7 @@ class _Readonly extends StatelessWidget {
   final String? satuan;
 
   /// Identitas alat yang tercetak di sertifikat: warna menurut ISI (hijau +
-  /// kunci kalau terisi, oranye + petunjuk kalau kosong). `false` = hasil
+  /// kunci kalau terisi, merah + petunjuk kalau kosong). `false` = hasil
   /// hitung/baca-saja biasa, tetap abu kebiruan.
   final bool identitas;
 

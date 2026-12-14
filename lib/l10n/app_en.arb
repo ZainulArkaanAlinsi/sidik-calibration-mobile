@@ -1447,7 +1447,7 @@
   "lkLegendaRingkasTerisi": "Filled",
   "lkLegendaRingkasOpsional": "Optional",
   "lkLegendaRingkasOtomatis": "Automatic",
-  "lkLegendaWajibKosongJudul": "Required, still empty (orange, * mark)",
+  "lkLegendaWajibKosongJudul": "Required, still empty (red, * mark)",
   "lkLegendaWajibKosongIsi": "Fill this in before sending. A figure-deciding column left empty on a row you used blocks the send. An empty equipment identity (serial number, brand, type, …) does not block the send, but it is printed on the certificate — complete it.",
   "lkLegendaWajibTerisiJudul": "Required, filled (soft green)",
   "lkLegendaWajibTerisiIsi": "Already filled in. Nothing more to do here.",

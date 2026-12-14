@@ -9,7 +9,7 @@ import '../l10n/app_localizations.dart';
 /// wajib selalu membawa tanda `*` (di label, atau di hint untuk sel tabel yang
 /// tidak punya label).
 ///
-///  - [StatusIsian.wajibKosong]: latar oranye lembut + tepi tegas.
+///  - [StatusIsian.wajibKosong]: latar merah lembut + tepi merah tegas.
 ///  - [StatusIsian.wajibTerisi]: latar hijau sangat lembut.
 ///  - [StatusIsian.opsional]: tampilan biasa, tanpa warna.
 ///  - [StatusIsian.otomatis]: abu kebiruan lembut — dihitung/diisi sistem dan
@@ -22,8 +22,8 @@ import '../l10n/app_localizations.dart';
 /// kapasitas, resolusi, lokasi, tanggal kalibrasi, pelanggan — daftar di
 /// `peran_isian_identitas.dart`) memakai status menurut ISI-nya, baik yang
 /// diketik teknisi maupun yang otomatis dari data alat: terisi = hijau,
-/// kosong = oranye + `*`. Untuk yang otomatis, hijau membawa ikon kunci kecil
-/// (baca-saja) dan oranye membawa petunjuk "Lengkapi di data alat" —
+/// kosong = merah + `*`. Untuk yang otomatis, hijau membawa ikon kunci kecil
+/// (baca-saja) dan merah membawa petunjuk "Lengkapi di data alat" —
 /// kosongnya datang dari data alat, bukan dari ketikan di sini.
 ///
 /// Caranya: [dekorasiIsian] dipanggil dengan `wajib: true` DAN
@@ -63,16 +63,19 @@ class WarnaStatusIsian {
   final Color tepi;
 }
 
-/// Token warna terang + gelap. Dipatok (bukan diambil dari ColorScheme): oranye
-/// "wajib" harus beda jelas dari merah `error` dan dari kuning "perlu dicek"
-/// milik pindai (`kuningPerluDicek`) di layar HP di bawah lampu bengkel.
+/// Token warna terang + gelap. Dipatok (bukan diambil dari ColorScheme): merah
+/// "wajib kosong" (keputusan pemilik 14 Des 2026: wajib kosong = merah, terisi =
+/// hijau) harus tetap terbaca beda dari kuning "perlu dicek" milik pindai
+/// (`kuningPerluDicek`) dan dari tanda revisi admin (`TandaSel.revisi`, merah
+/// yang sama tetapi dengan lencana): kotak wajib kosong tidak pernah membawa
+/// lencana, hanya latar merah lembut + tepi 2 dan tanda `*`.
 class PaletIsian {
   const PaletIsian._();
 
   static const _terang = {
     StatusIsian.wajibKosong: WarnaStatusIsian(
-      latar: Color(0xFFFFE8CC),
-      tepi: Color(0xFFB45309),
+      latar: Color(0xFFFDECEC),
+      tepi: Color(0xFFC62828),
     ),
     StatusIsian.wajibTerisi: WarnaStatusIsian(
       latar: Color(0xFFE6F4EA),
@@ -86,8 +89,8 @@ class PaletIsian {
 
   static const _gelap = {
     StatusIsian.wajibKosong: WarnaStatusIsian(
-      latar: Color(0xFF4A3118),
-      tepi: Color(0xFFFFB366),
+      latar: Color(0xFF4A1F1F),
+      tepi: Color(0xFFFF8A80),
     ),
     StatusIsian.wajibTerisi: WarnaStatusIsian(
       latar: Color(0xFF1D3A28),

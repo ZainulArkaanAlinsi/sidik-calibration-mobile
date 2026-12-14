@@ -2724,7 +2724,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get lkLegendaWajibKosongJudul =>
-      'Wajib, masih kosong (oranye, tanda *)';
+      'Wajib, masih kosong (merah, tanda *)';
 
   @override
   String get lkLegendaWajibKosongIsi =>
@@ -2753,7 +2753,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get lkLegendaIdentitas =>
-      'Identitas alat yang tercetak di sertifikat (nomor seri, merek, tipe, kapasitas, resolusi, lokasi, tanggal kalibrasi, pelanggan) diwarnai menurut isinya: hijau kalau sudah terisi, oranye kalau masih kosong. Ikon kunci = diisi otomatis dari data alat; kalau kosong, lengkapi di data alat.';
+      'Identitas alat yang tercetak di sertifikat (nomor seri, merek, tipe, kapasitas, resolusi, lokasi, tanggal kalibrasi, pelanggan) diwarnai menurut isinya: hijau kalau sudah terisi, merah kalau masih kosong. Ikon kunci = diisi otomatis dari data alat; kalau kosong, lengkapi di data alat.';
 
   @override
   String get lkLengkapiDiDataAlat => 'Lengkapi di data alat';
