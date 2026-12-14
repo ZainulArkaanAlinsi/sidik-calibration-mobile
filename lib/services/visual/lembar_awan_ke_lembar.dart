@@ -935,7 +935,12 @@ HasilBacaAsli? bacaanAwanKeHasilAsli(
   final perluCek = <String>{};
   final dicoret = <String>{};
 
-  BacaanSel bacaan(String kunci, SelAwan? s, {AturanSelAsli? aturan}) {
+  BacaanSel bacaan(
+    String kunci,
+    SelAwan? s, {
+    AturanSelAsli? aturan,
+    bool lingkungan = false,
+  }) {
     if (s == null) return (teks: null, keyakinan: null, didalamKotak: true);
     // Pembaca awan memberi tulisan APA ADANYA ("287.5" walau sel 2 desimal).
     // Gerbang jumlah desimal hanya cocok untuk OCR di perangkat; di sini
@@ -948,7 +953,8 @@ HasilBacaAsli? bacaanAwanKeHasilAsli(
         format != null && s.teks != null && !format.lolos(s.teks!);
     // Di luar batas/rasio sel (nominal templat bisa cuma penanda baris): nilai
     // tetap masuk, ditandai ragu supaya teknisi yang memutuskan.
-    final luarBatas = angka != null && !(aturan?.lolos(angka) ?? true);
+    final luarBatas =
+        !lingkungan && angka != null && !(aturan?.lolos(angka) ?? true);
     final r = putuskanSelAwan(
       (bentukBeda || luarBatas)
           ? SelAwan(teks: s.teks, dicoret: s.dicoret, ragu: true)
@@ -980,7 +986,15 @@ HasilBacaAsli? bacaanAwanKeHasilAsli(
   return HasilBacaAsli(
     sel: [
       for (final s in template.selAsli)
-        (sel: s, bacaan: bacaan(s.kunci, selAwan[s.kunci], aturan: s.aturan)),
+        (
+          sel: s,
+          bacaan: bacaan(
+            s.kunci,
+            selAwan[s.kunci],
+            aturan: s.aturan,
+            lingkungan: _barisLingkungan(template, s),
+          ),
+        ),
     ],
     isian: [
       for (final i in template.isian)
@@ -1267,4 +1281,20 @@ PetaSemantik petakanSemantik(SemantikAwan sem, WorksheetTemplate template) {
     catatan: catatan,
     takDitempatkan: takDitempatkan,
   );
+}
+
+/// Baris kondisi LINGKUNGAN di tabel templat ("Suhu Ruang" pada grid
+/// Enclosure): bukan pembacaan alat, jadi pita rentang kerja ALAT tidak berlaku
+/// (suhu ruang 23,6 °C di lembar bath 50 °C bukan keraguan bacaan).
+bool _barisLingkungan(WorksheetTemplate template, SelTemplateAsli s) {
+  for (final t in template.tabel) {
+    if (t.tabelId != s.tabelId) continue;
+    for (final b in t.baris) {
+      if (b.barisKe == s.barisKe) {
+        return RegExp(r'suhu\s*ruang', caseSensitive: false).hasMatch(b.label);
+      }
+    }
+  }
+
+  return false;
 }
