@@ -2742,8 +2742,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lkLegendaRingkasOtomatis => 'Automatic';
 
   @override
-  String get lkLegendaWajibKosongJudul =>
-      'Required, still empty (orange, * mark)';
+  String get lkLegendaWajibKosongJudul => 'Required, still empty (red, * mark)';
 
   @override
   String get lkLegendaWajibKosongIsi =>

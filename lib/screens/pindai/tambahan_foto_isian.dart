@@ -69,6 +69,53 @@ extension TambahanFotoIsian on LembarKerjaState {
       isi(calon.single, nilai);
     }
 
+    // Cadangan 2 (berlaku untuk lembar APA PUN, terdaftar atau tidak): label
+    // yang tercetak di foto = label kotak lembar (teks dinormalkan, nomor urut
+    // dibuang). Dua sumber: baris identitas, dan sel tabel foto berbentuk
+    // "Label : nilai satuan" (kotak dimensi alat). Hanya kotak angka/teks yang
+    // masih kosong dan yang SATU-SATUNYA berlabel itu; kotak yang diurus
+    // sistem (alat terpilih, teknisi, pemeriksa) tidak disentuh. Nilai dituang
+    // apa adanya dan ditandai "dari foto" seperti yang lain.
+    // Kunci label ganda (mis. "1. Name" untuk alat DAN pemilik) = ambigu:
+    // dihitung di semua kotak, termasuk yang diurus sistem, supaya nama alat
+    // tidak pernah mendarat di kotak pemilik.
+    final perLabel = <String, List<String>>{};
+    for (final bagian in bentuk.bagian) {
+      for (final f in bagian.field) {
+        final k = _kunciLabel(f.label);
+        if (k.isNotEmpty) perLabel.putIfAbsent(k, () => []).add(f.kode);
+      }
+    }
+    final bagianPenutup = {
+      for (final bagian in bentuk.bagian)
+        if (bagian.kode == 'penutup')
+          for (final f in bagian.field) f.kode,
+    };
+    void dariLabel(String label, String? nilai) {
+      if (nilai == null) return;
+      final calon = perLabel[_kunciLabel(label)];
+      if (calon == null || calon.length != 1) return;
+      final kode = calon.single;
+      if (_kodeDiurusSistem.hasMatch(kode) || bagianPenutup.contains(kode)) {
+        return;
+      }
+      isi(kode, nilai);
+    }
+
+    for (final i in b.identitas) {
+      dariLabel(i.label, i.nilai);
+    }
+    for (final t in b.tabel) {
+      for (final baris in t.baris) {
+        for (final sel in baris) {
+          final m = _labelNilai.firstMatch(sel.teks ?? '');
+          if (m == null) continue;
+          final angka = _angkaDenganSatuan.firstMatch(m.group(2)!.trim());
+          if (angka != null) dariLabel(m.group(1)!, angka.group(1));
+        }
+      }
+    }
+
     if (terisi > 0) {
       adaIsianDariFoto = true;
       revisiCek.value++;
@@ -207,6 +254,22 @@ extension TambahanFotoIsian on LembarKerjaState {
 }
 
 enum _Maksud { range, resolusi }
+
+/// Kotak yang diisi sistem (alat terpilih, teknisi, pemeriksa), bukan dari foto.
+final _kodeDiurusSistem = RegExp(r'^(equipment|teknisi|reviewer|room_id)');
+
+/// "Panjang (P) : 0,35 m" -> label "Panjang (P)", nilai "0,35 m".
+final _labelNilai = RegExp(r'^\s*([^:=\d][^:=]{1,40}?)\s*[:=]\s*(\S.*)$');
+
+/// Bilangan di awal, boleh diikuti satuan pendek ("0,35 m", "0,0142 m³").
+final _angkaDenganSatuan = RegExp(r'^([+-]?\d+(?:[.,]\d+)?)\s*[^\d\s]{0,4}$');
+
+/// Kunci pembanding label: huruf kecil, nomor urut dan tanda baca dibuang.
+String _kunciLabel(String s) => s
+    .toLowerCase()
+    .replaceFirst(RegExp(r'^\s*\d{1,2}\s*[.)]\s*'), '')
+    .replaceAll(RegExp(r'[^a-z0-9]+'), ' ')
+    .trim();
 
 final _nomorUrut = RegExp(r'^(\d{1,2})\s*[.)]');
 

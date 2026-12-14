@@ -5014,7 +5014,7 @@ abstract class AppLocalizations {
   /// No description provided for @lkLegendaWajibKosongJudul.
   ///
   /// In en, this message translates to:
-  /// **'Required, still empty (orange, * mark)'**
+  /// **'Required, still empty (red, * mark)'**
   String get lkLegendaWajibKosongJudul;
 
   /// No description provided for @lkLegendaWajibKosongIsi.

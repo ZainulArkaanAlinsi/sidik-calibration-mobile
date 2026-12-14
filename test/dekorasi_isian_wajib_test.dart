@@ -62,7 +62,7 @@ void main() {
   }
 
   group('warna per keadaan (tema terang)', () {
-    testWidgets('wajib & kosong: oranye lembut + tepi tegas + tanda *', (
+    testWidgets('wajib & kosong: merah lembut + tepi tegas + tanda *', (
       tester,
     ) async {
       await tester.pumpWidget(bungkus(kotak(wajib: true, terisi: false)));
@@ -166,6 +166,21 @@ void main() {
         isNot(
           PaletIsian.untuk(Brightness.light, StatusIsian.wajibKosong)!.latar,
         ),
+      );
+    });
+
+    test('wajib kosong = merah; tepi >= 3:1 (WCAG 1.4.11) terhadap latar dan '
+        'permukaan; tidak sama dengan latar kuning pindai', () {
+      for (final tema in Brightness.values) {
+        final p = PaletIsian.untuk(tema, StatusIsian.wajibKosong)!;
+        final permukaan = ThemeData(brightness: tema).colorScheme.surface;
+        expect(p.tepi.r, greaterThan(p.tepi.g * 1.5), reason: 'merah di $tema');
+        expect(kontras(p.tepi, p.latar), greaterThanOrEqualTo(3));
+        expect(kontras(p.tepi, permukaan), greaterThanOrEqualTo(3));
+      }
+      expect(
+        PaletIsian.untuk(Brightness.light, StatusIsian.wajibKosong)!.tepi,
+        const Color(0xFFC62828),
       );
     });
 
@@ -383,7 +398,7 @@ void main() {
             )
             .decoration!;
 
-    testWidgets('suhu kosong kuning -> diketik jadi hijau; pembacaan netral', (
+    testWidgets('suhu kosong merah -> diketik jadi hijau; pembacaan netral', (
       tester,
     ) async {
       final isian = await pasang(tester, suhuWajib: true);

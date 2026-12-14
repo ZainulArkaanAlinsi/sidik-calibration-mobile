@@ -378,6 +378,19 @@ _BentukData? _bentukData(
     kolomLabel.add(j);
   }
   var ragu = false;
+  final lebarGrid = grid.first.length;
+  // Tanpa judul kolom label (kertas asli mencetak titik ukur / "Solution
+  // Standard Repeat" di sudut tabel, bukan "No."): foto punya TEPAT SATU kolom
+  // lebih banyak daripada grid dan kolom paling kirinya berisi label (nomor,
+  // teks, atau titik ukur templat) = itu kolom label. Bentuknya persis, jadi
+  // tanpa tanda ragu; isi kolom label tidak dipakai mengisi apa pun.
+  if (kolomLabel.isEmpty &&
+      lebar == lebarGrid + 1 &&
+      grid.every((g) => g.length == lebarGrid) &&
+      _kolomSepertiLabel(baris, 0, tabel) &&
+      !_kolomKosong(baris, lebar - 1)) {
+    kolomLabel.add(0);
+  }
   // Tanpa judul kolom dan bukan nomor urut: kolom paling kiri yang isinya
   // cocok dengan label baris templat. Dikenali dari isi = cadangan (ragu).
   if (kolomLabel.isEmpty &&
@@ -395,7 +408,6 @@ _BentukData? _bentukData(
 
   // Kolom kosong tambahan (sel semua kosong): dilepas hanya bila jumlah kolom
   // berlebih terbayar tepat, atau kolom kosongnya semua di ujung kanan.
-  final lebarGrid = grid.first.length;
   if (grid.every((g) => g.length == lebarGrid) && kolom.length > lebarGrid) {
     final lebih = kolom.length - lebarGrid;
     final kosong = [
@@ -464,6 +476,38 @@ _BentukData? _bentukData(
 }
 
 int _min(int a, int b) => a < b ? a : b;
+
+/// Kolom [j] tampak seperti kolom LABEL cetak, bukan bacaan: sedikitnya satu
+/// sel terisi, dan tiap sel terisi berupa bilangan bulat (nomor), tulisan yang
+/// memuat huruf (nama baris), atau titik ukur baris templat. Bacaan desimal
+/// biasa ("50.1") bukan label, jadi foto tanpa kolom label tidak pernah
+/// digeser satu kolom.
+bool _kolomSepertiLabel(
+  List<List<SelAwan>> baris,
+  int j,
+  List<TabelTemplate> tabel,
+) {
+  final titik = {
+    for (final t in tabel)
+      for (final b in t.baris)
+        if (b.titikUkur != 0) b.titikUkur,
+  };
+  var terisi = 0;
+  for (final b in baris) {
+    final t = j < b.length ? b[j].teks?.trim() : null;
+    if (t == null || t.isEmpty) continue;
+    terisi++;
+    final angka = double.tryParse(t.replaceAll(',', '.'));
+    final bulat = int.tryParse(t) != null;
+    final huruf = RegExp(r'[A-Za-z]').hasMatch(t);
+    if (bulat || huruf) continue;
+    if (angka != null && titik.any((u) => (u - angka).abs() < 1e-6)) continue;
+
+    return false;
+  }
+
+  return terisi > 0;
+}
 
 bool _naik(List<int> x) {
   for (var i = 1; i < x.length; i++) {
@@ -912,12 +956,42 @@ HasilBacaAsli? bacaanAwanKeHasilAsli(
       for (final s in template.selAsli)
         if (tabelDiganti.contains(s.tabelId)) s.kunci,
     };
+    // Tabel yang diganti semantik: bacaan jalur bentuk hanya dibuang untuk sel
+    // yang semantik punya putusannya (isi, kosong, atau berebut). Sel yang
+    // semantik diam tentangnya tetap diisi dari bentuk: kotak yang ada
+    // tulisannya di foto tidak boleh kosong hanya karena lapisan semantik
+    // tidak memetakannya.
     selAwan
-      ..removeWhere((k, _) => kunciTabel.contains(k))
+      ..removeWhere(
+        (k, _) =>
+            kunciTabel.contains(k) &&
+            (p.sel.containsKey(k) || p.kunciDinilai.contains(k)),
+      )
       ..addEntries([
         for (final e in p.sel.entries)
           if (_tabelDariKunci(template, e.key, tabelDiganti)) e,
       ]);
+    // Tabel yang disentuh semantik tetapi TIDAK diganti (semantik memetakan
+    // lebih sedikit sel daripada jalur bentuk): bacaan jalur bentuk dipertahankan,
+    // tetapi keraguan semantik tidak boleh hilang. Teks sama = bendera ragu
+    // digabung; teks beda = bacaan bentuk dipakai dan ditandai ragu (dua
+    // pembaca tidak sepakat); sel yang hanya diketahui semantik ditambahkan.
+    for (final e in p.sel.entries) {
+      final sudah = selAwan[e.key];
+      if (_tabelDariKunci(template, e.key, tabelDiganti)) continue;
+      if (sudah == null) {
+        selAwan[e.key] = e.value;
+        continue;
+      }
+      final sama = (sudah.teks ?? '').trim() == (e.value.teks ?? '').trim();
+      if (!sama || e.value.ragu) {
+        selAwan[e.key] = SelAwan(
+          teks: sudah.teks,
+          dicoret: sudah.dicoret,
+          ragu: true,
+        );
+      }
+    }
     isianAwan.addAll(p.isian);
     catatanPemetaan = p.catatan;
     // Hanya yang benar-benar hilang: tabel yang semantiknya dipakai, dan tabel
@@ -935,7 +1009,12 @@ HasilBacaAsli? bacaanAwanKeHasilAsli(
   final perluCek = <String>{};
   final dicoret = <String>{};
 
-  BacaanSel bacaan(String kunci, SelAwan? s, {AturanSelAsli? aturan}) {
+  BacaanSel bacaan(
+    String kunci,
+    SelAwan? s, {
+    AturanSelAsli? aturan,
+    bool lingkungan = false,
+  }) {
     if (s == null) return (teks: null, keyakinan: null, didalamKotak: true);
     // Pembaca awan memberi tulisan APA ADANYA ("287.5" walau sel 2 desimal).
     // Gerbang jumlah desimal hanya cocok untuk OCR di perangkat; di sini
@@ -948,7 +1027,8 @@ HasilBacaAsli? bacaanAwanKeHasilAsli(
         format != null && s.teks != null && !format.lolos(s.teks!);
     // Di luar batas/rasio sel (nominal templat bisa cuma penanda baris): nilai
     // tetap masuk, ditandai ragu supaya teknisi yang memutuskan.
-    final luarBatas = angka != null && !(aturan?.lolos(angka) ?? true);
+    final luarBatas =
+        !lingkungan && angka != null && !(aturan?.lolos(angka) ?? true);
     final r = putuskanSelAwan(
       (bentukBeda || luarBatas)
           ? SelAwan(teks: s.teks, dicoret: s.dicoret, ragu: true)
@@ -980,7 +1060,15 @@ HasilBacaAsli? bacaanAwanKeHasilAsli(
   return HasilBacaAsli(
     sel: [
       for (final s in template.selAsli)
-        (sel: s, bacaan: bacaan(s.kunci, selAwan[s.kunci], aturan: s.aturan)),
+        (
+          sel: s,
+          bacaan: bacaan(
+            s.kunci,
+            selAwan[s.kunci],
+            aturan: s.aturan,
+            lingkungan: _barisLingkungan(template, s),
+          ),
+        ),
     ],
     isian: [
       for (final i in template.isian)
@@ -1013,6 +1101,12 @@ typedef PetaSemantik = ({
   Set<String> tabelDisentuh,
   int catatan,
   Map<String, int> takDitempatkan,
+
+  /// Kunci sel templat yang PUNYA putusan semantik selain mengisi: server
+  /// menyatakannya kosong, atau dua jawaban berebut satu sel. Bacaan jalur
+  /// bentuk tidak boleh menimpa putusan ini; sel yang semantik diam tentangnya
+  /// tetap boleh diisi jalur bentuk.
+  Set<String> kunciDinilai,
 });
 
 /// Bukti server -> sel pembaca awan. HANYA bukti bernilai yang sampai sini
@@ -1117,6 +1211,7 @@ PetaSemantik petakanSemantik(SemantikAwan sem, WorksheetTemplate template) {
       sem.peringatan.length +
       sem.tabel.fold<int>(0, (n, t) => n + t.peringatan.length);
 
+  final kunciDinilai = <String>{};
   final tujuan = <String, List<SelAwan>>{};
   // Nilai bernilai dari foto yang TIDAK mendarat di sel mana pun, per tabel
   // (kunci '' = tabel foto yang tak terpetakan ke tabel templat). Dilaporkan ke
@@ -1129,13 +1224,21 @@ PetaSemantik petakanSemantik(SemantikAwan sem, WorksheetTemplate template) {
   // tunggal; selalu ragu.
   final cadangan = <String, List<({SelAwan sel, String tabelId})>>{};
   for (final t in sem.tabel) {
-    final calon = [
+    // Kunci yang sama persis dengan id tabel templat menunjuk tabel itu saja
+    // (tabel sejenis berbagi `tahap`: UP/DOWN, 0°/90°/180°/270°).
+    final persis = [
       for (final x in template.tabel)
-        if (x.tahap == t.key) x,
-      if (!template.tabel.any((x) => x.tahap == t.key))
-        for (final x in template.tabel)
-          if (x.tabelId == t.key) x,
+        if (x.tabelId == t.key) x,
     ];
+    final calon = persis.length == 1
+        ? persis
+        : [
+            for (final x in template.tabel)
+              if (x.tahap == t.key) x,
+            if (!template.tabel.any((x) => x.tahap == t.key))
+              for (final x in template.tabel)
+                if (x.tabelId == t.key) x,
+          ];
     TabelTemplate? tabel;
     if (calon.length == 1) {
       tabel = calon.single;
@@ -1151,8 +1254,19 @@ PetaSemantik petakanSemantik(SemantikAwan sem, WorksheetTemplate template) {
         for (final e in skor.entries)
           if (e.value == terbaik) e.key,
       ];
+      // Judul pendek yang sama persis ("UP", "0°") tidak lolos saringan kata
+      // tiga huruf di atas; kesamaan seluruh judul tetap bukti yang sah bila
+      // hanya satu tabel yang cocok.
+      final judulSama = [
+        for (final x in calon)
+          if (_norm(t.judul ?? '').isNotEmpty &&
+              _norm(t.judul ?? '') == _norm(x.judul))
+            x,
+      ];
       if (terbaik > 0 && menang.length == 1) {
         tabel = menang.single;
+      } else if (judulSama.length == 1) {
+        tabel = judulSama.single;
       } else {
         // Judul tidak membedakan (mis. Wave Length / Didynium / Absorbans
         // semua tahap sama): titik tercetak yang DEKAT dengan titik templat.
@@ -1167,7 +1281,31 @@ PetaSemantik petakanSemantik(SemantikAwan sem, WorksheetTemplate template) {
     final urutan = tabel == null ? null : _urutanBaris(t, tabel, template);
 
     for (final c in t.sel) {
-      if (!c.bukti.bisaDiisi) continue;
+      if (!c.bukti.bisaDiisi) {
+        // Server menyatakan sel ini kosong / tak terbaca: itu putusan atas SEL
+        // itu (bukan "tidak tahu"), jadi jalur bentuk tidak mengisinya.
+        if (tabel != null && c.bukti.kosong) {
+          final dinilai = [
+            for (final s in template.selAsli)
+              if (s.tabelId == tabel.tabelId &&
+                  s.fieldId == c.kolom &&
+                  (c.pengulangan == 0 || s.repeatNo == c.pengulangan) &&
+                  (c.barisKe != null
+                      ? s.barisKe == c.barisKe
+                      : urutan != null
+                      ? s.barisKe == urutan[(c.titikTeks ?? '').trim()]
+                      : c.titikUkur != null &&
+                            s.titikUkur != null &&
+                            (s.titikUkur! - c.titikUkur!).abs() < 1e-6))
+                s,
+          ];
+          if (dinilai.length == 1) {
+            tabelDisentuh.add(tabel.tabelId);
+            kunciDinilai.add(dinilai.single.kunci);
+          }
+        }
+        continue;
+      }
       if (tabel == null) {
         catatan++;
         tak('');
@@ -1233,6 +1371,7 @@ PetaSemantik petakanSemantik(SemantikAwan sem, WorksheetTemplate template) {
       sel[e.key] = e.value.single;
     } else {
       // Dua jawaban untuk satu sel: tidak ada yang dipilih diam-diam.
+      kunciDinilai.add(e.key);
       catatan++;
       final id = template.selAsli.firstWhere((s) => s.kunci == e.key).tabelId;
       tak(id, e.value.length);
@@ -1241,6 +1380,7 @@ PetaSemantik petakanSemantik(SemantikAwan sem, WorksheetTemplate template) {
   for (final e in cadangan.entries) {
     if (tujuan.containsKey(e.key) || e.value.length != 1) {
       // Sel sudah punya jawaban pasti, atau dua nilai berebut satu sel.
+      kunciDinilai.add(e.key);
       catatan++;
       for (final v in e.value) {
         tak(v.tabelId);
@@ -1266,5 +1406,30 @@ PetaSemantik petakanSemantik(SemantikAwan sem, WorksheetTemplate template) {
     tabelDisentuh: tabelDisentuh,
     catatan: catatan,
     takDitempatkan: takDitempatkan,
+    kunciDinilai: kunciDinilai,
   );
+}
+
+/// Label baris kondisi lingkungan: "Suhu Ruang", "Suhu Ruangan", "Ruangan",
+/// "Room Temp", "Ambient", "Lingkungan". Tidak pernah cocok dengan baris
+/// bacaan alat ("Termokopel 3", "Indikator").
+final _labelLingkungan = RegExp(
+  r'\b(ruang(an)?|room|ambient|lingkungan)\b',
+  caseSensitive: false,
+);
+
+/// Baris kondisi LINGKUNGAN di tabel templat ("Suhu Ruang" pada grid
+/// Enclosure): bukan pembacaan alat, jadi pita rentang kerja ALAT tidak berlaku
+/// (suhu ruang 23,6 °C di lembar bath 50 °C bukan keraguan bacaan).
+bool _barisLingkungan(WorksheetTemplate template, SelTemplateAsli s) {
+  for (final t in template.tabel) {
+    if (t.tabelId != s.tabelId) continue;
+    for (final b in t.baris) {
+      if (b.barisKe == s.barisKe) {
+        return _labelLingkungan.hasMatch(b.label);
+      }
+    }
+  }
+
+  return false;
 }

@@ -34,7 +34,7 @@
 ///
 /// ## Arti "identitas-wajib"
 ///
-/// Hanya PENANDA WARNA: kolom kosong tampil oranye + `*`, terisi hijau. Ini
+/// Hanya PENANDA WARNA: kolom kosong tampil merah + `*`, terisi hijau. Ini
 /// BUKAN gerbang kirim — server menandai semua kolom `wajib: false` dan draf
 /// selalu boleh disimpan setengah jadi. Gerbang kirim tetap
 /// `LembarKerjaScreen._submit`.
@@ -91,7 +91,7 @@ const Map<String, PeranIsian> peranIsianIdentitas = {
   // sebagai "lokasi" di sertifikat.
   'room_id': PeranIsian.opsional,
   // Order Number: BACA SAJA di lembar kerja, diisi Master Data di layar
-  // periksa. Teknisi tidak bisa melengkapinya, jadi tidak boleh oranye.
+  // periksa. Teknisi tidak bisa melengkapinya, jadi tidak boleh merah.
   'nomor_order': PeranIsian.opsional,
   // Penentu hitung, bukan identitas tercetak: kelas, toleransi, tipe
   // thermocouple alat pelanggan, nilai e Timbangan. Yang menentukan angka
