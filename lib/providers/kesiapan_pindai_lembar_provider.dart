@@ -39,10 +39,10 @@ class KesiapanPindaiLembar {
   /// Jenis lembar yang dikenal server, tanpa Temperatur Indikator.
   final List<WorksheetTemplate> daftar;
 
-  /// Minimal satu jenis `boleh` dipindai (aturan kontrak di
-  /// [AsliDiDaftar.boleh]). Server produksi sekarang menjawab `false` untuk
+  /// Minimal satu jenis bisa dipindai: lewat peta formulir ([AsliDiDaftar.boleh])
+  /// ATAU lewat jalur AI tanpa peta ([AsliDiDaftar.bolehAi], 14 Des 2026). Server produksi sekarang menjawab `false` untuk
   /// semuanya, jadi tombol tidak terlihat sampai server menyalakannya.
-  bool get adaYangBoleh => daftar.any((t) => t.asli.boleh);
+  bool get adaYangBoleh => daftar.any((t) => t.asli.bisaDipindai);
 
   /// Bahan `detectWorksheetType` dan daftar manual di lembar pilihan. Semua
   /// jenis ikut, bukan hanya yang boleh: kode formulir jenis yang belum siap
@@ -54,7 +54,7 @@ class KesiapanPindaiLembar {
 
   /// `true` bila jenis [templateId] boleh dipindai. Id tak dikenal = `false`.
   bool bolehDipindai(String templateId) =>
-      daftar.any((t) => t.templateId == templateId && t.asli.boleh);
+      daftar.any((t) => t.templateId == templateId && t.asli.bisaDipindai);
 }
 
 /// Kesiapan pindai-dari-beranda: `GET /worksheet-templates` SEKALI per sesi.

@@ -233,7 +233,7 @@ class WorksheetTemplate {
       jangkar: parseListAman(data['jangkar'], JangkarTemplate.fromJson),
       qrIsi: (geometri?['qr'] as Map<String, dynamic>?)?['isi'] as String?,
       // Hanya ada di entri daftar. Kunci hilang (server/APK lama) = tidak ada.
-      asli: AsliDiDaftar.dari(data['asli']),
+      asli: AsliDiDaftar.dari(data['asli'], bolehAi: data['boleh_ai'] == true),
     );
   }
 
@@ -304,7 +304,20 @@ class AsliDiDaftar {
     this.siapPindai = false,
     this.modeUji = false,
     this.perluKonfirmasiLab = false,
+    this.mode,
+    this.bolehAi = false,
   });
+
+  /// `peta` = formulir asli terpetakan, `ai` = tanpa peta (jalur AI). `null` =
+  /// server lama yang belum mengirimnya.
+  final String? mode;
+
+  /// Server menyatakan jenis ini punya lembar yang bisa dibaca jalur AI
+  /// (`boleh_ai` di entri daftar), tanpa peta formulir kertas.
+  final bool bolehAi;
+
+  /// Boleh dipindai lewat peta ([boleh]) ATAU lewat jalur AI ([bolehAi]).
+  bool get bisaDipindai => boleh || bolehAi;
 
   /// Tidak ada formulir asli yang bisa dipilih tanpa kode FM dari kertas.
   static const tidakAda = AsliDiDaftar();
@@ -337,8 +350,10 @@ class AsliDiDaftar {
   bool get boleh =>
       ada && !perluKonfirmasiLab && (siapPindai || modeUji) && revisi != null;
 
-  factory AsliDiDaftar.dari(Object? json) {
-    if (json is! Map<String, dynamic>) return tidakAda;
+  factory AsliDiDaftar.dari(Object? json, {bool bolehAi = false}) {
+    if (json is! Map<String, dynamic>) {
+      return bolehAi ? const AsliDiDaftar(bolehAi: true) : tidakAda;
+    }
 
     // Revisi hanya teks atau angka (`"4"` / `4`); peta, daftar, dsb. = tidak
     // tercatat (server menolak pindai tanpa revisi angka).
@@ -363,6 +378,8 @@ class AsliDiDaftar {
       siapPindai: json['siap_pindai'] == true,
       modeUji: json['mode_uji'] == true,
       perluKonfirmasiLab: konfirmasi is bool ? konfirmasi : true,
+      mode: json['mode'] is String ? json['mode'] as String : null,
+      bolehAi: bolehAi,
     );
   }
 }
