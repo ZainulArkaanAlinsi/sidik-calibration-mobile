@@ -321,7 +321,7 @@ final _labelBidang = <_Bidang, RegExp>{
     r'^(type/model|model/type|tipe/model|model|tipe|type)$',
   ),
   _Bidang.seri: RegExp(
-    r'^(serial(\s*(number|no|num))?(/lpi)?|(no|nomor)\s*seri|'
+    r'^(serial(\s*(number|no|num))?(/[a-z]{1,4})?|(no|nomor)\s*seri|'
     r'(no|nomor)\s*serial|seri|s/n|sn)$',
   ),
   _Bidang.idAlat: RegExp(
@@ -329,21 +329,21 @@ final _labelBidang = <_Bidang, RegExp>{
   ),
   _Bidang.pemilik: RegExp(
     r'^(owner|pemilik|customer|pelanggan|client|company|perusahaan|'
-    r'(nama|name)\s*(cust|customer|pelanggan|pemilik|owner|perusahaan))$',
+    r'(nama|name)\s*(cust\w*|pelanggan|pemilik|owner|perusahaan))$',
   ),
   _Bidang.alamat: RegExp(
-    r'^(address|alamat(\s*(cust|customer|pelanggan))?|(cust|customer)\s*address)$',
+    r'^(address+|alamat(\s*(cust|customer|pelanggan))?|(cust|customer)\s*address)$',
   ),
   _Bidang.lokasi: RegExp(
-    r'^(calibration\s*loc(ation)?|lokasi(\s*kalibrasi)?|location|'
-    r'tempat\s*kalibrasi)$',
+    r'^(calibration\s*loc(ation)?|location(\s*of\s*calibration)?|'
+    r'lokasi(\s*kalibrasi)?|tempat\s*kalibrasi)$',
   ),
   _Bidang.tglKalibrasi: RegExp(
     r'^(calibration\s*date|(tgl|tanggal)\s*kalibrasi|tgl\s*kal|'
     r'date\s*of\s*calibration)$',
   ),
   _Bidang.tglTerima: RegExp(
-    r'^(received\s*date|(tgl|tanggal)\s*(diterima|terima|penerimaan)|'
+    r'^(rec?e+i?ved?\s*date|(tgl|tanggal)\s*(diterima|terima|penerimaan)|'
     r'date\s*received)$',
   ),
 };
@@ -414,7 +414,8 @@ bool _bukanNilai(String t) {
 String _normalLabel(String s) {
   var t = s.toLowerCase().trim();
   t = t.replaceAll(RegExp(r'\s*/\s*'), '/');
-  t = t.replaceAll(RegExp(r'^\d+\s*[.)]\s*'), '');
+  // Nomor urut cetak ("4. Serial", "4) Serial", "4 Serial").
+  t = t.replaceAll(RegExp(r'^\d+\s*([.)]\s*|\s+(?=[a-z]))'), '');
   // Titik di tengah singkatan ("Tgl.", "No.", "Cust.", "Loc.") bukan bagian label.
   t = t.replaceAll('.', ' ');
   t = t.replaceAll(RegExp(r'[\s:]+$'), '');
@@ -882,7 +883,10 @@ IdentitasKertas identitasDariLabel(
       // Kertas yang hanya mencetak judul bagian ("EQUIPMENT" / "OWNER") dan dua
       // baris "1. Name": yang pertama nama alat, yang kedua pemilik. Tanpa ini
       // nama pemilik jatuh ke `namaAlat` lagi dan hilang (putIfAbsent).
-      bidang = sesudahPemilik || namaUmumDilihat > 0 || nilai.containsKey(_Bidang.namaAlat)
+      bidang =
+          sesudahPemilik ||
+              namaUmumDilihat > 0 ||
+              nilai.containsKey(_Bidang.namaAlat)
           ? _Bidang.pemilik
           : _Bidang.namaAlat;
       namaUmumDilihat++;
