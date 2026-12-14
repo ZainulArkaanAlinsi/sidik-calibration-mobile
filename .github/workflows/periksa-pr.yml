@@ -126,6 +126,14 @@ jobs:
   golden:
     name: Golden (macOS)
     runs-on: macos-latest
+    # Runner macOS GitHub sering penuh ("The job was not acquired by Runner
+    # of type hosted"): job batal sebelum satu langkah pun jalan dan seluruh
+    # run ikut merah padahal kodenya sehat. Job ini tetap jalan dan tetap
+    # tampil merah kalau golden bergeser (bukti PNG tetap diunggah), tapi
+    # tidak lagi menggagalkan run. Gerbang golden lembar beku tetap di
+    # golden-beku.yml.
+    continue-on-error: true
+    timeout-minutes: 45
 
     steps:
       - uses: actions/checkout@v7

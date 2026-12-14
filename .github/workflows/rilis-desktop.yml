@@ -119,6 +119,11 @@ jobs:
 
     runs-on: ${{ matrix.os }}
     name: ${{ matrix.nama }}
+    # macOS tidak menahan rilis: runner macOS GitHub sering penuh dan job
+    # batal sebelum jalan. Kalau zip macOS tidak jadi, halaman unduh memakai
+    # zip macOS yang sedang tayang (lihat langkah "Kumpulin"), jadi tombol
+    # Mac tidak 404. Windows tetap wajib sukses.
+    continue-on-error: ${{ matrix.nama == 'macos' }}
 
     steps:
       # `fetch-depth: 0` WAJIB — sama alasannya dengan `apk-rilis-cloud.yml`:
@@ -607,7 +612,22 @@ jobs:
       - name: Kumpulin dua zip + bundel web ke situs
         run: |
           cp unduhan/sidik-desktop-windows/sidik-windows.zip public/
-          cp unduhan/sidik-desktop-macos/sidik-macos.zip public/
+          if [ -f unduhan/sidik-desktop-macos/sidik-macos.zip ]; then
+            cp unduhan/sidik-desktop-macos/sidik-macos.zip public/
+          else
+            # Build macOS gagal/batal (runner penuh). `firebase deploy`
+            # mengganti seluruh situs, jadi zip yang sedang tayang disalin
+            # ulang supaya tombol Mac tetap hidup dengan versi sebelumnya.
+            echo "::warning::Zip macOS tidak ada di run ini — memakai zip macOS yang sedang tayang."
+            curl -fsSL --retry 3 -o public/sidik-macos.zip https://sidik-kalibrasi.web.app/sidik-macos.zip || {
+              echo "::error::Zip macOS tidak ada di run ini dan zip yang tayang tidak bisa diunduh — halaman unduh tidak diterbitkan supaya tombol Mac tidak 404."
+              exit 1
+            }
+            unzip -tq public/sidik-macos.zip >/dev/null || {
+              echo "::error::Zip macOS yang tayang rusak — halaman unduh tidak diterbitkan."
+              exit 1
+            }
+          fi
 
           # Terbit di deploy yang SAMA dengan zip-nya: manifest yang menyebut
           # versi baru sementara zip-nya masih lama berarti aplikasi mengunduh
