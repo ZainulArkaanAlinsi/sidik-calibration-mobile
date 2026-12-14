@@ -6798,6 +6798,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The cell map for this form is incomplete. Fill it in manually.';
 
   @override
+  String get pindaiAiGagal =>
+      'AI reading failed. Try again or fill in manually.';
+
+  @override
   String get lkAsliKodeTidakTerbaca =>
       'The form code (SIDIK-FM-CAL-xxxx) at the bottom right was not readable. Photograph the whole sheet, upright and well lit.';
 

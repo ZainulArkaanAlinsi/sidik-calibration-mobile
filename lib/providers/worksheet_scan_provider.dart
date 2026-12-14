@@ -5,6 +5,7 @@ import '../models/worksheet_template.dart';
 import '../services/jalankan_pindai_asli.dart' show JalankanPindaiAsli;
 import '../services/pembaca_halaman.dart';
 import '../services/pembaca_qr.dart';
+import '../services/templat_ai_dari_cetak.dart';
 import '../services/ocr_angka/muat_mesin_bawaan.dart';
 import '../services/pembaca_sel.dart';
 import '../services/pembaca_sel_onnx.dart';
@@ -141,12 +142,27 @@ final formulirAsliProvider =
       final token = await ref.read(tokenStorageProvider).read();
       if (token == null) throw const TokenHilangException();
 
-      return ref
-          .read(worksheetScanServiceProvider)
-          .templateAsli(
-            token,
-            kunci.kode,
-            equipmentId: kunci.equipmentId,
-            kodeDokumen: kunci.kodeDokumen,
-          );
+      final layanan = ref.read(worksheetScanServiceProvider);
+      final asli = await layanan.templateAsli(
+        token,
+        kunci.kode,
+        equipmentId: kunci.equipmentId,
+        kodeDokumen: kunci.kodeDokumen,
+      );
+      if (asli != null && asli.bolehDipindaiAsli) return asli;
+
+      // Tanpa peta formulir yang boleh dipakai: jalur AI (tanpa geometri
+      // kertas). Bentuk lembarnya dari templat bawaan profil, kotaknya
+      // sintetis. Gagal mengambilnya = tetap jawaban lama.
+      try {
+        final cetak = await layanan.template(
+          token,
+          kunci.kode,
+          equipmentId: kunci.equipmentId,
+        );
+
+        return templatAiDariCetak(cetak) ?? asli;
+      } catch (_) {
+        return asli;
+      }
     }, retry: (retryCount, error) => null);

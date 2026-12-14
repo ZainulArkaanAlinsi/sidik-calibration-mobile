@@ -2907,6 +2907,7 @@
   "lkAsliMemproses": "Membaca foto di HP… foto tidak dikirim ke mana pun.",
   "lkAsliBelumSiap": "Formulir ini belum bisa dipindai. Isi manual dulu.",
   "lkAsliGeometriBelumLengkap": "Peta kotak formulir ini belum lengkap. Isi manual dulu.",
+  "pindaiAiGagal": "Pembacaan AI gagal, coba lagi atau isi manual.",
   "lkAsliKodeTidakTerbaca": "Kode formulir (SIDIK-FM-CAL-xxxx) di pojok kanan bawah tidak terbaca. Foto seluruh lembar, tegak, cukup terang.",
   "lkAsliFormulirLain": "Ini formulir lain ({kode}), bukan formulir untuk alat ini. Pakai lembar yang benar atau isi manual.",
   "lkAsliRevisiTidakTerbaca": "Revisi formulir tidak terbaca — foto ulang",

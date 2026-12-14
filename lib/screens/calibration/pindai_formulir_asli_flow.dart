@@ -311,6 +311,15 @@ Future<int> _pindaiSekali({
         tabelTakCocok: hasilAwan.tabelTakCocok,
       );
     }
+    // Jenis tanpa peta formulir (jalur AI): tidak ada ML Kit sebagai cadangan
+    // (butuh jangkar teks), jadi gagal baca = pesan jelas, bukan "peta belum
+    // lengkap". Bacaan awan yang berhasil tapi tabelnya tak cocok tetap lewat
+    // jalur biasa di bawah.
+    if (template.asli.mode == 'ai') {
+      kabar(tambahan > 0 ? l10n.lkAsliTerisi(tambahan) : l10n.pindaiAiGagal);
+
+      return tambahan;
+    }
     tabelTakCocok = awan != null && tabelAwanTakCocok(awan, template);
     if (tambahan > 0 && awan != null && awan.tabel.isEmpty) {
       // Tidak ada tabel di foto (halaman identitas saja): tidak perlu ML Kit.
