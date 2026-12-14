@@ -564,9 +564,14 @@ jobs:
     # cek `build` & `web` sukses — dilewati (`skipped`) tetap bukan `success`,
     # jadi saat keduanya dilewati job ini ikut dilewati seperti sebelumnya.
     needs: [build, web, studio]
+    # `build` boleh tidak `success` HANYA karena macOS: runner macOS yang penuh
+    # membuat job-nya BATAL, dan job batal tidak ditolong `continue-on-error`.
+    # Windows tetap wajib: langkah "Kumpulin" gagal keras kalau zip Windows
+    # tidak ada. `!cancelled()` (bukan `always()`) supaya run yang dibatalkan
+    # orang atau oleh push baru tidak menerbitkan apa-apa.
     if: >-
-      always()
-      && needs.build.result == 'success'
+      !cancelled()
+      && needs.build.result != 'skipped'
       && needs.web.result == 'success'
     runs-on: ubuntu-latest
     name: terbitkan halaman unduh
@@ -611,6 +616,10 @@ jobs:
       # lewat di runner. Yang di-commit cuma halaman unduhnya.
       - name: Kumpulin dua zip + bundel web ke situs
         run: |
+          test -f unduhan/sidik-desktop-windows/sidik-windows.zip || {
+            echo "::error::Zip Windows tidak ada (build windows gagal) — halaman unduh tidak diterbitkan."
+            exit 1
+          }
           cp unduhan/sidik-desktop-windows/sidik-windows.zip public/
           if [ -f unduhan/sidik-desktop-macos/sidik-macos.zip ]; then
             cp unduhan/sidik-desktop-macos/sidik-macos.zip public/
