@@ -67,16 +67,22 @@ void main() {
     );
   });
 
-  group('desimal lawan resolusi neraca', () {
-    test('4.999992 untuk nominal 5 (6 desimal, neraca 5) → kuning', () {
+  group('jumlah desimal TIDAK diperiksa (keputusan pemilik 15 Des 2026)', () {
+    test(
+      '4.999992 untuk nominal 5 (6 desimal, neraca 5) → tidak ada vonis',
+      () {
+        final p = AturanFormulirAsli.periksa([
+          sel('at_s1', '4.999992', blok: 1, nominal: '5'),
+        ]);
+        expect(p, isEmpty);
+      },
+    );
+
+    test('lebih banyak digit bulat dari resolusi → tidak ada vonis', () {
       final p = AturanFormulirAsli.periksa([
-        sel('at_s1', '4.999992', blok: 1, nominal: '5'),
+        sel('at_s1', '50.123456789', blok: 1, nominal: '50'),
       ]);
-      expect(p['at_s1|1|1|pembacaan']!.vonis, VonisAturan.kuning);
-      expect(
-        p['at_s1|1|1|pembacaan']!.alasan,
-        contains(AlasanAturan.desimalTakCocok),
-      );
+      expect(p, isEmpty);
     });
 
     test('desimal eksplisit server menang atas turunan resolusi', () {
@@ -293,9 +299,9 @@ void main() {
     });
 
     test('vonis gabungan memilih yang lebih parah', () {
-      // Blok sebagian (merah untuk kosong) + desimal salah (kuning) di sel lain.
+      // Blok sebagian (merah untuk kosong); sel berdesimal beda tidak dikuningkan.
       final p = AturanFormulirAsli.periksa(blok8(s1: '49.9999', s2: ''));
-      expect(p['at_s1|8|1|pembacaan']!.vonis, VonisAturan.kuning);
+      expect(p['at_s1|8|1|pembacaan'], isNull);
       expect(p['at_s2|8|1|pembacaan']!.vonis, VonisAturan.merah);
     });
   });

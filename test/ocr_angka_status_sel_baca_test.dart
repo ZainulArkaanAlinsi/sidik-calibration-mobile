@@ -112,9 +112,22 @@ void main() {
       }
     });
 
-    test('jumlah desimal tidak cocok dengan sel: formatTidakCocok, '
-        'pemisah yang hilang TIDAK ditebak', () {
-      for (final t in ['4,0', '4,011', '401', '1e1']) {
+    test(
+      'jumlah desimal/digit beda dari sel: TIDAK ditandai (15 Des 2026)',
+      () {
+        // Sel 2 desimal, pita 0..14: kurang, lebih, banyak desimal, bulat tanpa
+        // pemisah. Tidak dipotong, tidak dibulatkan, tanpa alasan apa pun.
+        for (final t in ['4,0', '4,011', '9,123456', '4', '12,5']) {
+          final h = putus(teks: t);
+
+          expect(h.status, StatusSelBaca.extracted, reason: t);
+          expect(h.alasan, isEmpty, reason: t);
+        }
+      },
+    );
+
+    test('bukan bentuk angka tetap formatTidakCocok', () {
+      for (final t in ['1e1', '4,', '.5']) {
         final h = putus(teks: t);
 
         expect(h.status, StatusSelBaca.needsValidation, reason: t);
@@ -195,7 +208,7 @@ void main() {
 
     test('keyakinan rendah menang atas validasi, tetapi semua alasan '
         'tetap tercatat', () {
-      final h = putus(teks: '4,0', keyakinan: 0.4);
+      final h = putus(teks: '4,', keyakinan: 0.4);
 
       expect(h.status, StatusSelBaca.lowConfidence);
       expect(h.alasan, {
@@ -206,7 +219,7 @@ void main() {
 
     test('invarian: EXTRACTED hanya bila tanpa alasan; coretan dan gagal '
         'baca tidak pernah EXTRACTED; teks kosong selalu NOT_FOUND', () {
-      const teksUji = <String?>[null, '', '4,00', '4,0', 'abc', '15,00'];
+      const teksUji = <String?>[null, '', '4,00', '4,', 'abc', '15,00'];
       const yakinUji = <double?>[null, 0.2, 0.7, 0.99];
 
       for (final t in teksUji) {
@@ -271,7 +284,7 @@ void main() {
           (sel: sel('b'), bacaan: bacaan(null, yakin: null)),
           (sel: sel('c'), bacaan: bacaan(null, yakin: null)),
           (sel: sel('d'), bacaan: bacaan(null, yakin: null)),
-          (sel: sel('e'), bacaan: bacaan('4,0')),
+          (sel: sel('e'), bacaan: bacaan('4,')),
         ],
         isian: [
           (isian: const IsianTemplate(kode: 'suhu_awal'), bacaan: bacaan('27')),

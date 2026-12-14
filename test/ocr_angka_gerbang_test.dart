@@ -9,25 +9,25 @@ void main() {
       AturanFormatSel(desimal: desimal, bolehNegatif: negatif);
 
   group('lolos', () {
-    test('bulat: hanya digit, tanpa pemisah', () {
+    // Keputusan pemilik 15 Des 2026: jumlah digit/desimal TIDAK dicek; hanya
+    // bentuk angka. Test lama yang menuntut desimal "TEPAT" dicabut.
+    test('bentuk angka: jumlah digit bulat dan desimal bebas', () {
       expect(f(0).lolos('610'), isTrue);
       expect(f(0).lolos('7'), isTrue);
       expect(f(0).lolos('12345678'), isTrue);
-
-      expect(f(0).lolos('6.1'), isFalse);
-      expect(f(0).lolos('6,1'), isFalse);
-      expect(f(0).lolos(''), isFalse);
-      expect(f(0).lolos('.'), isFalse);
+      expect(f(0).lolos('6.1'), isTrue, reason: 'lebih banyak dari resolusi');
+      expect(f(0).lolos('6,1'), isTrue);
+      expect(f(2).lolos('4.59'), isTrue);
+      expect(f(2).lolos('4,59'), isTrue);
+      expect(f(2).lolos('4.5'), isTrue, reason: 'kurang satu digit');
+      expect(f(2).lolos('4.591'), isTrue, reason: 'lebih satu digit');
+      expect(f(2).lolos('459'), isTrue, reason: 'ditulis apa adanya');
+      expect(f(1).lolos('1234567.123456789'), isTrue);
     });
 
-    test('desimal harus TEPAT sebanyak templat', () {
-      expect(f(2).lolos('4.59'), isTrue);
-      expect(f(2).lolos('4,59'), isTrue); // koma dan titik sama sahnya
-      expect(f(2).lolos('0,56'), isTrue);
-
-      expect(f(2).lolos('4.5'), isFalse, reason: 'kurang satu digit');
-      expect(f(2).lolos('4.591'), isFalse, reason: 'lebih satu digit');
-      expect(f(2).lolos('459'), isFalse, reason: 'pemisah hilang');
+    test('bukan bentuk angka tetap ditolak', () {
+      expect(f(0).lolos(''), isFalse);
+      expect(f(0).lolos('.'), isFalse);
       expect(f(2).lolos('.59'), isFalse, reason: 'bagian bulat kosong');
       expect(f(2).lolos('4.'), isFalse);
       expect(f(2).lolos('4..59'), isFalse);
@@ -46,13 +46,11 @@ void main() {
       expect(f(2, negatif: true).lolos('-.20'), isFalse);
     });
 
-    test('paling banyak 8 karakter (batas yang diukur rig)', () {
-      expect(f(4).lolos('539.4344'), isTrue); // 8
-      expect(f(4).lolos('1539.4344'), isFalse); // 9
-      expect(f(0).lolos('12345678'), isTrue);
-      expect(f(0).lolos('123456789'), isFalse);
-      expect(f(2, negatif: true).lolos('-1234.56'), isTrue); // 8
-      expect(f(2, negatif: true).lolos('-12345.67'), isFalse); // 9
+    test('tidak ada batas jumlah karakter', () {
+      expect(f(4).lolos('1539.4344'), isTrue);
+      expect(f(0).lolos('123456789'), isTrue);
+      expect(f(2, negatif: true).lolos('-12345.67'), isTrue);
+      expect(AturanFormatSel.bentukUmumLolos('123456789.123456'), isTrue);
     });
 
     test('karakter bukan digit ditolak', () {

@@ -89,16 +89,17 @@ void main() {
       },
     );
 
-    test('skor tinggi tapi format salah -> ditahan', () {
-      // "97,646" dibaca untuk sel 2 desimal: jumlah desimal tidak cocok.
+    test('jumlah desimal lebih dari templat -> TIDAK ditahan (15 Des 2026)', () {
+      // "97,646" dibaca untuk sel 2 desimal. Keputusan pemilik: jumlah desimal
+      // bukan alasan menahan; angka dipakai apa adanya, tidak dipotong.
       final h = putuskanSelAngka(
         dekode: dekodeDari('crop/002364.png'),
         aturan: aturan(2),
       );
 
-      expect(h.status, StatusSelAngka.perluCek);
-      expect(h.alasan, AlasanSelAngka.formatTidakCocok);
-      expect(h.usulan, isNull);
+      expect(h.status, StatusSelAngka.usulanKeyakinanTinggi);
+      expect(h.alasan, isNull);
+      expect(h.usulan, '97,646');
     });
 
     test('minus pada sel yang tidak boleh negatif -> ditahan', () {
@@ -184,14 +185,16 @@ void main() {
     );
 
     test(
-      'tetangga yang sama ditahan bila sel punya desimal (format tidak cocok)',
+      'tetangga yang sama pada sel berdesimal TIDAK lagi ditahan oleh format',
       () {
+        // Sejak 15 Des 2026 jumlah desimal tidak dicek, jadi "6" di sel 2
+        // desimal juga lolos bentuk; penahannya tetap teknisi yang memeriksa.
         final h = putuskanSelAngka(
           dekode: dekodeDari('crop/003126.png'),
           aturan: aturan(2),
         );
 
-        expect(h.status, StatusSelAngka.perluCek);
+        expect(h.status, StatusSelAngka.usulanKeyakinanTinggi);
       },
     );
   });
