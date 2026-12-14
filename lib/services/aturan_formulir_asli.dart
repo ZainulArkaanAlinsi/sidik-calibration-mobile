@@ -77,7 +77,7 @@ class AturanFormulirAsli {
       );
     }
 
-    // ---- per sel: desimal & Standard lawan nominal --------------------------
+    // ---- per sel: Standard lawan nominal (jumlah desimal TIDAK diperiksa)  --------------------------
     for (final s in sel) {
       final teks = s.teks.trim();
       if (teks.isEmpty) continue;
@@ -89,14 +89,6 @@ class AturanFormulirAsli {
         // `NaN`/`Infinity`/eksponen, jadi tidak boleh diandalkan.
         turunkan(s.kunci, VonisAturan.merah, AlasanAturan.bukanAngka);
         continue;
-      }
-
-      final desimalHarus = s.desimal ?? desimalDariResolusi(s.resolusi);
-      final tertulis = desimalTertulis(teks);
-      if (desimalHarus != null &&
-          tertulis != null &&
-          tertulis != desimalHarus) {
-        turunkan(s.kunci, VonisAturan.kuning, AlasanAturan.desimalTakCocok);
       }
 
       if (tabelStandar.contains(s.tabelId)) {
@@ -218,9 +210,6 @@ typedef PutusanAturan = ({VonisAturan vonis, Set<AlasanAturan> alasan});
 enum VonisAturan { tetap, kuning, merah }
 
 enum AlasanAturan {
-  /// Jumlah angka di belakang koma beda dari resolusi neraca.
-  desimalTakCocok,
-
   /// Standard terlalu jauh dari nominal blok.
   standarJauhDariNominal,
 

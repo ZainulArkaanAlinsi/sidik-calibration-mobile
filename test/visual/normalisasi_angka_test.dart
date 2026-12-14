@@ -23,8 +23,8 @@ void main() {
     test('0,05 tetap 0,05 (bukan 0,5)', () {
       expect(n('0,05', f: duaDesimal), '0,05');
       expect(n('0,05'), '0,05');
-      // Format 1 desimal menolak, tidak memotong jadi 0,0/0,5.
-      expect(n('0,05', f: satuDesimal), isNull);
+      // Format 1 desimal TIDAK menolak dan TIDAK memotong (15 Des 2026).
+      expect(n('0,05', f: satuDesimal), '0,05');
     });
 
     test('minus dipertahankan, termasuk minus tipografi', () {
@@ -127,9 +127,16 @@ void main() {
     });
   });
 
-  group('format dan batas hanya menolak', () {
-    test('401 di sel 2 desimal tidak jadi 4,01', () {
-      expect(n('401', f: duaDesimal), isNull);
+  group('format hanya bentuk; batas menolak', () {
+    test('401 di sel 2 desimal tidak jadi 4,01 dan tidak ditolak', () {
+      expect(n('401', f: duaDesimal), '401');
+    });
+
+    test('lebih banyak desimal / digit bulat dari templat: apa adanya', () {
+      expect(n('4,123456', f: duaDesimal), '4,123456');
+      expect(n('12345678,5', f: satuDesimal), '12345678,5');
+      expect(n('123456789012', f: duaDesimal), '123456789012');
+      expect(n('4', f: duaDesimal), '4');
     });
 
     test('di luar batas = tolak', () {

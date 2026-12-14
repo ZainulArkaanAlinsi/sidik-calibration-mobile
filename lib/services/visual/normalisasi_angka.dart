@@ -80,8 +80,9 @@ final _akhiranSatuan = RegExp(r'(?<=\d)\s*(?:°\s*C|°|%|C)$');
 ///    `100.0`; `|23.7` dengan batas 20–30 → `23.7`. Dua-duanya lolos = tolak.
 ///  - Integer berawalan nol (`08,3`) = tolak, bukan ditebak 98 atau 8.
 ///
-/// [format] (templat server) dan [bolehNilai] (batas `aturan` sel) hanya
-/// MENOLAK tafsiran; keduanya tidak pernah menambah digit/desimal.
+/// [format] (templat server) hanya bentuk angka (jumlah digit bebas) dan
+/// pemilih antar-tafsiran; [bolehNilai] (batas `aturan` sel) MENOLAK tafsiran.
+/// Keduanya tidak pernah menambah digit/desimal.
 HasilNormalisasiAngka normalisasiAngka(
   String mentah, {
   AturanFormatSel? format,
@@ -174,6 +175,18 @@ HasilNormalisasiAngka normalisasiAngka(
     }
   }
 
+  // Beberapa tafsiran lolos bentuk: jumlah desimal templat hanya boleh MEMILIH
+  // di antaranya (garis tabel vs angka 1). Satu tafsiran tunggal diterima
+  // apa adanya, berapa pun jumlah digitnya.
+  if (lolos.length > 1 && format != null) {
+    final cocok = lolos.where(format.jumlahDesimalSama).toSet();
+    if (cocok.length == 1) {
+      lolos
+        ..clear()
+        ..addAll(cocok);
+    }
+  }
+
   if (lolos.length != 1) {
     return (
       teks: null,
@@ -205,9 +218,7 @@ HasilNormalisasiAngka normalisasiAngka(
     return (teks: null, alasan: 'nol_di_depan');
   }
 
-  if (format != null
-      ? !format.lolos(t)
-      : !AturanFormatSel.bentukUmumLolos(t)) {
+  if (format != null ? !format.lolos(t) : !AturanFormatSel.bentukUmumLolos(t)) {
     return (teks: null, alasan: 'format');
   }
 

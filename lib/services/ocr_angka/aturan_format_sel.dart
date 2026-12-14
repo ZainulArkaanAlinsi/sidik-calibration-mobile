@@ -1,16 +1,12 @@
 import '../../models/worksheet_template.dart' show AturanSelAsli;
 
-/// Aturan format SATU sel angka, diambil dari templat server — gerbang yang
-/// menentukan apakah bacaan mesin boleh jadi usulan.
+/// Aturan format SATU sel angka, diambil dari templat server.
 ///
-/// Rig uji (12 Nov 2026, data SINTETIS) menunjukkan tanpa gerbang ini tidak ada
-/// mesin yang layak: PP-OCR mengisi 11–24% sel kosong biasa karena garis tabel
-/// terbaca `.` atau `-`. Dengan gerbang, isi-palsu pada sel kosong biasa 0,0–0,3%.
-///
-/// Aturannya sama persis dengan `lolos_format` di rig (`sidik_ocr/alfabet.py`):
-/// satu sampai delapan digit bagian bulat, pemisah `.` atau `,` bila ada
-/// desimal, tepat [desimal] digit sesudahnya, tanda minus hanya bila
-/// [bolehNegatif], total paling banyak [maksKarakter] karakter.
+/// Keputusan pemilik 15 Des 2026: JUMLAH digit di depan/belakang koma TIDAK
+/// pernah jadi alasan menolak atau menandai bacaan. Angka apa pun (diketik atau
+/// difoto) diterima apa adanya. Yang dijaga hanya BENTUK angka: digit ASCII,
+/// satu pemisah `.` atau `,` di antara digit, minus hanya bila [bolehNegatif].
+/// Sisa tinta/garis tabel (`.`, `-`, `4.`, `.5`, `4.0.1`) tetap ditolak.
 class AturanFormatSel {
   AturanFormatSel({
     required this.desimal,
@@ -20,12 +16,7 @@ class AturanFormatSel {
   }) : assert(
          desimal >= 0 && desimal <= (luas ? desimalMaksLuas : desimalMaks),
        ),
-       _pola = RegExp(
-         desimal == 0
-             ? '^${bolehNegatif ? '-?' : ''}\\d{1,${luas ? digitBulatMaksLuas : 8}}\$'
-             : '^${bolehNegatif ? '-?' : ''}\\d{1,${luas ? digitBulatMaksLuas : 8}}'
-                   '[.,]\\d{$desimal}\$',
-       );
+       _pola = RegExp('^${bolehNegatif ? '-?' : ''}\\d+(?:[.,]\\d+)?\$');
 
   /// Bentuk LUAS: tanpa batas 8 karakter dan sampai [desimalMaksLuas] desimal.
   /// Hanya untuk teks yang BUKAN keluaran mesin angka TFLite (Gemini, ML Kit):
@@ -51,10 +42,6 @@ class AturanFormatSel {
   final bool nolBulat;
 
   final RegExp _pola;
-
-  /// Batas yang DIUKUR rig: nilai 1–8 karakter. Lebih panjang belum pernah
-  /// dievaluasi, jadi ditolak (teknisi mengetik sendiri).
-  static const maksKarakter = 8;
 
   /// Jumlah desimal terbanyak yang ada di set uji rig (format `d4`). Sel
   /// dengan desimal lebih banyak TIDAK dibaca mesin ini: tidak ada buktinya.
@@ -104,22 +91,33 @@ class AturanFormatSel {
     );
   }
 
-  static final _polaUmum =RegExp(r'^-?\d{1,8}([.,]\d{1,4})?$');
+  static final _polaUmum = RegExp(r'^-?\d+(?:[.,]\d+)?$');
 
   /// Gerbang bentuk UMUM untuk sel yang templat servernya belum menyebut
-  /// jumlah desimal (pH 0509, suhu, jam, dst.): hanya angka ASCII, satu
-  /// pemisah `.` atau `,` di antara digit, paling banyak [desimalMaks] digit
-  /// sesudahnya, minus hanya di depan, total paling banyak [maksKarakter].
+  /// jumlah desimal: hanya angka ASCII, satu pemisah `.` atau `,` di antara
+  /// digit, minus hanya di depan. Jumlah digit bebas.
   ///
   /// Menolak sisa tinta dan keluaran `double.tryParse` yang terlalu longgar:
-  /// `4.`, `.5`, `+4`, `1e1`, `4,,01`, `4.0.1`, `-`, `NaN`. TIDAK bisa
-  /// menangkap pemisah yang hilang ("701" tetap lolos): itu butuh jumlah
-  /// desimal dari server. Lebih longgar dari [lolos]; hanya jaring bawah.
-  static bool bentukUmumLolos(String teks) =>
-      teks.length <= maksKarakter && _polaUmum.hasMatch(teks);
+  /// `4.`, `.5`, `+4`, `1e1`, `4,,01`, `4.0.1`, `-`, `NaN`.
+  static bool bentukUmumLolos(String teks) => _polaUmum.hasMatch(teks);
 
-  /// Teks hasil mesin cocok dengan aturan sel ini?
-  bool lolos(String teks) =>
-      (luas || teks.length <= maksKarakter) &&
-      (_pola.hasMatch(teks) || (nolBulat && teks == '0'));
+  /// Bentuk teks hasil mesin berupa angka yang sah untuk sel ini? Jumlah digit
+  /// dan desimal tidak diperiksa.
+  ///
+  /// "0" polos di sel ber-desimal tetap DITOLAK kecuali [nolBulat]: server
+  /// mengirim nominal 0 untuk grid suhu Enclosure/Autoklaf, dan "0" di sana
+  /// hampir selalu artefak sel kosong. Ini penjaga sel kosong, bukan aturan
+  /// jumlah digit.
+  bool lolos(String teks) => teks == '0'
+      ? (nolBulat || desimal == 0)
+      : _pola.hasMatch(teks);
+
+  /// Jumlah desimal teks persis sama dengan templat? HANYA untuk memilih di
+  /// antara dua tafsiran satu tulisan (mis. `23.7)` = 23.7 atau 23.71);
+  /// tidak pernah dipakai menolak atau menandai bacaan tunggal.
+  bool jumlahDesimalSama(String teks) {
+    final m = RegExp(r'[.,](\d+)$').firstMatch(teks);
+
+    return (m?.group(1)?.length ?? 0) == desimal;
+  }
 }

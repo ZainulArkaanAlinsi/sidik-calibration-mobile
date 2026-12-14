@@ -583,10 +583,10 @@ void main() {
       expect(a.nolBulat, isTrue);
       expect(a.lolos('0'), isTrue);
       expect(a.lolos('0.0000'), isTrue);
-      expect(a.lolos('00'), isFalse);
-      expect(a.lolos('5'), isFalse, reason: 'hanya persis "0"');
-      expect(a.lolos('0.0'), isFalse, reason: 'desimal harus 4');
-      expect(a.lolos('0,'), isFalse);
+      // Keputusan pemilik 15 Des 2026: jumlah digit/desimal bebas.
+      expect(a.lolos('5'), isTrue);
+      expect(a.lolos('0.0'), isTrue);
+      expect(a.lolos('0,'), isFalse, reason: 'bentuk bukan angka');
       // Penanda tidak bergantung pada nominal.
       expect(dari(nominal: 3, bolehBulat: true)!.lolos('0'), isTrue);
     });

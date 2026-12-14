@@ -843,7 +843,6 @@ bool wajarIsianLingkungan(String kode, double nilai) {
 /// pesan jelas, tidak pernah menebak.
 /// Teks singkat satu alasan aturan nalar formulir asli, untuk layar review.
 String teksAlasanAturan(AppLocalizations l10n, AlasanAturan a) => switch (a) {
-  AlasanAturan.desimalTakCocok => l10n.aturanAsliDesimal,
   AlasanAturan.standarJauhDariNominal => l10n.aturanAsliStandarNominal,
   AlasanAturan.mpeBelumTersedia => l10n.aturanAsliMpeBelumAda,
   AlasanAturan.duaUutBerselisih => l10n.aturanAsliDuaUut,

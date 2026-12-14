@@ -27,27 +27,30 @@ void main() {
       expect(normalisasiAngka('1234.5678', format: f).teks, '1234.5678');
     });
 
-    test('jumlah desimal tetap harus sama dengan templat', () {
+    test('jumlah desimal TIDAK dicek: ditulis apa adanya (15 Des 2026)', () {
       final f = AturanFormatSel.dariLuas(lima);
 
-      expect(normalisasiAngka('49.9999', format: f).teks, isNull);
-      expect(normalisasiAngka('49.999921', format: f).teks, isNull);
+      expect(normalisasiAngka('49.9999', format: f).teks, '49.9999');
+      expect(normalisasiAngka('49.999921', format: f).teks, '49.999921');
     });
 
     test('sel tanpa desimal dari templat tetap memakai gerbang umum', () {
-      expect(normalisasiAngka('4,01234').teks, isNull);
-      expect(normalisasiAngka('123456789').teks, isNull);
+      expect(normalisasiAngka('4,01234').teks, '4,01234');
+      expect(normalisasiAngka('123456789').teks, '123456789');
       expect(normalisasiAngka('49.99.992').teks, isNull);
     });
   });
 
   group('mesin angka TFLite tidak berubah', () {
-    test('batas rig tetap: 5 desimal tidak dipakai, 9 karakter ditolak', () {
-      expect(AturanFormatSel.dari(lima), isNull);
-      final f = AturanFormatSel.dari(const AturanSelAsli(desimal: 4))!;
+    test(
+      'mesin angka tetap tak dipakai untuk 5 desimal; bentuk tak dibatasi',
+      () {
+        expect(AturanFormatSel.dari(lima), isNull);
+        final f = AturanFormatSel.dari(const AturanSelAsli(desimal: 4))!;
 
-      expect(f.lolos('1234.5678'), isFalse);
-      expect(AturanFormatSel.bentukUmumLolos('49.99992'), isFalse);
-    });
+        expect(f.lolos('1234.5678'), isTrue);
+        expect(AturanFormatSel.bentukUmumLolos('49.99992'), isTrue);
+      },
+    );
   });
 }

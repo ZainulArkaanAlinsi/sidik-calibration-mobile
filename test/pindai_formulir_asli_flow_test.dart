@@ -124,7 +124,11 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [sumberFotoProvider.overrideWithValue(sumber), pemeriksaMutuFotoProvider.overrideWithValue((_) async => null), ...tambahan],
+        overrides: [
+          sumberFotoProvider.overrideWithValue(sumber),
+          pemeriksaMutuFotoProvider.overrideWithValue((_) async => null),
+          ...tambahan,
+        ],
         child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -294,10 +298,10 @@ void main() {
     const k2 = 'sesudah_adjustment|2|1|pembacaan'; // titik 7
     const k3 = 'sesudah_adjustment|3|1|pembacaan'; // titik 10.01
 
-    // Bacaan mesin yang BENTUKNYA salah untuk sel 2 desimal: titik hilang,
-    // digit kurang, digit lebih, minus di sel tanpa minus. Semuanya harus
-    // dikosongkan, bukan ditebak.
-    for (final salah in ['401', '4,0', '4,011', '-4,01', '4,,01', '4.0.1']) {
+    // Bacaan mesin yang BENTUKNYA salah untuk sel 2 desimal: minus di sel tanpa
+    // minus, dua pemisah. Dikosongkan, bukan ditebak. (Jumlah digit/desimal
+    // BUKAN bentuk salah sejak 15 Des 2026: lihat grup berikutnya.)
+    for (final salah in ['-4,01', '4,,01', '4.0.1']) {
       testWidgets('bacaan "$salah" di sel 2 desimal: kotak tetap kosong', (
         tester,
       ) async {
@@ -318,6 +322,37 @@ void main() {
       });
     }
 
+    // Keputusan pemilik 15 Des 2026: angka apa pun diterima apa adanya, berapa
+    // pun jumlah digit bulat dan desimalnya; tidak dipotong, tidak dibulatkan.
+    // Nilai masuk lewat double (`_isiSel` di lembar_kerja_state.dart), jadi
+    // hanya nol belakang yang tak bermakna ("4,0" -> "4") yang dirapikan; tak
+    // ada digit bermakna yang hilang.
+    const masuk = {
+      '401': '401',
+      '4,0': '4',
+      '4,011': '4,011',
+      '4,123456': '4,123456',
+      '123456789': '123456789',
+    };
+    for (final e in masuk.entries) {
+      testWidgets('bacaan "${e.key}" di sel 2 desimal: masuk, tanpa dipotong', (
+        tester,
+      ) async {
+        final isian = buatState();
+        await jalankan(
+          tester,
+          isian: isian,
+          templat: templatBerDesimal({k1: 2}),
+          mesin: _MesinPalsu(bacaan: {k1: (e.key, 0.97)}),
+        );
+
+        expect(
+          isian.titik[4.00]!.kotak('sesudah_adjustment', 'pembacaan', 0).text,
+          e.value,
+        );
+      });
+    }
+
     // Sel TANPA `aturan.desimal` (pH 0509 dari server hari ini): jumlah desimal
     // tidak diketahui, tapi bentuk ngawur tetap dibuang. "701" (pemisah hilang)
     // memang belum bisa ditangkap tanpa desimal dari server: ditulis di docs.
@@ -330,8 +365,6 @@ void main() {
       '4.0.1',
       '-',
       'NaN',
-      '123456789',
-      '4,01234',
     ]) {
       testWidgets('bacaan "$salah" di sel tanpa aturan desimal: tetap kosong', (
         tester,
@@ -352,7 +385,15 @@ void main() {
     }
 
     test('bentukUmumLolos: terima yang wajar, tolak sisanya', () {
-      for (final ok in ['7', '7,01', '7.01', '-0,5', '10,0125', '12345678']) {
+      for (final ok in [
+        '7',
+        '7,01',
+        '7.01',
+        '-0,5',
+        '10,0125',
+        '12345678',
+        '123456789,123456',
+      ]) {
         expect(AturanFormatSel.bentukUmumLolos(ok), isTrue, reason: ok);
       }
       for (final salah in ['', ' 7', '7 ', '7,', ',5', '--5', '5-', '1e1']) {
