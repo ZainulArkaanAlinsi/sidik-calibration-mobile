@@ -962,6 +962,8 @@ class JalankanPindaiAsli {
       final List<TeksTerbaca> terbaca;
       if (awal != null && s == awal.sudut) {
         terbaca = awal.terbaca;
+      } else if (ambilBacaanSudut(jpegAsli, s) case final sudahDibaca?) {
+        terbaca = sudahDibaca;
       } else {
         bacaHalaman++;
         terbaca = await halaman.baca(

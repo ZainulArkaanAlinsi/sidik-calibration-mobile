@@ -261,6 +261,9 @@ Uint8List kecilkanFotoAwan(Uint8List jpeg) {
   final asli = img.decodeImage(jpeg);
   if (asli == null) throw const FormatException('foto tidak terbaca');
   var citra = img.bakeOrientation(asli);
+  // Orientasi sudah dipanggang; buang SEMUA EXIF (GPS, merk/model HP, waktu)
+  // supaya tidak ikut terunggah. Piksel tidak berubah.
+  citra.exif.clear();
   final panjang = citra.width >= citra.height ? citra.width : citra.height;
   if (panjang > sisiPanjangAwan) {
     citra = citra.width >= citra.height

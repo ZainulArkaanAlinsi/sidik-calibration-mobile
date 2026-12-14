@@ -743,6 +743,7 @@ Future<_Pengenalan?> _ambilDanKenali({
       dikenal: kesiapan.dikenal,
       padaTeksHalaman: (t) => teks = t,
       padaSudutHalaman: (s) => sudutTeks = s,
+      padaBacaanSudut: (s, t) => tempelBacaanSudut(bita, s, t),
     );
   } on ModulPembacaTeksBelumSiap {
     // ML Kit unbundled: modul `ocr` belum terunduh. Tidak ada yang berubah.
