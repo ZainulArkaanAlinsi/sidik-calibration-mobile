@@ -35,6 +35,8 @@ class UncertaintyComponent {
     required this.keterangan,
     required this.nilai,
     this.distribusi,
+    this.kAdaDiMaster,
+    this.ucAdaDiMaster,
   });
 
   final String sumber;
@@ -42,12 +44,24 @@ class UncertaintyComponent {
   final String? distribusi;
   final double nilai;
 
+  /// Penanda dari server (`type_b_components[].k_ada_di_master` /
+  /// `uc_ada_di_master`): `false` = master jenis alat ini memang tidak punya
+  /// kolom itu, jadi k / uc `null` BUKAN galat master. `null` = tidak dikirim.
+  final bool? kAdaDiMaster;
+  final bool? ucAdaDiMaster;
+
   factory UncertaintyComponent.fromJson(Map<String, dynamic> json) {
     return UncertaintyComponent(
       sumber: json['sumber'] as String? ?? '—',
       keterangan: json['keterangan'] as String? ?? '',
       distribusi: json['distribusi'] as String?,
       nilai: (json['nilai'] as num?)?.toDouble() ?? 0,
+      kAdaDiMaster: json['k_ada_di_master'] is bool
+          ? json['k_ada_di_master'] as bool
+          : null,
+      ucAdaDiMaster: json['uc_ada_di_master'] is bool
+          ? json['uc_ada_di_master'] as bool
+          : null,
     );
   }
 }
@@ -367,7 +381,7 @@ class MeasurementResult {
     required this.rataRata,
     required this.error,
     required this.koreksi,
-    required this.standarDeviasi,
+    this.standarDeviasi,
     required this.jumlahPengulangan,
     this.typeA,
     this.typeB,
@@ -400,7 +414,8 @@ class MeasurementResult {
   final double rataRata;
   final double error;
   final double koreksi;
-  final double standarDeviasi;
+  /// `null` = master jenis alat ini tak punya kolom stdev (bukan 0).
+  final double? standarDeviasi;
   final int jumlahPengulangan;
   /// `null` = jenis alat yang masternya tak punya kolom ini (persis master,
   /// jangan dikarang). Bukan 0.
@@ -415,9 +430,14 @@ class MeasurementResult {
   final double? ketidakpastianDiperluas;
 
   /// Salah satu uc / k / U95 titik ini galat di master.
+  ///
+  /// Bukan galat bila server menandai kolom itu memang tak ada di master
+  /// (`uc_ada_di_master:false` / `k_ada_di_master:false`).
   bool get adaGalatMaster =>
-      ketidakpastianGabungan == null ||
-      faktorCakupanK == null ||
+      (ketidakpastianGabungan == null &&
+          !typeBComponents.any((c) => c.ucAdaDiMaster == false)) ||
+      (faktorCakupanK == null &&
+          !typeBComponents.any((c) => c.kAdaDiMaster == false)) ||
       ketidakpastianDiperluas == null;
   final double toleransi;
 
@@ -541,7 +561,7 @@ class MeasurementResult {
       rataRata: (json['rata_rata'] as num?)?.toDouble() ?? 0,
       error: (json['error'] as num?)?.toDouble() ?? 0,
       koreksi: (json['koreksi'] as num?)?.toDouble() ?? 0,
-      standarDeviasi: (json['standar_deviasi'] as num?)?.toDouble() ?? 0,
+      standarDeviasi: (json['standar_deviasi'] as num?)?.toDouble(),
       jumlahPengulangan: (json['jumlah_pengulangan'] as num?)?.toInt() ?? 0,
       typeA: (json['type_a'] as num?)?.toDouble(),
       typeB: (json['type_b'] as num?)?.toDouble(),
@@ -1196,7 +1216,8 @@ class CalibrationDetail {
   ///
   /// `null` kalau titiknya belum dihitung backend — bukan `0`, biar layar bisa
   /// bedain "belum ada data" dari "sebarannya nol".
-  double? get maxStdev => _maks(titik.map((t) => t.standarDeviasi));
+  double? get maxStdev =>
+      _maks(titik.map((t) => t.standarDeviasi).whereType<double>());
 
   double? get maxStdevSebelum =>
       _maks(titikSebelum.map((t) => t.standarDeviasi));

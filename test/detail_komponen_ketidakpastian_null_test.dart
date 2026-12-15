@@ -31,7 +31,6 @@ Map<String, dynamic> _sesi({required bool lengkap}) => {
       'desimal': 2,
       'rata_rata': 4.02,
       'koreksi': -0.01,
-      'standar_deviasi': 0.1,
       'ketidakpastian_diperluas': 0.05,
       if (lengkap) ...{
         'type_a': 0.0123,
