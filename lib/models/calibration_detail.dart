@@ -369,8 +369,8 @@ class MeasurementResult {
     required this.koreksi,
     required this.standarDeviasi,
     required this.jumlahPengulangan,
-    required this.typeA,
-    required this.typeB,
+    this.typeA,
+    this.typeB,
     this.typeBComponents = const [],
     required this.ketidakpastianGabungan,
     required this.faktorCakupanK,
@@ -402,8 +402,10 @@ class MeasurementResult {
   final double koreksi;
   final double standarDeviasi;
   final int jumlahPengulangan;
-  final double typeA;
-  final double typeB;
+  /// `null` = jenis alat yang masternya tak punya kolom ini (persis master,
+  /// jangan dikarang). Bukan 0.
+  final double? typeA;
+  final double? typeB;
   final List<UncertaintyComponent> typeBComponents;
 
   /// `null` = master menulis galat (`#REF!`) di sel ini; API mengirim `null`,
@@ -541,8 +543,8 @@ class MeasurementResult {
       koreksi: (json['koreksi'] as num?)?.toDouble() ?? 0,
       standarDeviasi: (json['standar_deviasi'] as num?)?.toDouble() ?? 0,
       jumlahPengulangan: (json['jumlah_pengulangan'] as num?)?.toInt() ?? 0,
-      typeA: (json['type_a'] as num?)?.toDouble() ?? 0,
-      typeB: (json['type_b'] as num?)?.toDouble() ?? 0,
+      typeA: (json['type_a'] as num?)?.toDouble(),
+      typeB: (json['type_b'] as num?)?.toDouble(),
       typeBComponents: parseListAman(komponen, UncertaintyComponent.fromJson),
       ketidakpastianGabungan: (json['ketidakpastian_gabungan'] as num?)
           ?.toDouble(),

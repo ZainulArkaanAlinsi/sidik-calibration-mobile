@@ -1124,7 +1124,7 @@ class _ProsesHitung extends StatelessWidget {
       (
         judul: l10n.detailKetidakpastianGabungan,
         rumus: '=SQRT(A² + B²)',
-        nilai: _fmtGalat(titik.ketidakpastianGabungan, decimals: 6),
+        nilai: _fmt(titik.ketidakpastianGabungan, decimals: 6),
       ),
       if (titik.derajatKebebasanEfektif != null)
         (
@@ -1135,7 +1135,7 @@ class _ProsesHitung extends StatelessWidget {
       (
         judul: l10n.detailFaktorCakupan,
         rumus: '=TINV(0,05; veff)',
-        nilai: _fmtGalat(titik.faktorCakupanK, decimals: 5),
+        nilai: _fmt(titik.faktorCakupanK, decimals: 5),
       ),
       (
         judul: l10n.detailU95,
