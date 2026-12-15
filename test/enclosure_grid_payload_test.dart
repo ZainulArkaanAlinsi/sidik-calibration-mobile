@@ -118,10 +118,12 @@ void main() {
       expect(grid[0], {
         'no': 3,
         'pembacaan': [15.0, 15.1, 15.1, 15.1, 15.1],
+        'pembacaan_teks': ['15.0', '15.1', '15.1', '15.1', '15.1'],
       });
       expect(grid[1], {
         'no': 4,
         'pembacaan': [15.2, 15.3, 15.2, 15.3, 15.2],
+        'pembacaan_teks': ['15.2', '15.3', '15.2', '15.3', '15.2'],
       });
     });
 
@@ -133,7 +135,7 @@ void main() {
         sp.sensor[0],
         no: 1,
         channel: 1,
-        baca: ['66.8', '66.81', '66.82', '66.81', '66.8'],
+        baca: ['66,80', '66.81', '66.82', '66.81', '66.8'],
       );
       isiDeret(sp.indikator, ['66.8', '66.8', '66.8', '66.8', '66.8']);
       state.bacaUlang();
@@ -143,6 +145,8 @@ void main() {
         'no': 1,
         'channel': 1,
         'pembacaan': [66.8, 66.81, 66.82, 66.81, 66.8],
+        // Teks apa adanya ikut: "66,80" tidak jadi "66,8".
+        'pembacaan_teks': ['66,80', '66.81', '66.82', '66.81', '66.8'],
       });
 
       final tanpa = state.payload(satuan: '°C', pakaiChannel: false);
@@ -181,6 +185,7 @@ void main() {
       expect((entri['sensor_grid'] as List).first, {
         'no': 3,
         'pembacaan': [15.1, 15.2, 15.3, 15.4, null],
+        'pembacaan_teks': ['15,1', '15,2', '15,3', '15,4', null],
       });
     });
 

@@ -305,6 +305,7 @@ void main() {
               'no': 3,
               'channel': 3,
               'pembacaan': [30.1, 30.2, null, null, null],
+              'pembacaan_teks': ['30.1', '30.2', null, null, null],
             },
           ],
           'indikator': [30.0, null, null, null, null],

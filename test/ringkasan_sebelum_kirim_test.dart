@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sidik_calibration/l10n/app_localizations.dart';
 import 'package:sidik_calibration/models/equipment_lookup.dart';
 import 'package:sidik_calibration/models/lembar_kerja.dart';
+import 'package:sidik_calibration/models/lembar_kerja_submission.dart';
 import 'package:sidik_calibration/providers/auth_provider.dart';
 import 'package:sidik_calibration/providers/calibration_input_provider.dart';
 import 'package:sidik_calibration/providers/lembar_kerja_provider.dart';
@@ -268,7 +269,12 @@ void main() {
           1,
         );
         s.selKamera.add(kunci);
-        expect(s.jumlahPerluCek, 1, reason: 'prasyarat: sel masih kuning');
+        // Aturan 15 Des 2026: hanya sel RAGU (keyakinan < 0,70) yang menahan.
+        s.bacaanMesinSel[kunci] = const BacaanMesin(
+          teksMentah: '4.02',
+          keyakinan: 0.4,
+        );
+        expect(s.jumlahPerluCek, 1, reason: 'prasyarat: sel masih ragu');
 
         final r = susunRingkasanSebelumKirim(s);
 
