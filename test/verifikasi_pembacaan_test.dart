@@ -76,9 +76,9 @@ void main() {
     await tester.pumpAndSettle();
 
     // Peringatannya tampil, DAN ada jalan keluarnya.
-    expect(find.text('Saya sudah cek angkanya'), findsOneWidget);
+    expect(find.text('Sudah dicek'), findsOneWidget);
 
-    await tester.tap(find.text('Saya sudah cek angkanya'));
+    await tester.tap(find.text('Sudah dicek'));
     await tester.pumpAndSettle();
 
     // Inti test: endpoint-nya beneran dipanggil buat sesi yang benar.
@@ -118,7 +118,7 @@ void main() {
     // Peringatan tetap tampil, tapi konfirmasi massal melewati gerbang "wajib
     // dicek" di draf: tidak boleh ada tombolnya.
     expect(find.textContaining('belum dikonfirmasi'), findsOneWidget);
-    expect(find.text('Saya sudah cek angkanya'), findsNothing);
+    expect(find.text('Sudah dicek'), findsNothing);
     expect(
       find.byKey(const ValueKey('detail-verifikasi-lewat-lembar')),
       findsOneWidget,

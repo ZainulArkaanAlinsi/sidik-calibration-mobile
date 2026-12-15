@@ -81,7 +81,7 @@ void main() {
     tester,
   ) async {
     await _jendelaDesktop(tester);
-    await _sampaiPanel(tester);
+    await _sampaiPanel(tester, token: 'mock-token-5'); // super admin = menu penuh
 
     // Sidebar bersekat, bukan navbar/rail yang isinya sama kayak HP.
     expect(find.text('Sidik Calibration'), findsOneWidget);
@@ -106,7 +106,7 @@ void main() {
     tester,
   ) async {
     await _jendelaDesktop(tester);
-    await _sampaiPanel(tester);
+    await _sampaiPanel(tester, token: 'mock-token-5'); // super admin = menu penuh
 
     expect(find.text('Ringkasan'), findsWidgets);
     // Judul kartu angka — sumbernya DashboardSummary yang sama kayak layar HP.
@@ -116,7 +116,7 @@ void main() {
 
   testWidgets('klik menu sidebar ganti isi area kerja', (tester) async {
     await _jendelaDesktop(tester);
-    await _sampaiPanel(tester);
+    await _sampaiPanel(tester, token: 'mock-token-5'); // super admin = menu penuh
 
     await tester.tap(find.text('Alat'));
     await tester.pumpAndSettle();

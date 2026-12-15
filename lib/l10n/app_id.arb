@@ -502,7 +502,7 @@
   "detailPembacaanUut": "Pembacaan UUT (alat pelanggan)",
   "detailAsFoundCatatan": "Dokumentasi kondisi alat waktu diterima — nggak ikut hasil yang disertifikasi.",
   "detailPerluVerifikasi": "Masih ada pembacaan OCR yang belum dikonfirmasi — sesi ini belum bisa di-approve.",
-  "detailVerifikasiTombol": "Saya sudah cek angkanya",
+  "detailVerifikasiTombol": "Sudah dicek",
   "detailVerifikasiSukses": "Pembacaan dikonfirmasi. Sesi ini sekarang bisa diperiksa admin.",
   "detailVerifikasiGagal": "Gagal mengonfirmasi: {pesan}",
   "@detailVerifikasiGagal": {
@@ -554,7 +554,7 @@
   "certBelumAdaTautan": "Backend belum nerbitin token verifikasi, jadi belum ada tautan yang bisa dibagiin.",
   "certPesanBagikan": "Halo,\n\nSertifikat kalibrasi Anda sudah terbit.\n\nNomor Sertifikat:\n{nomor}\n\nTautan Verifikasi:\n{tautan}\n\nSilakan scan kode QR atau buka tautan di atas.\n\nTerima kasih.",
   "certSubjekEmail": "Sertifikat Kalibrasi {nomor}",
-  "alurTitle": "Alur Kerja",
+  "alurTitle": "Tahapan Kalibrasi",
   "alurSub": "Dari isian teknisi sampai sertifikatnya nyampe ke pelanggan.",
   "alurPilihSesi": "Pilih sesi di kiri buat lihat posisinya sekarang.",
   "alurCari": "Cari alat atau teknisi...",
@@ -1677,7 +1677,7 @@
   "lkKonfirmasiJudul": "Cek dulu angkanya sebelum dikirim",
   "lkKonfirmasiCatatan": "Rata-rata pembacaan After adjustment. Koreksi & ketidakpastian dihitung server sesudah ini dikirim.",
   "lkKonfirmasiDariFoto": "Sebagian angka di tabel ini terbaca dari foto; yang masih kuning belum kamu ubah. Dengan mengirim, kamu menyatakan sudah melihat semua angka dan cocok dengan yang tertera di alat.",
-  "lkKonfirmasiGagalTandai": "Terkirim, tapi penandaan \"sudah dicek\" gagal: {pesan}. Buka sesinya di Riwayat dan tekan \"Saya sudah cek angkanya\".",
+  "lkKonfirmasiGagalTandai": "Terkirim, tapi penandaan \"sudah dicek\" gagal: {pesan}. Buka sesinya di Riwayat dan tekan \"Sudah dicek\".",
   "@lkKonfirmasiGagalTandai": {
     "placeholders": {
       "pesan": {

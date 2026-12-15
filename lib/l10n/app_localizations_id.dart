@@ -1236,7 +1236,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Masih ada pembacaan OCR yang belum dikonfirmasi — sesi ini belum bisa di-approve.';
 
   @override
-  String get detailVerifikasiTombol => 'Saya sudah cek angkanya';
+  String get detailVerifikasiTombol => 'Sudah dicek';
 
   @override
   String get detailVerifikasiSukses =>
@@ -1389,7 +1389,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get alurTitle => 'Alur Kerja';
+  String get alurTitle => 'Tahapan Kalibrasi';
 
   @override
   String get alurSub =>
@@ -3991,7 +3991,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String lkKonfirmasiGagalTandai(String pesan) {
-    return 'Terkirim, tapi penandaan \"sudah dicek\" gagal: $pesan. Buka sesinya di Riwayat dan tekan \"Saya sudah cek angkanya\".';
+    return 'Terkirim, tapi penandaan \"sudah dicek\" gagal: $pesan. Buka sesinya di Riwayat dan tekan \"Sudah dicek\".';
   }
 
   @override

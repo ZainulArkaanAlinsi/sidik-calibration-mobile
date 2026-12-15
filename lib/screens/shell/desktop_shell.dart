@@ -254,65 +254,71 @@ class _DesktopShellState extends ConsumerState<DesktopShell> {
       label: l10n.drafTitle,
       bangun: DrafScreen.new,
     );
+    // Menu ringkas untuk admin/master-data (keputusan pemilik 12 Des 2026):
+    // tanpa Operasional, Penugasan, Dokumen, dan Data Organisasi. Super admin
+    // tetap penuh. Ini PENYARINGAN TAMPILAN saja; izin tetap di server.
+    final menuRingkas = peran == UserRole.admin;
     final kerjaHarian = switch (peran) {
       // Semua menu admin + teknisi (Draf) — K-49-14.
       UserRole.superAdmin => [penugasan, pelacakan, draf, jadwal],
-      UserRole.admin => [penugasan, pelacakan, draf, jadwal],
+      UserRole.admin => [pelacakan, draf, jadwal],
       _ => [pelacakan],
     };
 
     return [
-      _Seksi(
-        judul: l10n.panelSeksiOperasional,
-        menu: [
-          _Menu(
-            id: _Menu.ringkasan,
-            ikon: Icons.space_dashboard_outlined,
-            label: l10n.panelRingkasan,
-            bangun: RingkasanScreen.new,
-          ),
-          _Menu(
-            id: 'alur',
-            ikon: Icons.account_tree_outlined,
-            label: l10n.alurTitle,
-            bangun: AlurKerjaScreen.new,
-          ),
-          if (bolehSetujui)
+      if (!menuRingkas)
+        _Seksi(
+          judul: l10n.panelSeksiOperasional,
+          menu: [
             _Menu(
-              id: 'antrean',
-              ikon: Icons.inbox_outlined,
-              label: l10n.antreanTitle,
-              angka: ringkas?.menungguApproval,
-              bangun: AntreanApprovalScreen.new,
+              id: _Menu.ringkasan,
+              ikon: Icons.space_dashboard_outlined,
+              label: l10n.panelRingkasan,
+              bangun: RingkasanScreen.new,
             ),
-          _Menu(
-            id: 'alat',
-            ikon: Icons.straighten_outlined,
-            label: l10n.navEquipment,
-            angka: ringkas?.totalAlat,
-            bangun: EquipmentListScreen.new,
-          ),
-        ],
-      ),
+            _Menu(
+              id: 'alur',
+              ikon: Icons.account_tree_outlined,
+              label: l10n.alurTitle,
+              bangun: AlurKerjaScreen.new,
+            ),
+            if (bolehSetujui)
+              _Menu(
+                id: 'antrean',
+                ikon: Icons.inbox_outlined,
+                label: l10n.antreanTitle,
+                angka: ringkas?.menungguApproval,
+                bangun: AntreanApprovalScreen.new,
+              ),
+            _Menu(
+              id: 'alat',
+              ikon: Icons.straighten_outlined,
+              label: l10n.navEquipment,
+              angka: ringkas?.totalAlat,
+              bangun: EquipmentListScreen.new,
+            ),
+          ],
+        ),
       _Seksi(judul: l10n.menuKerjaHarian, menu: kerjaHarian),
-      _Seksi(
-        judul: l10n.panelSeksiDokumen,
-        menu: [
-          _Menu(
-            id: 'riwayat',
-            ikon: Icons.history_outlined,
-            label: l10n.navHistory,
-            angka: ringkas?.totalSertifikat,
-            bangun: HistoryScreen.new,
-          ),
-          _Menu(
-            id: 'arsip',
-            ikon: Icons.folder_copy_outlined,
-            label: l10n.profArsip,
-            bangun: ArsipScreen.new,
-          ),
-        ],
-      ),
+      if (!menuRingkas)
+        _Seksi(
+          judul: l10n.panelSeksiDokumen,
+          menu: [
+            _Menu(
+              id: 'riwayat',
+              ikon: Icons.history_outlined,
+              label: l10n.navHistory,
+              angka: ringkas?.totalSertifikat,
+              bangun: HistoryScreen.new,
+            ),
+            _Menu(
+              id: 'arsip',
+              ikon: Icons.folder_copy_outlined,
+              label: l10n.profArsip,
+              bangun: ArsipScreen.new,
+            ),
+          ],
+        ),
       if (bolehPelanggan ||
           bolehStandar ||
           bolehRumus ||
@@ -404,7 +410,7 @@ class _DesktopShellState extends ConsumerState<DesktopShell> {
                 label: l10n.importTitle,
                 bangun: ImportExcelScreen.new,
               ),
-            if (bolehOrganisasi)
+            if (bolehOrganisasi && !menuRingkas)
               _Menu(
                 id: 'organisasi',
                 ikon: Icons.apartment_outlined,
