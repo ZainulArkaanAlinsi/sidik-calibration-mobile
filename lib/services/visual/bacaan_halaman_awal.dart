@@ -58,3 +58,21 @@ void tandaiAwanDicoba(Uint8List jpeg) => _awanDicoba[jpeg] = true;
 
 bool awanSudahDicoba(Uint8List? jpeg) =>
     jpeg != null && (_awanDicoba[jpeg] ?? false);
+
+/// Penanda "foto ini SUDAH menggeser lembar ke jenis lain" dan "foto ini SUDAH
+/// memakai satu-satunya panggilan ulang pembaca awan": pindah lembar otomatis
+/// paling banyak sekali dan memanggil awan ulang paling banyak sekali per foto
+/// (kuota Gemini terbatas, dan tanpa ini jawaban yang plin-plan bisa
+/// memindahkan lembar bolak-balik). Foto ulang = byte baru = penanda baru.
+final _sudahPindah = Expando<bool>('sudahPindahLembar');
+final _sudahPanggilUlang = Expando<bool>('sudahPanggilUlangAwan');
+
+void tandaiSudahPindah(Uint8List jpeg) => _sudahPindah[jpeg] = true;
+
+bool fotoSudahPindah(Uint8List? jpeg) =>
+    jpeg != null && (_sudahPindah[jpeg] ?? false);
+
+void tandaiSudahPanggilUlang(Uint8List jpeg) => _sudahPanggilUlang[jpeg] = true;
+
+bool fotoSudahPanggilUlang(Uint8List? jpeg) =>
+    jpeg != null && (_sudahPanggilUlang[jpeg] ?? false);

@@ -21,7 +21,11 @@ import '../../services/foto_untuk_ocr.dart';
 import '../../services/jalankan_pindai.dart' show GagalPindai;
 import '../../services/modul_pembaca_teks.dart';
 import '../../services/jalankan_pindai_asli.dart';
-import '../../services/jenis_lembar.dart' show namaPendekJudul;
+import '../../services/jenis_lembar.dart' show FormulirDikenal, namaPendekJudul;
+import '../../services/identitas_kertas.dart' show IdentitasKertas;
+import '../../core/theme/beku_lembar_kerja.dart';
+import '../pindai/dari_foto_lembar.dart';
+import 'lembar_kerja_screen.dart';
 import '../../services/ocr_angka/aturan_format_sel.dart' show AturanFormatSel;
 import '../../services/pembaca_halaman.dart'
     show PembacaHalaman, sapuBerkasPindaiLama;
@@ -97,6 +101,7 @@ Future<int> pindaiFormulirAsli({
   JalankanPindaiAsli? mesin,
   Uint8List? bitaAwal,
   bool tanpaDialogFotoUlang = false,
+  BangunLembarPindahan? bangunLembar,
 }) async {
   var awal = bitaAwal;
   while (true) {
@@ -110,6 +115,7 @@ Future<int> pindaiFormulirAsli({
       template: template,
       mesin: mesin,
       bitaAwal: dipakai,
+      bangunLembar: bangunLembar,
       mintaFotoUlang: (u) => usul = u,
     );
 
@@ -187,6 +193,7 @@ Future<int> _pindaiSekali({
   required void Function(_UsulFotoUlang usul) mintaFotoUlang,
   JalankanPindaiAsli? mesin,
   Uint8List? bitaAwal,
+  BangunLembarPindahan? bangunLembar,
 }) async {
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
@@ -263,6 +270,7 @@ Future<int> _pindaiSekali({
         template: template,
         mintaFotoUlang: mintaFotoUlang,
         mesin: mesin,
+        bangunLembar: bangunLembar,
       );
     }
   }
@@ -289,11 +297,25 @@ Future<int> _pindaiSekali({
       isian: isian,
     );
     if (!context.mounted || isian.sudahDibuang) return 0;
-    // Foto lembar jenis LAIN dari yang terbuka (resolver server): jangan
-    // isi apa pun dan jangan error; beri tahu jenisnya. Lembar tidak diganti
-    // diam-diam supaya isian yang sudah ada tidak hilang.
+    // Foto lembar jenis LAIN dari yang terbuka (resolver server). Jenis yang
+    // dikenali app: lembar pindah otomatis ke jenis itu dan terisi dari foto
+    // yang sama (keputusan pemilik 15 Des 2026: sistem yang sudah paham tidak
+    // menyuruh teknisi memilih ulang). Isian yang sudah diketik di lembar ini
+    // tidak hilang: salinan HP layar ini ditulis saat layar ditutup (Draf).
+    // Kode tak dikenal / tak boleh dipindai / panggilan ulang gagal: pesan
+    // singkat seperti dulu, tanpa mengisi apa pun.
     final lain = dariAwan.lembarLain;
     if (lain != null) {
+      final pindah = await pindahOtomatisKeJenisLain(
+        context: context,
+        ref: ref,
+        isian: isian,
+        bita: bita,
+        kode: lain,
+        bangunLembar: bangunLembar,
+      );
+      if (pindah) return 0;
+      if (!context.mounted || isian.sudahDibuang) return 0;
       kabar(l10n.lkAsliFormulirLain(lain));
 
       return 0;
@@ -902,3 +924,132 @@ String pesanGagalAsli(AppLocalizations l10n, PindaiAsliGagal e) =>
         _ => l10n.lkAsliGagalUmum,
       },
     };
+
+/// Pembangun layar lembar untuk jenis hasil pindah otomatis. Bawaan
+/// [_lembarPindahan] (`LembarKerjaScreen` dibungkus `BekuLembarKerja`); tes
+/// menyuntikkan widget ringan.
+typedef BangunLembarPindahan =
+    Widget Function(
+      BuildContext context,
+      FormulirDikenal formulir,
+      DariFotoLembar dariFoto,
+    );
+
+Widget _lembarPindahan(
+  BuildContext context,
+  FormulirDikenal formulir,
+  DariFotoLembar dariFoto,
+) => BekuLembarKerja(
+  child: LembarKerjaScreen(
+    profil: formulir.templateId,
+    judulTambahan: namaPendekJudul(formulir.judul),
+    dariFoto: dariFoto,
+  ),
+);
+
+/// Jenis [kode] (`data.kode_profil_terdeteksi`) di antara [dikenal], atau
+/// `null` bila kodenya kosong, tidak dikenal app, atau jenisnya belum boleh
+/// dipindai ([boleh]). Id harus sama persis dengan `templateId` (yang sama
+/// dengan `kode_profil` yang dikirim ke server).
+FormulirDikenal? cariFormulirPindahan(
+  Iterable<FormulirDikenal> dikenal,
+  String? kode, {
+  required bool Function(String templateId) boleh,
+}) {
+  final k = kode?.trim();
+  if (k == null || k.isEmpty) return null;
+  for (final d in dikenal) {
+    if (d.templateId == k && boleh(k)) return d;
+  }
+
+  return null;
+}
+
+/// Jawaban pembaca awan [b] sudah membawa peta semantik untuk profil [kode]?
+/// Bila belum (server memetakan ke profil yang DIMINTA, bukan yang terdeteksi),
+/// isi lembar jenis [kode] butuh satu panggilan ulang dengan `kode_profil`
+/// itu.
+bool perluPanggilUlangUntukProfil(BacaanLembarAwan? b, String kode) =>
+    b?.semantik?.profil != kode;
+
+/// Pindah otomatis ke lembar jenis [kode] membawa foto [bita] yang sama.
+/// `true` = route lembar baru sudah menggantikan layar ini (pemanggil tidak
+/// boleh menyentuh [isian]/layar lagi). `false` = tidak pindah, tidak ada yang
+/// diubah (pemanggil menampilkan pesan).
+///
+/// Batas: sekali pindah dan sekali panggilan ulang awan per foto
+/// ([fotoSudahPindah], [fotoSudahPanggilUlang]). Panggilan ulang hanya bila
+/// jawaban pertama belum memetakan ke profil [kode]; gagal = tidak pindah.
+Future<bool> pindahOtomatisKeJenisLain({
+  required BuildContext context,
+  required WidgetRef ref,
+  required LembarKerjaState isian,
+  required Uint8List bita,
+  required String kode,
+  BangunLembarPindahan? bangunLembar,
+}) async {
+  if (fotoSudahPindah(bita)) return false;
+
+  final KesiapanPindaiLembar kesiapan;
+  try {
+    kesiapan = await ref.read(kesiapanPindaiLembarProvider.future);
+  } catch (e, st) {
+    catatGalatPindai('asli-pindah-daftar', e, st);
+
+    return false;
+  }
+  if (!context.mounted || isian.sudahDibuang) return false;
+  final formulir = cariFormulirPindahan(
+    kesiapan.dikenal,
+    kode,
+    boleh: kesiapan.bolehDipindai,
+  );
+  if (formulir == null) return false;
+
+  var awan = ambilBacaanAwan(bita);
+  if (perluPanggilUlangUntukProfil(awan, kode)) {
+    if (fotoSudahPanggilUlang(bita) || !ref.read(pembacaAwanAktifProvider)) {
+      return false;
+    }
+    tandaiSudahPanggilUlang(bita);
+    final l10n = AppLocalizations.of(context);
+    final navigator = Navigator.of(context);
+    _tampilkanProgres(context, l10n);
+    BacaanLembarAwan? baru;
+    try {
+      final r = await ref.read(bacaLembarAwanProvider)(
+        bita,
+        petunjukAlat: namaPendekJudul(formulir.judul),
+        kodeProfil: kode,
+      );
+      baru = r.bacaan;
+    } catch (e, st) {
+      catatGalatPindai('asli-pindah-awan', e, st);
+    } finally {
+      if (navigator.mounted) navigator.pop(); // tutup dialog progres
+    }
+    if (baru == null) return false;
+    tempelBacaanAwan(bita, baru);
+    awan = baru;
+  }
+
+  // Respons terlambat: layar sudah ditutup/dibuang selama menunggu.
+  if (!context.mounted || isian.sudahDibuang) return false;
+
+  tandaiSudahPindah(bita);
+  final dariFoto = DariFotoLembar(
+    jpeg: bita,
+    jenis: namaPendekJudul(formulir.judul),
+    otomatis: true,
+    identitas: awan == null ? IdentitasKertas.kosong : identitasDariAwan(awan),
+    // Pindah lagi dari lembar baru tidak ditawarkan: batasnya sekali per foto.
+    gantiJenis: (_) async => null,
+  );
+  final route = MaterialPageRoute<void>(
+    builder: (ctx) =>
+        (bangunLembar ?? _lembarPindahan)(ctx, formulir, dariFoto),
+  );
+  unawaited(Navigator.of(context).pushReplacement<void, void>(route));
+
+  return true;
+}
