@@ -569,11 +569,12 @@ void main() {
         final a = dari(nominal: 0)!;
 
         expect(a.nolBulat, isFalse);
-        expect(a.lolos('0'), isFalse);
+        // Pemilik 15 Des 2026: "0" polos diterima tanpa tanda di sel apa pun.
+        expect(a.lolos('0'), isTrue);
         expect(a.lolos('0.0000'), isTrue, reason: 'aturan desimal biasa tetap');
-        expect(dari(nominal: 0, bolehBulat: false)!.lolos('0'), isFalse);
-        expect(dari(nominal: 1.5)!.lolos('0'), isFalse);
-        expect(dari()!.lolos('0'), isFalse);
+        expect(dari(nominal: 0, bolehBulat: false)!.lolos('0'), isTrue);
+        expect(dari(nominal: 1.5)!.lolos('0'), isTrue);
+        expect(dari()!.lolos('0'), isTrue);
       },
     );
 
@@ -608,7 +609,7 @@ void main() {
         reason: 'server belum mengirim',
       );
       expect(AturanFormatSel.dari(json(true))!.lolos('0'), isTrue);
-      expect(AturanFormatSel.dari(json(null, ada: false))!.lolos('0'), isFalse);
+      expect(AturanFormatSel.dari(json(null, ada: false))!.lolos('0'), isTrue);
     });
 
     test('templat tanpa desimal: tetap null (mesin tidak dipakai)', () {

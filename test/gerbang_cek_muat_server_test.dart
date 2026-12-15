@@ -80,7 +80,7 @@ void main() {
             'input_source': meta == null ? 'manual' : 'ocr',
             'is_verified': meta == null,
             'ocr_raw_text': meta?['raw_text'],
-            'ocr_confidence': meta?['confidence'],
+            'ocr_confidence': meta?['confidence'] ?? 0.4,
           }),
         );
       }
@@ -98,7 +98,7 @@ void main() {
           repeatNo: 1,
           fieldId: 'pembacaan',
           teks: v,
-          keyakinan: 0.99,
+          keyakinan: 0.4,
         ),
     ], tabel: tabelSesudah(s));
 
@@ -173,6 +173,7 @@ void main() {
             'input_source': 'ocr',
             'is_verified': true, // sudah dikonfirmasi teknisi sebelumnya
             'ocr_raw_text': '7.02',
+            'ocr_confidence': 0.4,
           }),
         ]);
 
@@ -195,6 +196,7 @@ void main() {
           'input_source': 'ocr',
           'is_verified': false,
           'ocr_raw_text': '7.02',
+          'ocr_confidence': 0.4,
         }),
       ]);
 
@@ -267,7 +269,7 @@ void main() {
                 repeatNo: t.pengulangan.first,
                 fieldId: k.kode,
                 teks: teksUnik(),
-                keyakinan: 0.99,
+                keyakinan: 0.4,
               ),
       ]);
     }
@@ -319,6 +321,7 @@ void main() {
                 'input_source': meta == null ? 'manual' : 'ocr',
                 'is_verified': meta == null,
                 'ocr_raw_text': meta?['raw_text'],
+                'ocr_confidence': meta?['confidence'] ?? 0.4,
               }),
             );
           }
@@ -363,6 +366,7 @@ void main() {
           'input_source': kamera ? 'ocr' : 'manual',
           'is_verified': !kamera,
           'ocr_raw_text': kamera ? '${100 + ke / 10}' : null,
+          'ocr_confidence': kamera ? 0.4 : null,
         };
 
         final rows = [
@@ -451,6 +455,7 @@ void main() {
                   'input_source': 'ocr',
                   'is_verified': false,
                   'ocr_raw_text': isi,
+                  'ocr_confidence': 0.4,
                 }),
               );
             }

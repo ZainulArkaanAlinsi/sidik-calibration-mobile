@@ -232,4 +232,4 @@ double? _angka(String teks) {
   return double.parse(t.replaceAll(',', '.'));
 }
 
-final _polaAngka = RegExp(r'^\d+([.,]\d+)?$');
+final _polaAngka = RegExp(r'^-?\d+([.,]\d+)?$');

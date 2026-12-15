@@ -168,7 +168,7 @@ void main() {
               repeatNo: r,
               fieldId: k.kode,
               teks: teksUnik(),
-              keyakinan: 0.99,
+              keyakinan: 0.4,
             ));
           }
         }
@@ -194,7 +194,7 @@ void main() {
               repeatNo: r,
               fieldId: k.kode,
               teks: teksUnik(),
-              keyakinan: 0.99,
+              keyakinan: 0.4,
             );
             s.terapkanHasilFotoTabel([sel], tabel: t);
           }
@@ -330,7 +330,7 @@ void main() {
             repeatNo: t.pengulangan.first,
             fieldId: t.kolom.first.kode,
             teks: teksUnik(),
-            keyakinan: 0.99,
+            keyakinan: 0.4,
           );
           masuk += s.terapkanHasilFotoTabel([sel], tabel: t);
         }
@@ -388,7 +388,7 @@ void main() {
             repeatNo: w,
             fieldId: 'pembacaan',
             teks: teksUnik(),
-            keyakinan: 0.99,
+            keyakinan: 0.4,
           ));
         }
       }
@@ -415,7 +415,7 @@ void main() {
       final n = sp.terapkanHasilFotoPosisi([
         for (var b = 1; b <= baris; b++)
           for (final r in g.bentuk.pengulangan)
-            (barisKe: b, repeatNo: r, teks: teksUnik(), keyakinan: 0.99),
+            (barisKe: b, repeatNo: r, teks: teksUnik(), keyakinan: 0.4),
       ]);
 
       expect(n, greaterThan(0));

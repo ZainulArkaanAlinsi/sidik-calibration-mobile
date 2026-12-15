@@ -301,7 +301,7 @@ void main() {
     // Bacaan mesin yang BENTUKNYA salah untuk sel 2 desimal: minus di sel tanpa
     // minus, dua pemisah. Dikosongkan, bukan ditebak. (Jumlah digit/desimal
     // BUKAN bentuk salah sejak 15 Des 2026: lihat grup berikutnya.)
-    for (final salah in ['-4,01', '4,,01', '4.0.1']) {
+    for (final salah in ['4,,01', '4.0.1']) {
       testWidgets('bacaan "$salah" di sel 2 desimal: kotak tetap kosong', (
         tester,
       ) async {
@@ -324,12 +324,11 @@ void main() {
 
     // Keputusan pemilik 15 Des 2026: angka apa pun diterima apa adanya, berapa
     // pun jumlah digit bulat dan desimalnya; tidak dipotong, tidak dibulatkan.
-    // Nilai masuk lewat double (`_isiSel` di lembar_kerja_state.dart), jadi
-    // hanya nol belakang yang tak bermakna ("4,0" -> "4") yang dirapikan; tak
-    // ada digit bermakna yang hilang.
+    // Teks asli dipertahankan persis (nol belakang adalah data resolusi).
     const masuk = {
       '401': '401',
-      '4,0': '4',
+      '4,0': '4,0',
+      '-4,01': '-4,01',
       '4,011': '4,011',
       '4,123456': '4,123456',
       '123456789': '123456789',
@@ -427,8 +426,8 @@ void main() {
         );
         expect(
           isian.titik[7.00]!.kotak('sesudah_adjustment', 'pembacaan', 0).text,
-          '7,02',
-          reason: 'titik terbaca sah, lembar menampilkannya dengan koma',
+          '7.02',
+          reason: 'teks asli dipertahankan apa adanya (pemilik 15 Des 2026)',
         );
         expect(
           isian.titik[10.01]!.kotak('sesudah_adjustment', 'pembacaan', 0).text,

@@ -115,7 +115,7 @@ Future<int> pindaiFormulirAsli({
 
     final u = usul;
     if (u == null) return terisi;
-    if (!context.mounted) return 0;
+    if (!context.mounted || isian.sudahDibuang) return 0;
 
     // Lembar dari foto beranda: alasannya cukup satu pesan, dan "Foto ulang"
     // adalah tombol kecil yang sudah ada di lembar; tidak ada dialog dua tombol.
@@ -248,13 +248,13 @@ Future<int> _pindaiSekali({
 
     // Gerbang mutu: foto jelas buram/gelap/silau ditawari jepret ulang SEBELUM
     // panggilan awan (jatah terbatas). Foto baik lewat tanpa dialog.
-    if (!context.mounted) return 0;
+    if (!context.mounted || isian.sudahDibuang) return 0;
     final gerbang = await gerbangMutuFoto(
       context,
       bita,
       periksa: ref.read(pemeriksaMutuFotoProvider),
     );
-    if (!context.mounted) return 0;
+    if (!context.mounted || isian.sudahDibuang) return 0;
     if (gerbang.ulangi) {
       return _pindaiSekali(
         context: context,
@@ -280,7 +280,7 @@ Future<int> _pindaiSekali({
   var tabelTakCocok = false;
   if (mesinUji == null) {
     // Kamera (bila dibuka) baru saja kembali: pastikan layar masih ada.
-    if (!context.mounted) return 0;
+    if (!context.mounted || isian.sudahDibuang) return 0;
     final dariAwan = await _bacaDariAwan(
       context: context,
       ref: ref,
@@ -288,7 +288,7 @@ Future<int> _pindaiSekali({
       template: template,
       isian: isian,
     );
-    if (!context.mounted) return 0;
+    if (!context.mounted || isian.sudahDibuang) return 0;
     // Foto lembar jenis LAIN dari yang terbuka (resolver server): jangan
     // isi apa pun dan jangan error; beri tahu jenisnya. Lembar tidak diganti
     // diam-diam supaya isian yang sudah ada tidak hilang.
@@ -361,7 +361,7 @@ Future<int> _pindaiSekali({
     return 0;
   }
 
-  if (!context.mounted) return 0;
+  if (!context.mounted || isian.sudahDibuang) return 0;
 
   // Dialog progres: pekerjaan berat jalan di Isolate, layar tetap hidup.
   _tampilkanProgres(context, l10n);
@@ -446,7 +446,7 @@ Future<int> _pindaiSekali({
     return 0;
   }
 
-  if (!context.mounted) return 0;
+  if (!context.mounted || isian.sudahDibuang) return 0;
 
   return _terapkanHasil(
     context: context,

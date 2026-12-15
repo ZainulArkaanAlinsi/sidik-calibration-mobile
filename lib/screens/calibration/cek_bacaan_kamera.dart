@@ -221,10 +221,14 @@ bool samaNilaiCek(String a, String b) {
   return a.trim() == b.trim();
 }
 
-/// Bacaan [keyakinan] cukup tinggi untuk dianggap "yakin" (>= ambang hijau).
-/// `null` (pengenal tidak memberi skor) = TIDAK yakin: tanpa bukti, ragu.
+/// Bacaan [keyakinan] tidak diragukan pembacanya.
+///
+/// Keputusan pemilik 15 Des 2026: sel hanya ditandai ragu bila PEMBACA sendiri
+/// ragu (skor di bawah [AmbangKeyakinan.kuning]: tulisan tak terbaca, dicoret,
+/// bukan angka). Bentuk angka (digit, desimal, kelipatan resolusi) tidak pernah
+/// jadi alasan, dan skor yang tidak dilaporkan (`null`) bukan alasan ragu.
 bool selYakin(double? keyakinan) =>
-    keyakinan != null && keyakinan >= AmbangKeyakinan.bawaan.hijau;
+    keyakinan == null || keyakinan >= AmbangKeyakinan.bawaan.kuning;
 
 /// Satu sel bacaan kamera, dilihat dari luar state: bahan untuk panel
 /// gerbang, tautan lompat, dan payload.
@@ -297,7 +301,7 @@ class PemantauCek {
     this.keyakinan,
   });
 
-  /// Keyakinan bacaan mesin sel ini (`null` = tidak diketahui = ragu).
+  /// Keyakinan bacaan mesin sel ini (`null` = tidak dilaporkan, bukan ragu).
   final double? keyakinan;
 
   final TextEditingController controller;

@@ -157,6 +157,16 @@ import 'package:flutter_test/flutter_test.dart';
 /// Golden `test/beku/goldens/` TIDAK diperbarui. Berkas: `cek_bacaan_kamera`,
 /// `lembar_kerja_screen`, `lembar_kerja_state`, `lembar_kerja_grid`,
 /// `lembar_kerja_matriks`, `lembar_kerja_tabel`, `tanda_cek_sel`.
+/// ## Perubahan hash lewat buka-kunci: nol belakang koma & tanda ragu (15 Des 2026)
+///
+/// STATUS PERSETUJUAN: EKSPLISIT dari pemilik proyek, 15 Des 2026 (buka kunci
+/// disetujui pemilik 15 Des 2026: nol belakang koma & tanda ragu). Berkas:
+/// `lembar_kerja_state` (teks asli pindai dipertahankan, `pembacaan_teks`,
+/// gerbang hanya menahan sel ragu, konfirmasi otomatis sel jelas saat kirim,
+/// flag `sudahDibuang`), `cek_bacaan_kamera` (ragu hanya bila skor di bawah
+/// ambang kuning), `grid_sensor_state` (`pembacaan_teks`), `tanda_cek_sel`
+/// (panel menghitung sel ragu saja). Tampilan lembar tidak berubah; golden
+/// `test/beku/goldens/` lolos TANPA diperbarui.
 const Map<String, String> _hashBeku = {
   // ── Lembar kerja (`lib/screens/calibration/`), 17 berkas dari BEKU.md ────────
   // Hash tiga layar (lembar_kerja_screen, temperatur_indikator_gerbang_screen,
@@ -166,11 +176,11 @@ const Map<String, String> _hashBeku = {
   'lib/screens/calibration/lembar_kerja_screen.dart':
       '3825c5aaf22bb799a6e4e26637505ee01eb92892d149d83f3b182acaa32113b2',
   'lib/screens/calibration/lembar_kerja_state.dart':
-      '5748d0c3efb0c15a6b9d8911e9a67775ae91815b8e73a3e951b76ef28e8f9831',
+      '55d8cf560290f5f8a2f40b842c81f511dfcc6eadda8cdbfb5e48b684beb982b0',
   'lib/screens/calibration/kinerja_lembar.dart':
       '917349ab3dd082f607678d2d526f1c5010b474d1c90c3ca4ff674d9b91b8f2ce',
   'lib/screens/calibration/grid_sensor_state.dart':
-      '17492a17174b4fcf1130ae3cfcb5d75c29d0eefd958dfdb5a0ffaf5a998ec420',
+      'e5b8fa2ec8a55e0227f6f82a5e3de7ee05bf2c3052b073785464c09ca3c1a6f9',
   'lib/screens/calibration/titik_sesi_state.dart':
       '17194acb30b57128eec59895be69364decdee956035318715d659b15a5122e2b',
   'lib/screens/calibration/skema_dinamis_screen.dart':
@@ -203,11 +213,11 @@ const Map<String, String> _hashBeku = {
   // ditulis) dan menjadi bagian lembar kerja. Pemilik meminta ikut dibekukan.
   // BEKU.md belum menyebutnya — perbarui daftarnya di sana bila disetujui.
   'lib/screens/calibration/cek_bacaan_kamera.dart':
-      '5f4adfc4a27cec90646dfd640b612d8ab12988fdeb216becc0b657bf60d1335a',
+      '7f3e90510dfcfb62227ed5b29cdfc9ca8e34c057c90fe6065474567ab15f2b3b',
   'lib/screens/calibration/verifikasi_sel_dicek.dart':
       '4b92db572667245394d3d964d20d8ca4395e126216d0e4f883cb87e8d085681d',
   'lib/screens/calibration/widgets/tanda_cek_sel.dart':
-      'ba4d9171aadf1190aab18f67539c00f4f6ae942335a047305aa318a006421acc',
+      '7c7573de8c0eeda6ea0065559280ff94d291d102366bbfc5938a7b33deff1801',
 
   // ── Lainnya (keputusan pemilik sebelumnya) ───────────────────────────────────
   // Cermin sheet PERHITUNGAN Master Olah Data.

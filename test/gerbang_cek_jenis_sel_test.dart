@@ -59,7 +59,7 @@ void main() {
         repeatNo: waktu,
         fieldId: 'pembacaan',
         teks: teks,
-        keyakinan: 0.97,
+        keyakinan: 0.4,
       );
     }
 
@@ -153,9 +153,9 @@ void main() {
       final s = state();
       final sp = s.grid!.setPoint.first;
       final terisi = sp.terapkanHasilFotoPosisi([
-        (barisKe: 1, repeatNo: 1, teks: '100,2', keyakinan: 0.95),
-        (barisKe: 1, repeatNo: 2, teks: '100,4', keyakinan: 0.95),
-        (barisKe: 3, repeatNo: 1, teks: '99,9', keyakinan: 0.95),
+        (barisKe: 1, repeatNo: 1, teks: '100,2', keyakinan: 0.4),
+        (barisKe: 1, repeatNo: 2, teks: '100,4', keyakinan: 0.4),
+        (barisKe: 3, repeatNo: 1, teks: '99,9', keyakinan: 0.4),
       ]);
       expect(terisi, 3, reason: 'prasyarat: dua termokopel + indikator');
 

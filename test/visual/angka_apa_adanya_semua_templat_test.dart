@@ -156,8 +156,6 @@ void main() {
         for (final neg in [false, true]) {
           final f = AturanFormatSel(desimal: d, bolehNegatif: neg, luas: true);
           for (final t in _nilai) {
-            // Minus mengikuti `izinkan_minus` server (aturan fisik sel).
-            if (t.startsWith('-') && !neg) continue;
             expect(f.lolos(t), isTrue, reason: 'desimal=$d minus=$neg "$t"');
           }
         }
@@ -212,7 +210,7 @@ void main() {
   // `cek_bacaan_kamera.dart`, `grid_sensor_state.dart`, `tanda_cek_sel.dart`.
   // Perbaikannya sudah siap sebagai patch; tes ini hidup begitu pemilik
   // menyetujui buka-kunci.
-  const butuhBukaKunci = 'menunggu persetujuan buka-kunci berkas beku';
+  const String? butuhBukaKunci = null;
   group('state lembar (Conductivity, tabel datar)', skip: butuhBukaKunci, () {
     List<
       ({
@@ -261,6 +259,33 @@ void main() {
       final s = _tekanan();
       s.terapkanHasilFotoAsli(foto(_idTabel, 0.4));
       expect(s.daftarSelCek().where((c) => c.ragu), isNotEmpty);
+    });
+
+    test(
+      'gerbang: sel jelas tidak menahan, ragu menahan, kirim konfirmasi jelas',
+      () {
+        final s = _tekanan();
+        s.terapkanHasilFotoAsli(foto(_idTabel, 0.99));
+        expect(s.jumlahPerluCek, 0);
+        expect(s.selCekBerikutnya(), isNull);
+        s.toSubmission(draft: false);
+        final cek = s.ringkasanCekBacaan()!;
+        expect(cek['perlu_cek'], isEmpty);
+        expect(cek['sudah_dicek_massal'], isNotEmpty);
+
+        final r = _tekanan();
+        r.terapkanHasilFotoAsli(foto(_idTabel, 0.4));
+        expect(r.jumlahPerluCek, greaterThan(0));
+        r.toSubmission(draft: false);
+        expect(r.jumlahPerluCek, greaterThan(0), reason: 'ragu tak disentuh');
+      },
+    );
+
+    test('lembar dibuang: flag sudahDibuang menyala', () {
+      final s = _tekanan();
+      expect(s.sudahDibuang, isFalse);
+      s.dispose();
+      expect(s.sudahDibuang, isTrue);
     });
 
     test('ketik: teks asli ke payload, tanpa tanda kamera', () {

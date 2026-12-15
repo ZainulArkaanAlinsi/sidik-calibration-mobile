@@ -174,7 +174,7 @@ void main() {
           repeatNo: t.pengulangan.first,
           fieldId: t.kolom.first.kode,
           teks: '${1 + n++}',
-          keyakinan: 0.99,
+          keyakinan: 0.4,
         ));
       }
     }
