@@ -11908,7 +11908,7 @@ abstract class AppLocalizations {
   /// No description provided for @lkAsliTakAdaSel.
   ///
   /// In en, this message translates to:
-  /// **'No numbers could be taken from this photo.'**
+  /// **'No sheet data could be read.'**
   String get lkAsliTakAdaSel;
 
   /// No description provided for @lkAsliTabelTakCocok.

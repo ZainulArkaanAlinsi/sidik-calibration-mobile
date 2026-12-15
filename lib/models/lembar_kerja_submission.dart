@@ -64,6 +64,7 @@ class TitikLembarKerja {
     this.satuan,
   }) : pembacaan = List<double?>.filled(jumlahPengulangan, null),
        suhu = List<double?>.filled(jumlahPengulangan, null),
+       pembacaanTeks = List<String?>.filled(jumlahPengulangan, null),
        pembacaanSebelum = List<double?>.filled(jumlahPengulangan, null),
        suhuSebelum = List<double?>.filled(jumlahPengulangan, null),
        ocr = List<BacaanMesin?>.filled(jumlahPengulangan, null);
@@ -80,6 +81,11 @@ class TitikLembarKerja {
   /// After adjustment — ini yang dihitung backend.
   final List<double?> pembacaan;
   final List<double?> suhu;
+
+  /// Teks APA ADANYA tiap pembacaan After (`25,50`), sejajar [pembacaan].
+  /// Nol di belakang koma adalah data (resolusi alat) dan `double` membuangnya;
+  /// angka hanya untuk hitung. Field additive: server lama mengabaikannya.
+  final List<String?> pembacaanTeks;
 
   /// Before adjustment (as-found) — dokumentasi kondisi alat, nggak ikut GUM.
   final List<double?> pembacaanSebelum;
@@ -126,6 +132,7 @@ class TitikLembarKerja {
     // Empat list ini SELALU dikirim penuh sepanjang jumlah pengulangan,
     // termasuk null-nya. Lihat docblock kelas.
     'pembacaan': pembacaan,
+    if (pembacaanTeks.any((t) => t != null)) 'pembacaan_teks': pembacaanTeks,
     'suhu': suhu,
     'pembacaan_sebelum': pembacaanSebelum,
     'suhu_sebelum': suhuSebelum,
@@ -135,8 +142,7 @@ class TitikLembarKerja {
     // yang ikut terkirim cuma nambah beban tanpa mengubah apa pun — sementara
     // deret yang ADA isinya harus utuh sepanjang `pembacaan` supaya indeksnya
     // tetap sejajar.
-    if (ocr.any((b) => b != null))
-      'ocr': [for (final b in ocr) b?.toJson()],
+    if (ocr.any((b) => b != null)) 'ocr': [for (final b in ocr) b?.toJson()],
     // Ditaruh SESUDAH empat deret di atas, dan itu bukan kosmetik: kunci
     // bernama menang di server kalau namanya bentrok, jadi urutan di sini
     // nggak menentukan apa-apa — tapi kotak tambahan yang kebetulan bernama
@@ -462,8 +468,7 @@ class LembarKerjaSubmission {
     // dikirim" nggak boleh berarti "kosongkan". Lembar Gelas bisa disimpan
     // bertahap — uji titik es diisi belakangan — dan `[]` yang terkirim tiap
     // simpan bakal menghapus tiga angka yang sudah diisi sebelumnya.
-    if (titikEs.any((n) => n != null))
-      'titik_es': titikEs,
+    if (titikEs.any((n) => n != null)) 'titik_es': titikEs,
     'catatan_teknisi': catatanTeknisi?.trim(),
     'alat_model': alatModel?.trim(),
     'alat_serial_number': alatSerialNumber?.trim(),

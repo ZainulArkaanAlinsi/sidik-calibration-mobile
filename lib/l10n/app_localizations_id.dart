@@ -6764,8 +6764,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get lkAsliTakAdaSel =>
-      'Tidak ada angka yang bisa dimasukkan dari foto ini.';
+  String get lkAsliTakAdaSel => 'Tidak ada data lembar yang terbaca.';
 
   @override
   String get lkAsliTabelTakCocok =>

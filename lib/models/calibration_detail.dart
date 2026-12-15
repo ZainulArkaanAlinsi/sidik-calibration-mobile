@@ -98,6 +98,7 @@ class RawMeasurement {
     this.standardId,
     required this.pembacaanKe,
     required this.pembacaan,
+    this.pembacaanTeks,
     required this.inputSource,
     required this.isVerified,
     this.tahap = TahapPembacaan.sesudahAdjustment,
@@ -126,6 +127,10 @@ class RawMeasurement {
 
   final int pembacaanKe;
   final double pembacaan;
+
+  /// Teks apa adanya yang diketik/dibaca (`25,50`); `null` = server lama atau
+  /// baris tanpa teks. Dipakai menampilkan ulang tanpa kehilangan nol belakang.
+  final String? pembacaanTeks;
 
   /// Default `sesudah_adjustment` — alat non-pH cuma punya satu tahap, dan
   /// backend nandain barisnya sebagai tahap yang disertifikasi.
@@ -232,6 +237,11 @@ class RawMeasurement {
       standardId: (json['standard_id'] as num?)?.toInt(),
       pembacaanKe: (json['pembacaan_ke'] as num).toInt(),
       pembacaan: (json['pembacaan'] as num).toDouble(),
+      pembacaanTeks:
+          json['pembacaan_teks'] is String &&
+              (json['pembacaan_teks'] as String).trim().isNotEmpty
+          ? (json['pembacaan_teks'] as String).trim()
+          : null,
       tahap: TahapPembacaan.fromJson(json['tahap'] as String?),
       suhu: (json['suhu'] as num?)?.toDouble(),
       // Koordinat grid Enclosure. Absen di respons versi lama — dan absen itu
