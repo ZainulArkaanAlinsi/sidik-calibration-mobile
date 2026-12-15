@@ -6842,7 +6842,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get lkAsliTakAdaSel => 'No numbers could be taken from this photo.';
+  String get lkAsliTakAdaSel => 'No sheet data could be read.';
 
   @override
   String get lkAsliTabelTakCocok =>

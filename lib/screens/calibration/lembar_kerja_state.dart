@@ -519,6 +519,13 @@ class TitikState {
     }
 
     salin(_kolom(kunciUtama, 'pembacaan'), titik.pembacaan);
+    for (var i = 0; i < titik.pembacaanTeks.length; i++) {
+      final t = kotak(kunciUtama, 'pembacaan', i).text.trim();
+      // Hanya teks yang benar-benar terbaca sebagai angka ikut dikirim.
+      if (titik.pembacaan[i] != null && t.isNotEmpty) {
+        titik.pembacaanTeks[i] = t;
+      }
+    }
     salin(_kolom(kunciUtama, 'suhu'), titik.suhu);
     salin(_kolom('sebelum_adjustment', 'pembacaan'), titik.pembacaanSebelum);
     salin(_kolom('sebelum_adjustment', 'suhu'), titik.suhuSebelum);
@@ -3371,7 +3378,7 @@ class LembarKerjaState {
       final kotakPembacaan = tujuan.kotak(tahap, 'pembacaan', index);
 
       if (kotakPembacaan.text.trim().isEmpty) {
-        kotakPembacaan.text = formatAngka(m.pembacaan);
+        kotakPembacaan.text = _teksPembacaan(m);
 
         // Hasil kamera yang belum dicek tetap "perlu dicek" sesudah dimuat dari
         // server — di HP yang sama pun: Simpan draf online menghapus salinan HP,
@@ -3491,7 +3498,7 @@ class LembarKerjaState {
 
       final kotak = ts.kotak(t.kunciTabel, t.kolom.first.kode, index);
       if (kotak.text.trim().isEmpty) {
-        kotak.text = formatAngka(m.pembacaan);
+        kotak.text = _teksPembacaan(m);
         _pulihkanTandaKamera(
           m,
           ts,
@@ -3739,6 +3746,18 @@ class LembarKerjaState {
     }
 
     return true;
+  }
+
+  /// Teks kotak untuk pembacaan [m] dari server: teks asli (`25,50`) bila ada
+  /// dan nilainya sama dengan angka tersimpan, selain itu angka dirapikan.
+  static String _teksPembacaan(RawMeasurement m) {
+    final t = m.pembacaanTeks;
+    if (t != null) {
+      final n = parseAngka(t);
+      if (n != null && (n - m.pembacaan).abs() < 1e-9) return t;
+    }
+
+    return formatAngka(m.pembacaan);
   }
 
   /// Pulihkan tanda "perlu dicek" sebuah sel TABEL dari baris server
@@ -4278,6 +4297,11 @@ class LembarKerjaState {
   String? alasanKoreksi;
 
   LembarKerjaSubmission toSubmission({required bool draft}) {
+    // Kirim final: sel hasil kamera yang terbaca jelas dikonfirmasi otomatis
+    // (jejak audit massal) supaya server (`is_verified`) dan gerbang sejalan.
+    // Sel ragu tidak pernah disentuh.
+    if (!draft) konfirmasiSemuaBenar((_) => true);
+
     // Kolom yang syarat tampilnya nggak kepenuhan dikosongin DI SINI juga,
     // bukan cuma waktu dropdown-nya diubah: draft yang dipulihkan bisa bawa
     // `room_id` dari sebelum aturan ini ada, dan teknisi yang cuma ngelanjutin
@@ -4723,6 +4747,7 @@ class LembarKerjaState {
         tujuan.index,
         nilai,
         true,
+        teksAsli: s.teks,
         bacaanMesin: BacaanMesin(teksMentah: s.teks, keyakinan: s.keyakinan),
       );
     }
@@ -4822,7 +4847,8 @@ class LembarKerjaState {
       if (kotak == null || nilai == null) continue;
       if (kotak.text.trim().isNotEmpty) continue;
 
-      kotak.text = formatAngka(nilai);
+      // Teks asli, bukan angka: nol belakang koma tetap ada.
+      kotak.text = e.value.trim();
       isianDariFoto.add(e.key);
       cekIsian.tandai(e.key, kotak.text);
       terisi++;
@@ -4975,6 +5001,7 @@ class LembarKerjaState {
         index,
         nilai,
         true,
+        teksAsli: s.teks,
         // Teks APA ADANYA, bukan `nilai` yang sudah jadi angka: yang mau diukur
         // nanti persis apa yang dilihat pengenalnya, termasuk waktu dia salah.
         bacaanMesin: BacaanMesin(teksMentah: s.teks, keyakinan: s.keyakinan),
@@ -5131,6 +5158,7 @@ class LembarKerjaState {
     double? nilai,
     bool perluDicek, {
     BacaanMesin? bacaanMesin,
+    String? teksAsli,
   }) {
     // Titik sesi NONAKTIF: pembacaannya dibekukan server. Foto/OCR tidak
     // boleh mengisi kotak kosongnya — satu-satunya pintu semua jalur foto.
@@ -5145,7 +5173,12 @@ class LembarKerjaState {
     final desimal = kolom == 'pembacaan'
         ? state.desimal ?? desimalDariResolusi(alat?.resolusi)
         : null;
-    final baru = GabungTabel.nilaiBaru(kotak.text, nilai, desimal: desimal);
+    // Teks asli (`25,50`) menang atas angka: nol di belakang koma ADALAH data
+    // (resolusi alat), dan `double` membuangnya. Angka hanya untuk validasi.
+    final asli = teksAsli?.trim();
+    final baru = asli != null && asli.isNotEmpty
+        ? GabungTabel.nilaiBaruTeks(kotak.text, asli)
+        : GabungTabel.nilaiBaru(kotak.text, nilai, desimal: desimal);
     if (baru == null) return 0;
 
     kotak.text = baru;
@@ -5525,8 +5558,13 @@ class LembarKerjaState {
 
   /// Berapa sel hasil kamera yang BELUM dicek teknisi. Selama > 0, "Kirim
   /// final" ditahan (draf tetap boleh disimpan).
-  int get jumlahPerluCek =>
-      daftarSelCek().where((s) => s.status == StatusCekSel.perluCek).length;
+  ///
+  /// Hanya sel RAGU sungguhan (pembaca sendiri ragu) yang menahan; sel yang
+  /// terbaca jelas dikonfirmasi otomatis saat kirim ([toSubmission], tercatat
+  /// `sudah_dicek_massal`). Keputusan pemilik 15 Des 2026: foto -> isi langsung.
+  int get jumlahPerluCek => daftarSelCek()
+      .where((s) => s.status == StatusCekSel.perluCek && s.ragu)
+      .length;
 
   /// Sel yang perlu dicek sesudah [setelah] (urutan lembar, memutar ke awal);
   /// tanpa [setelah], yang pertama. `null` = semuanya sudah dicek.
@@ -5540,7 +5578,7 @@ class LembarKerjaState {
 
     for (var n = 0; n < semua.length; n++) {
       final sel = semua[(mulai + n) % semua.length];
-      if (sel.status == StatusCekSel.perluCek) return sel;
+      if (sel.status == StatusCekSel.perluCek && sel.ragu) return sel;
     }
 
     return null;
@@ -6912,7 +6950,12 @@ class LembarKerjaState {
       adaIsianMatriks ||
       (grid?.setPoint.any((sp) => !sp.kosongSemua) ?? false);
 
+  /// Lembar ini sudah dibuang (teknisi ganti worksheet). Respons pindai yang
+  /// datang terlambat memeriksanya dan tidak menyentuh controller lagi.
+  bool sudahDibuang = false;
+
   void dispose() {
+    sudahDibuang = true;
     cekTabel.dispose();
     cekMatriks.dispose();
     cekIsian.dispose();

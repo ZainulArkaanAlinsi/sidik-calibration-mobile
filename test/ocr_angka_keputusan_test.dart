@@ -102,14 +102,14 @@ void main() {
       expect(h.usulan, '97,646');
     });
 
-    test('minus pada sel yang tidak boleh negatif -> ditahan', () {
+    test('minus pada sel yang tidak boleh negatif -> tetap usulan', () {
       final h = putuskanSelAngka(
         dekode: dekodeDari('crop/000157.png'),
         aturan: aturan(2),
       );
 
-      expect(h.status, StatusSelAngka.perluCek);
-      expect(h.alasan, AlasanSelAngka.formatTidakCocok);
+      expect(h.status, StatusSelAngka.usulanKeyakinanTinggi);
+      expect(h.alasan, isNull);
     });
 
     test('ambang lebih ketat membalik usulan jadi ditahan', () {

@@ -101,7 +101,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Perlu dicek'), findsOneWidget);
-    expect(find.byIcon(Icons.warning_amber_rounded), findsWidgets);
+    // Skor tidak dilaporkan bukan ragu (15 Des 2026): ikon kamera tenang.
+    expect(find.byIcon(Icons.warning_amber_rounded), findsNothing);
+    expect(find.byIcon(Icons.photo_camera_outlined), findsWidgets);
 
     final tombol = find.byKey(const ValueKey('cek-isian-0'));
     expect(tester.getSize(tombol).height, greaterThanOrEqualTo(48));

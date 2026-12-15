@@ -199,10 +199,8 @@ void main() {
       expect(normalisasiAngka('—25,5', format: minusSatu).teks, isNull);
       expect(normalisasiAngka('–25,5', format: minusSatu).teks, isNull);
       expect(normalisasiAngka('—25,5').teks, isNull);
-      // Sel tidak boleh negatif: dash hanya bisa garis, dibuang (ragu).
-      final r = normalisasiAngka('—25,5', format: satuDesimal);
-      expect(r.teks, '25,5');
-      expect(r.diubah, isTrue);
+      // Minus diterima di semua sel (15 Des 2026): dash tetap ambigu, ditolak.
+      expect(normalisasiAngka('—25,5', format: satuDesimal).teks, isNull);
     });
 
     test('#3 minus jelas tetap minus; minus terpisah spasi = ambigu', () {

@@ -91,49 +91,9 @@ class AturanFormulirAsli {
         continue;
       }
 
-      if (tabelStandar.contains(s.tabelId)) {
-        final nominal = s.teksNominal == null
-            ? null
-            : uraiNominal(s.teksNominal!).nilai;
-        if (nominal != null && nominal > 0) {
-          final batasMpe = mpe?.call(nominal);
-          final batas = batasMpe ?? nominal * pagarKasarNominal;
-          if ((nilai - nominal).abs() > batas + _eps(batas)) {
-            turunkan(
-              s.kunci,
-              VonisAturan.kuning,
-              AlasanAturan.standarJauhDariNominal,
-            );
-            if (batasMpe == null) {
-              turunkan(
-                s.kunci,
-                VonisAturan.kuning,
-                AlasanAturan.mpeBelumTersedia,
-              );
-            }
-          }
-        }
-      }
-    }
-
-    // ---- dua UUT dalam satu blok & pengulangan ------------------------------
-    final perPasangan = <(int, int), Map<String, SelAturanMasuk>>{};
-    for (final s in sel) {
-      if (s.tabelId != tabelUut.$1 && s.tabelId != tabelUut.$2) continue;
-      (perPasangan[(s.barisKe, s.repeatNo)] ??= {})[s.tabelId] = s;
-    }
-    for (final p in perPasangan.values) {
-      final a = p[tabelUut.$1], b = p[tabelUut.$2];
-      if (a == null || b == null) continue;
-
-      final na = _angka(a.teks.trim()), nb = _angka(b.teks.trim());
-      final res = a.resolusi ?? b.resolusi;
-      if (na == null || nb == null || res == null || res <= 0) continue;
-
-      if ((na - nb).abs() > kelipatanResolusiDuaUut * res + _eps(res)) {
-        turunkan(a.kunci, VonisAturan.kuning, AlasanAturan.duaUutBerselisih);
-        turunkan(b.kunci, VonisAturan.kuning, AlasanAturan.duaUutBerselisih);
-      }
+      // Keputusan pemilik 15 Des 2026 (revisi 2): angka TIDAK pernah ditandai
+      // karena jaraknya ke nominal blok (pagar 1%) atau selisih dua UUT
+      // (kelipatan resolusi). Yang tersisa hanya bukan-angka dan blok putus.
     }
 
     // ---- kelengkapan blok, PER KOLOM PENGULANGAN ----------------------------
@@ -272,7 +232,4 @@ double? _angka(String teks) {
   return double.parse(t.replaceAll(',', '.'));
 }
 
-final _polaAngka = RegExp(r'^\d+([.,]\d+)?$');
-
-/// Toleransi pembulatan biner untuk pembandingan kelipatan resolusi.
-double _eps(double res) => res * 1e-6;
+final _polaAngka = RegExp(r'^-?\d+([.,]\d+)?$');

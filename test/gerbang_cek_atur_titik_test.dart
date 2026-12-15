@@ -85,7 +85,7 @@ void main() {
                 repeatNo: r,
                 fieldId: k.kode,
                 teks: teksUnik(),
-                keyakinan: 0.99,
+                keyakinan: 0.4,
               ));
             }
           }

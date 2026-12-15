@@ -197,6 +197,9 @@ class BarisCekIsian extends StatelessWidget {
         if (status == StatusCekSel.tanpaTanda) return const SizedBox.shrink();
 
         final perlu = status == StatusCekSel.perluCek;
+        // Terbaca jelas = tenang (ikon kamera); peringatan hanya bila pembaca
+        // sendiri ragu (keputusan pemilik 15 Des 2026).
+        final tenang = perlu && !cek.ragu;
 
         return Padding(
           padding: const EdgeInsets.only(top: AppSpacing.xs),
@@ -206,11 +209,15 @@ class BarisCekIsian extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Icon(
-                perlu
-                    ? Icons.warning_amber_rounded
-                    : Icons.check_circle_outline,
+                tenang
+                    ? Icons.photo_camera_outlined
+                    : (perlu
+                          ? Icons.warning_amber_rounded
+                          : Icons.check_circle_outline),
                 size: AppUkuran.ikonSebaris,
-                color: perlu ? kuningPerluDicek : theme.colorScheme.primary,
+                color: tenang
+                    ? theme.colorScheme.onSurfaceVariant
+                    : (perlu ? kuningPerluDicek : theme.colorScheme.primary),
               ),
               Text(
                 perlu ? l10n.cekTandaPerlu : l10n.cekTandaSudah,
@@ -264,7 +271,7 @@ class PanelGerbangCek extends StatelessWidget {
         if (semua.isEmpty) return const SizedBox.shrink();
 
         final jumlah = semua
-            .where((s) => s.status == StatusCekSel.perluCek)
+            .where((s) => s.status == StatusCekSel.perluCek && s.ragu)
             .length;
 
         if (jumlah == 0) {
@@ -290,6 +297,15 @@ class PanelGerbangCek extends StatelessWidget {
           );
         }
 
+        // Kuning hanya bila ada sel yang pembacanya sendiri ragu; bila semua
+        // terbaca jelas, panel tetap menahan kirim tetapi tampil tenang.
+        final adaRagu = semua.any(
+          (s) => s.status == StatusCekSel.perluCek && s.ragu,
+        );
+        final warnaPanel = adaRagu
+            ? kuningPerluDicek
+            : theme.colorScheme.outline;
+
         return Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.sm),
           child: Container(
@@ -300,11 +316,8 @@ class PanelGerbangCek extends StatelessWidget {
               vertical: AppSpacing.xs,
             ),
             decoration: BoxDecoration(
-              color: kuningPerluDicek.withValues(alpha: 0.14),
-              border: Border.all(
-                color: kuningPerluDicek,
-                width: AppUkuran.garis,
-              ),
+              color: warnaPanel.withValues(alpha: 0.14),
+              border: Border.all(color: warnaPanel, width: AppUkuran.garis),
               borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
             ),
             child: Column(
@@ -314,10 +327,12 @@ class PanelGerbangCek extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(
-                      Icons.warning_amber_rounded,
+                    Icon(
+                      adaRagu
+                          ? Icons.warning_amber_rounded
+                          : Icons.photo_camera_outlined,
                       size: AppUkuran.ikonSebaris,
-                      color: kuningPerluDicek,
+                      color: warnaPanel,
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
@@ -436,7 +451,7 @@ class _IsiPemeriksaCekState extends State<_IsiPemeriksaCek> {
       builder: (context, _) {
         final semua = isian.daftarSelCek();
         final jumlah = semua
-            .where((s) => s.status == StatusCekSel.perluCek)
+            .where((s) => s.status == StatusCekSel.perluCek && s.ragu)
             .length;
         final sel = isian.selCekBerikutnya(setelah: _setelah);
 

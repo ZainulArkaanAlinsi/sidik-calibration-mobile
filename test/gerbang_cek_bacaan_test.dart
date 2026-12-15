@@ -63,7 +63,7 @@ void main() {
     double titik,
     int repeat,
     String teks, {
-    double? keyakinan = 0.99,
+    double? keyakinan = 0.4,
     String kolom = 'pembacaan',
   }) => (
     titikUkur: titik,

@@ -66,7 +66,7 @@ void main() {
       List<String> teksSemua,
     })
   >
-  siapkanDraf() async {
+  siapkanDraf({double keyakinan = 0.4}) async {
     final s = LembarKerjaState(
       bentuk: LembarKerja.fromJson(contohBentukLembarKerja()),
       clientRequestId: '0b7c6a52-3f7e-4d55-9a3b-2c1d0e9f8a71',
@@ -81,7 +81,7 @@ void main() {
           repeatNo: 1,
           fieldId: 'pembacaan',
           teks: v,
-          keyakinan: 0.99,
+          keyakinan: keyakinan,
         ),
     ], tabel: tabel);
     final teks7 = s.titik[7.0]!
@@ -461,7 +461,7 @@ void main() {
   ) async {
     final handle = tester.ensureSemantics();
 
-    final d = await siapkanDraf();
+    final d = await siapkanDraf(keyakinan: 0.99);
     await pasang(tester, app(d.hp, d.draf));
     await keHalamanTerakhir(tester);
 

@@ -115,7 +115,7 @@ Future<int> pindaiFormulirAsli({
 
     final u = usul;
     if (u == null) return terisi;
-    if (!context.mounted) return 0;
+    if (!context.mounted || isian.sudahDibuang) return 0;
 
     // Lembar dari foto beranda: alasannya cukup satu pesan, dan "Foto ulang"
     // adalah tombol kecil yang sudah ada di lembar; tidak ada dialog dua tombol.
@@ -248,13 +248,13 @@ Future<int> _pindaiSekali({
 
     // Gerbang mutu: foto jelas buram/gelap/silau ditawari jepret ulang SEBELUM
     // panggilan awan (jatah terbatas). Foto baik lewat tanpa dialog.
-    if (!context.mounted) return 0;
+    if (!context.mounted || isian.sudahDibuang) return 0;
     final gerbang = await gerbangMutuFoto(
       context,
       bita,
       periksa: ref.read(pemeriksaMutuFotoProvider),
     );
-    if (!context.mounted) return 0;
+    if (!context.mounted || isian.sudahDibuang) return 0;
     if (gerbang.ulangi) {
       return _pindaiSekali(
         context: context,
@@ -280,7 +280,7 @@ Future<int> _pindaiSekali({
   var tabelTakCocok = false;
   if (mesinUji == null) {
     // Kamera (bila dibuka) baru saja kembali: pastikan layar masih ada.
-    if (!context.mounted) return 0;
+    if (!context.mounted || isian.sudahDibuang) return 0;
     final dariAwan = await _bacaDariAwan(
       context: context,
       ref: ref,
@@ -288,7 +288,16 @@ Future<int> _pindaiSekali({
       template: template,
       isian: isian,
     );
-    if (!context.mounted) return 0;
+    if (!context.mounted || isian.sudahDibuang) return 0;
+    // Foto lembar jenis LAIN dari yang terbuka (resolver server): jangan
+    // isi apa pun dan jangan error; beri tahu jenisnya. Lembar tidak diganti
+    // diam-diam supaya isian yang sudah ada tidak hilang.
+    final lain = dariAwan.lembarLain;
+    if (lain != null) {
+      kabar(l10n.lkAsliFormulirLain(lain));
+
+      return 0;
+    }
     // Bidang di luar tabel (identitas/spesifikasi) dan centang standar: masuk
     // dari bacaan awan yang SAMA, juga bila tabelnya tidak bisa dipetakan.
     var tambahan = 0;
@@ -316,7 +325,13 @@ Future<int> _pindaiSekali({
     // lengkap". Bacaan awan yang berhasil tapi tabelnya tak cocok tetap lewat
     // jalur biasa di bawah.
     if (template.asli.mode == 'ai') {
-      kabar(tambahan > 0 ? l10n.lkAsliTerisi(tambahan) : l10n.pindaiAiGagal);
+      kabar(
+        tambahan > 0
+            ? l10n.lkAsliTerisi(tambahan)
+            // Respons ada tetapi tak memuat data lembar (foto acak): bukan
+            // "gagal", cukup tidak ada yang terbaca.
+            : (awan != null ? l10n.lkAsliTakAdaSel : l10n.pindaiAiGagal),
+      );
 
       return tambahan;
     }
@@ -346,7 +361,7 @@ Future<int> _pindaiSekali({
     return 0;
   }
 
-  if (!context.mounted) return 0;
+  if (!context.mounted || isian.sudahDibuang) return 0;
 
   // Dialog progres: pekerjaan berat jalan di Isolate, layar tetap hidup.
   _tampilkanProgres(context, l10n);
@@ -431,7 +446,7 @@ Future<int> _pindaiSekali({
     return 0;
   }
 
-  if (!context.mounted) return 0;
+  if (!context.mounted || isian.sudahDibuang) return 0;
 
   return _terapkanHasil(
     context: context,
@@ -471,7 +486,12 @@ void _tampilkanProgres(BuildContext context, AppLocalizations l10n) {
 /// sekarang. `null` = pakai ML Kit (galat apa pun, atau tidak ada tabel/isian
 /// yang bentuknya bisa dipetakan ke templat ini).
 Future<
-  ({HasilBacaAsli? hasil, BacaanLembarAwan? awan, WorksheetTemplate template})
+  ({
+    HasilBacaAsli? hasil,
+    BacaanLembarAwan? awan,
+    WorksheetTemplate template,
+    String? lembarLain,
+  })
 >
 _bacaDariAwan({
   required BuildContext context,
@@ -519,7 +539,16 @@ _bacaDariAwan({
     }
     if (awan != null) tempelBacaanAwan(bita, awan);
   }
-  if (awan == null) return (hasil: null, awan: null, template: template);
+  if (awan == null) {
+    return (hasil: null, awan: null, template: template, lembarLain: null);
+  }
+
+  final kodeLain = awan.kodeProfilTerdeteksi;
+  if (kodeLain != null &&
+      kodeLain.trim().isNotEmpty &&
+      kodeLain != template.templateId) {
+    return (hasil: null, awan: null, template: template, lembarLain: kodeLain);
+  }
 
   // Kertas memuat lebih banyak termokopel daripada baris lembar (oven/bath:
   // templat 9, kertas 10+ yang terisi): perluas baris lembar seperti tombol
@@ -539,6 +568,7 @@ _bacaDariAwan({
     hasil: bacaanAwanKeHasilAsli(awan, pakai),
     awan: awan,
     template: pakai,
+    lembarLain: null,
   );
 }
 

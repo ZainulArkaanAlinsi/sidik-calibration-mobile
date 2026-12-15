@@ -5,7 +5,8 @@ import '../../models/worksheet_template.dart' show AturanSelAsli;
 /// Keputusan pemilik 15 Des 2026: JUMLAH digit di depan/belakang koma TIDAK
 /// pernah jadi alasan menolak atau menandai bacaan. Angka apa pun (diketik atau
 /// difoto) diterima apa adanya. Yang dijaga hanya BENTUK angka: digit ASCII,
-/// satu pemisah `.` atau `,` di antara digit, minus hanya bila [bolehNegatif].
+/// satu pemisah `.` atau `,` di antara digit, minus di depan selalu diterima (pemilik 15 Des 2026:
+/// angka berapa pun, termasuk negatif dan "0" polos, tanpa tanda).
 /// Sisa tinta/garis tabel (`.`, `-`, `4.`, `.5`, `4.0.1`) tetap ditolak.
 class AturanFormatSel {
   AturanFormatSel({
@@ -16,7 +17,7 @@ class AturanFormatSel {
   }) : assert(
          desimal >= 0 && desimal <= (luas ? desimalMaksLuas : desimalMaks),
        ),
-       _pola = RegExp('^${bolehNegatif ? '-?' : ''}\\d+(?:[.,]\\d+)?\$');
+       _pola = RegExp(r'^-?\d+(?:[.,]\d+)?$');
 
   /// Bentuk LUAS: tanpa batas 8 karakter dan sampai [desimalMaksLuas] desimal.
   /// Hanya untuk teks yang BUKAN keluaran mesin angka TFLite (Gemini, ML Kit):
@@ -108,9 +109,7 @@ class AturanFormatSel {
   /// mengirim nominal 0 untuk grid suhu Enclosure/Autoklaf, dan "0" di sana
   /// hampir selalu artefak sel kosong. Ini penjaga sel kosong, bukan aturan
   /// jumlah digit.
-  bool lolos(String teks) => teks == '0'
-      ? (nolBulat || desimal == 0)
-      : _pola.hasMatch(teks);
+  bool lolos(String teks) => _pola.hasMatch(teks);
 
   /// Jumlah desimal teks persis sama dengan templat? HANYA untuk memilih di
   /// antara dua tafsiran satu tulisan (mis. `23.7)` = 23.7 atau 23.71);

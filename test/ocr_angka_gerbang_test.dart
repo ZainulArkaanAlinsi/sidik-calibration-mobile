@@ -34,8 +34,8 @@ void main() {
       expect(f(2).lolos('4.5.9'), isFalse);
     });
 
-    test('minus hanya bila sel boleh negatif', () {
-      expect(f(2).lolos('-0.20'), isFalse, reason: 'sel tak bertanda');
+    test('minus diterima di semua sel (pemilik 15 Des 2026)', () {
+      expect(f(2).lolos('-0.20'), isTrue, reason: 'bentuk apa pun diterima');
       expect(f(2, negatif: true).lolos('-0.20'), isTrue);
       expect(f(2, negatif: true).lolos('0.20'), isTrue);
       expect(f(0, negatif: true).lolos('-58'), isTrue);
@@ -96,7 +96,7 @@ void main() {
 
       expect(a.desimal, 2);
       expect(a.bolehNegatif, isFalse);
-      expect(a.lolos('-1.00'), isFalse);
+      expect(a.lolos('-1.00'), isTrue, reason: 'bentuk tak pernah menolak');
     });
 
     test(

@@ -83,9 +83,9 @@ void main() {
         sel(4.0, 1, '4,01', null),
       ], tabel: tabelSesudah(isianBaru()));
     expect(
-      tanpaSkor.daftarSelCek().every((c) => c.ragu),
+      tanpaSkor.daftarSelCek().every((c) => !c.ragu),
       isTrue,
-      reason: 'tanpa skor = tanpa bukti yakin = ragu',
+      reason: 'skor tidak dilaporkan bukan keraguan pembaca (15 Des 2026)',
     );
   });
 
@@ -109,7 +109,8 @@ void main() {
 
   test('Semua benar mengonfirmasi sel yakin, TIDAK sel ragu', () {
     final s = campuran();
-    expect(s.jumlahPerluCek, 3);
+    // Gerbang hanya menahan sel ragu (15 Des 2026).
+    expect(s.jumlahPerluCek, 1);
     expect(s.jumlahYakinPerluCek((_) => true), 2);
 
     final n = s.konfirmasiSemuaBenar((c) => c.jenis == JenisSelCek.tabel);
@@ -129,8 +130,8 @@ void main() {
   test('kirim final tertahan sampai sel ragu dicek dan yakin dikonfirmasi', () {
     final s = campuran();
 
-    // Sebelum apa pun: semua tertahan, termasuk sel yakin.
-    expect(s.jumlahPerluCek, 3);
+    // Sebelum apa pun: hanya sel ragu yang menahan; yang jelas belum dicatat.
+    expect(s.jumlahPerluCek, 1);
     expect(s.ringkasanCekBacaan()!['perlu_cek'], hasLength(3));
 
     s.konfirmasiSemuaBenar((_) => true);

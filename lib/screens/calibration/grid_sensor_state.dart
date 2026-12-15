@@ -730,6 +730,23 @@ class GridSensorState {
     };
   }
 
+  /// `pembacaan_teks`: teks apa adanya tiap pembacaan, sejajar [nilai]. `null`
+  /// bila tidak ada satu pun yang terbaca sebagai angka.
+  Map<String, dynamic>? _teksAsli(
+    List<TextEditingController> ctl,
+    List<double?> nilai,
+  ) {
+    final teks = <String?>[
+      for (var i = 0; i < nilai.length; i++)
+        nilai[i] != null && ctl[i].text.trim().isNotEmpty
+            ? ctl[i].text.trim()
+            : null,
+    ];
+    if (teks.every((t) => t == null)) return null;
+
+    return {'pembacaan_teks': teks};
+  }
+
   List<Map<String, dynamic>> payload({
     required String satuan,
     required bool pakaiChannel,
@@ -745,6 +762,8 @@ class GridSensorState {
           // Dikirim penuh sepanjang kolom, termasuk null-nya. Backend yang
           // menyaring; layar nggak boleh menggeser nomor pengulangan.
           'pembacaan': s.pembacaan,
+          // Teks apa adanya (nol belakang koma utuh); server lama mengabaikan.
+          ...?_teksAsli(s.pembacaanCtl, s.pembacaan),
           ...?_ocr('ocr', s.bacaanMesin, s.pembacaan.length),
         });
       }

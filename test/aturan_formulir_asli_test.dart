@@ -115,31 +115,20 @@ void main() {
     });
   });
 
-  group('Standard lawan nominal blok', () {
-    test(
-      'koma geser (4.99992 di blok nominal 50) → kuning + MPE belum ada',
-      () {
-        final p = AturanFormulirAsli.periksa(blok8(s1: '4.99992'));
-        final v = p['at_s1|8|1|pembacaan']!;
-        expect(v.vonis, VonisAturan.kuning);
-        expect(v.alasan, {
-          AlasanAturan.standarJauhDariNominal,
-          AlasanAturan.mpeBelumTersedia,
-        });
-      },
-    );
+  // Keputusan pemilik 15 Des 2026 (revisi 2): angka tidak pernah ditandai
+  // karena bentuknya (digit, desimal, kelipatan resolusi) atau jarak ke
+  // nominal; yang tersisa bukan-angka dan blok putus. Aturan pagar 1% nominal
+  // dan selisih dua UUT dicabut.
+  group('jarak ke nominal / selisih UUT TIDAK pernah menandai', () {
+    test('koma geser (4.99992 di blok nominal 50): tanpa vonis', () {
+      expect(AturanFormulirAsli.periksa(blok8(s1: '4.99992')), isEmpty);
+    });
 
-    test('MPE dari server dipakai bila ada (tanpa tanda MPE belum ada)', () {
-      // 49.99000: 0,01 g dari nominal — di dalam 1% tapi di luar MPE 0,0008.
-      final p = AturanFormulirAsli.periksa(
-        blok8(s1: '49.99000'),
-        mpe: (_) => 0.0008,
+    test('MPE dari server tidak lagi menurunkan warna', () {
+      expect(
+        AturanFormulirAsli.periksa(blok8(s1: '49.99000'), mpe: (_) => 0.0008),
+        isEmpty,
       );
-      expect(p['at_s1|8|1|pembacaan']!.alasan, {
-        AlasanAturan.standarJauhDariNominal,
-      });
-      // Tanpa MPE, 0,01 g masih di dalam pagar kasar 1% → lolos.
-      expect(AturanFormulirAsli.periksa(blok8(s1: '49.99000')), isEmpty);
     });
 
     test('nominal berbintang 50* = keping kedua, angkanya tetap 50', () {
@@ -149,46 +138,16 @@ void main() {
       expect(AturanFormulirAsli.periksa(blok8(nominal: '50*')), isEmpty);
     });
 
-    test('nominal belum diketik: aturan nominal dilewati', () {
+    test('UUT berjauhan satu sama lain / dari nominal: tanpa vonis', () {
+      expect(AturanFormulirAsli.periksa(blok8(t1: '50.40012')), isEmpty);
+      expect(AturanFormulirAsli.periksa(blok8(t2: '50.00112')), isEmpty);
       expect(
-        AturanFormulirAsli.periksa(blok8(s1: '4.99992', nominal: null)),
+        AturanFormulirAsli.periksa([
+          sel('at_t1', '50.00012', repeat: 1),
+          sel('at_t2', '50.00912', repeat: 2),
+        ]),
         isEmpty,
       );
-    });
-
-    test('UUT tidak diadu ke nominal (itu yang dikalibrasi)', () {
-      expect(
-        AturanFormulirAsli.periksa(blok8(t1: '50.40012')),
-        contains('at_t1|8|1|pembacaan'),
-      );
-      // ... yang menurunkannya aturan dua-UUT, bukan aturan nominal:
-      expect(
-        AturanFormulirAsli.periksa(
-          blok8(t1: '50.40012'),
-        )['at_t1|8|1|pembacaan']!.alasan,
-        {AlasanAturan.duaUutBerselisih},
-      );
-    });
-  });
-
-  group('dua UUT satu blok & pengulangan', () {
-    test('selisih > 10× resolusi → kuning KEDUANYA', () {
-      final p = AturanFormulirAsli.periksa(blok8(t2: '50.00112'));
-      expect(p['at_t1|8|1|pembacaan']!.vonis, VonisAturan.kuning);
-      expect(p['at_t2|8|1|pembacaan']!.vonis, VonisAturan.kuning);
-      expect(p.containsKey('at_s1|8|1|pembacaan'), isFalse);
-    });
-
-    test('tepat 10× resolusi masih wajar', () {
-      expect(AturanFormulirAsli.periksa(blok8(t2: '50.00022')), isEmpty);
-    });
-
-    test('pengulangan berbeda tidak dipasangkan', () {
-      final p = AturanFormulirAsli.periksa([
-        sel('at_t1', '50.00012', repeat: 1),
-        sel('at_t2', '50.00912', repeat: 2),
-      ]);
-      expect(p, isEmpty);
     });
   });
 
@@ -228,14 +187,14 @@ void main() {
       expect(p, hasLength(2));
     });
 
-    test('dua UUT dibandingkan dalam kolom yang sama saja', () {
+    test('dua UUT berselisih jauh tidak ikut ditandai', () {
       final p = AturanFormulirAsli.periksa([
         sel('at_t1', '50.00012', repeat: 1),
         sel('at_t2', '50.00013', repeat: 1),
         sel('at_t1', '50.00912', repeat: 2),
         sel('at_t2', '50.00012', repeat: 2),
       ]);
-      expect(p.keys.toSet(), {'at_t1|8|2|pembacaan', 'at_t2|8|2|pembacaan'});
+      expect(p, isEmpty);
     });
 
     test('sel gagal dibaca dihitung "ada", bukan kosong', () {
@@ -354,7 +313,6 @@ void main() {
         'NaN',
         'Infinity',
         '5e1',
-        '-49.99992',
         '5O.00012',
         '1.000,5',
         ' 50 . 1',
@@ -371,21 +329,12 @@ void main() {
       expect(uraiNominal('5e1*').nilai, isNull);
     });
 
-    test('Standard tepat di batas 1% nominal tidak jadi kuning (eps)', () {
-      // Nominal 2: batas 0,02. Di double, 2 - 1.98 = 0.020000000000000018 —
-      // tanpa eps sel yang tepat di batas ikut kuning.
-      expect(2 - 1.98 > 2 * 0.01, isTrue);
-      expect(
-        AturanFormulirAsli.periksa([
-          sel('at_s1', '1.98', blok: 2, nominal: '2', resolusi: null),
-        ]),
-        isEmpty,
-      );
+    test('Standard jauh dari nominal (di atas 1%) tidak jadi kuning', () {
       expect(
         AturanFormulirAsli.periksa([
           sel('at_s1', '1.979', blok: 2, nominal: '2', resolusi: null),
-        ])['at_s1|2|1|pembacaan']!.vonis,
-        VonisAturan.kuning,
+        ]),
+        isEmpty,
       );
     });
   });
