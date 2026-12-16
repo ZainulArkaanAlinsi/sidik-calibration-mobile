@@ -24,9 +24,19 @@ class GabungTabel {
   /// pembacaan dipad ke situ tanpa buang nol belakang — hasil pindai `4.6` di
   /// titik ber-resolusi 0,01 masuk sebagai `4,60`. `null` = alat resolusi
   /// seragam, pakai perilaku lama (buang nol belakang).
-  static String? nilaiBaru(String sekarang, double? hasil, {int? desimal}) {
+  ///
+  /// [timpaKamera] = isi [sekarang] MASIH persis yang ditaruh kamera sebelumnya
+  /// (pemanggil yang membuktikannya; teknisi belum mengubahnya). Hanya dengan
+  /// itu hasil baru yang TIDAK kosong boleh menggantinya — pindai ulang
+  /// memperbaiki bacaan lama. Hasil kosong tidak pernah menimpa apa pun.
+  static String? nilaiBaru(
+    String sekarang,
+    double? hasil, {
+    int? desimal,
+    bool timpaKamera = false,
+  }) {
     if (hasil == null) return null;
-    if (sekarang.trim().isNotEmpty) return null;
+    if (sekarang.trim().isNotEmpty && !timpaKamera) return null;
     // Dua jalurnya sama-sama pakai KOMA. `formatNilai` sengaja nggak diubah
     // global — dia kepakai juga di tabel Perhitungan & sertifikat, dan itu
     // urusan terpisah. Yang diseragamin cuma isian lembar kerja.
@@ -38,9 +48,13 @@ class GabungTabel {
   /// Versi teks buat kolom non-tabel (catatan, lokasi, env condition).
   /// Aturannya **sama persis**: kolom yang udah ada isinya nggak pernah
   /// ditimpa, biar koreksi manual teknisi selamat dari pindai berikutnya.
-  static String? nilaiBaruTeks(String sekarang, String? hasil) {
+  static String? nilaiBaruTeks(
+    String sekarang,
+    String? hasil, {
+    bool timpaKamera = false,
+  }) {
     if (hasil == null || hasil.trim().isEmpty) return null;
-    if (sekarang.trim().isNotEmpty) return null;
+    if (sekarang.trim().isNotEmpty && !timpaKamera) return null;
     return hasil.trim();
   }
 
