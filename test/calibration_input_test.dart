@@ -100,6 +100,9 @@ Future<void> _isiFormLengkap(WidgetTester tester) async {
 
   // Urutan TextField di layar: suhu ruang[0], kelembaban[1] (udah keisi
   // default), baru nilai target[2] + satuan[3] + 2 pembacaan[4,5] titik 1.
+  // Suhu ruang & kelembapan tidak lagi diisi bawaan; teknisi mengetik.
+  await tester.enterText(find.byType(TextField).at(0), '23.5');
+  await tester.enterText(find.byType(TextField).at(1), '55');
   await tester.enterText(find.byType(TextField).at(2), '50.0');
   await tester.enterText(find.byType(TextField).at(3), 'mm');
   await tester.enterText(find.byType(TextField).at(4), '50.02');

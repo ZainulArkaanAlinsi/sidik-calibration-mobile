@@ -123,6 +123,9 @@ Future<void> _isiFormLengkap(WidgetTester tester) async {
   await tester.tap(find.text('Gauge Block Set Grade 0').last);
   await tester.pumpAndSettle();
 
+  // Suhu ruang & kelembapan tidak lagi diisi bawaan; teknisi mengetik.
+  await tester.enterText(find.byType(TextField).at(0), '23.5');
+  await tester.enterText(find.byType(TextField).at(1), '55');
   await tester.enterText(find.byType(TextField).at(2), '50.0');
   await tester.enterText(find.byType(TextField).at(3), 'mm');
   await tester.enterText(find.byType(TextField).at(4), '50.02');
@@ -209,7 +212,8 @@ void main() {
       expect(
         service.panggilan,
         0,
-        reason: 'sesinya tetap terkirim padahal pesan penahannya muncul — '
+        reason:
+            'sesinya tetap terkirim padahal pesan penahannya muncul — '
             'pesan tanpa `return` itu penjagaan yang cuma kelihatan',
       );
     });

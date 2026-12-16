@@ -93,6 +93,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Gauge Block Set Grade 0').last);
     await tester.pumpAndSettle();
+
+    // Suhu ruang & kelembapan tidak lagi diisi bawaan; teknisi mengetik.
+    await tester.enterText(find.byType(TextField).at(0), '23.5');
+    await tester.enterText(find.byType(TextField).at(1), '55');
+    await tester.pumpAndSettle();
   }
 
   Finder kotak(String isi) => find.byWidgetPredicate(
