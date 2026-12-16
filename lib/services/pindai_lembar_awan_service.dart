@@ -21,9 +21,11 @@ import 'auth_service.dart' show ApiException, AuthException, KoneksiException;
 /// sementara), tidak disimpan, tidak dicatat.
 const pathPindaiLembar = '/v1/pindai-lembar';
 
-/// Sisi panjang foto yang diunggah. Tulisan tangan di sel lembar A4 masih
-/// belasan piksel tingginya di 2000 px; di atas itu hanya menambah unggahan.
-const sisiPanjangAwan = 2000;
+/// Sisi panjang foto yang diunggah. Tulisan tangan KECIL di sel lembar A4 (angka
+/// 2-3 mm) hanya sepuluhan piksel tingginya di 2000 px dan sering salah baca;
+/// 3000 px memberi ~1,5x detail. Mutu tetap [mutuJpegAwan] 85: foto lembar
+/// 3000 px lazimnya 1-3 MB, jauh di bawah batas unggah server 8 MB.
+const sisiPanjangAwan = 3000;
 
 /// Panjang paling banyak `petunjuk_alat` yang diterima server.
 const batasPetunjukAlat = 120;
@@ -279,5 +281,18 @@ Uint8List kecilkanFotoAwan(Uint8List jpeg) {
           );
   }
 
-  return Uint8List.fromList(img.encodeJpg(citra, quality: mutuJpegAwan));
+  // Foto lembar lazimnya 1-3 MB di mutu 85. Citra berderau berat (kertas
+  // bertekstur, cahaya redup) bisa melewati batas 8 MB server; mutu diturunkan
+  // bertahap hanya bila perlu, supaya unggahan tidak ditolak.
+  var mutu = mutuJpegAwan;
+  var hasil = Uint8List.fromList(img.encodeJpg(citra, quality: mutu));
+  while (hasil.length > batasUnggahAman && mutu > 55) {
+    mutu -= 10;
+    hasil = Uint8List.fromList(img.encodeJpg(citra, quality: mutu));
+  }
+
+  return hasil;
 }
+
+/// Ukuran unggahan yang dianggap aman (batas server 8 MB).
+const batasUnggahAman = 6 * 1024 * 1024;

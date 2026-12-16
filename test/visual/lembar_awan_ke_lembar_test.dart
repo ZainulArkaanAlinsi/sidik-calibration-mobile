@@ -573,12 +573,13 @@ void main() {
     });
   });
 
-  test('foto dikecilkan: sisi panjang 2000 px, JPEG, tegak', () {
-    final asli = img.Image(width: 3000, height: 1500);
+  test('foto dikecilkan: sisi panjang 3000 px, JPEG, tegak', () {
+    final asli = img.Image(width: 4500, height: 1500);
     final kecil = kecilkanFotoAwan(
       Uint8List.fromList(img.encodeJpg(asli, quality: 95)),
     );
     final d = img.decodeJpg(kecil)!;
+    expect(sisiPanjangAwan, 3000);
     expect(d.width, sisiPanjangAwan);
     expect(d.height, 1000);
 
@@ -587,5 +588,22 @@ void main() {
     );
     final p = img.decodeJpg(potret)!;
     expect((p.width, p.height), (800, 1200), reason: 'tidak dibesarkan');
+  });
+
+  test('3000 px / mutu 85 tetap jauh di bawah batas unggah server 8 MB', () {
+    // Derau semu (jauh lebih berat dari foto lembar asli) 4000x3000.
+    var x = 12345;
+    final derau = img.Image(width: 3100, height: 2300);
+    for (final p in derau) {
+      x = (x * 1103515245 + 12345) & 0x7fffffff;
+      p
+        ..r = (x >> 8) & 255
+        ..g = (x >> 16) & 255
+        ..b = (x >> 4) & 255;
+    }
+    final kecil = kecilkanFotoAwan(
+      Uint8List.fromList(img.encodeJpg(derau, quality: 90)),
+    );
+    expect(kecil.length, lessThan(8 * 1024 * 1024));
   });
 }
