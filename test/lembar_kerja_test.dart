@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/nominal_uji.dart';
 import 'package:sidik_calibration/screens/calibration/instrument_picker_screen.dart';
 import 'package:sidik_calibration/l10n/app_localizations.dart';
 import 'package:sidik_calibration/models/calibration_detail.dart';
@@ -144,6 +145,8 @@ Future<void> _keHalamanAkhir(WidgetTester tester) async {
     await tester.tap(lanjut);
     await tester.pumpAndSettle();
   }
+  // Kotak nominal mulai kosong: teknisi mengetik nominal tiap baris.
+  await ketikSemuaNominal(tester);
 }
 
 /// Tekan KIRIM KE ADMIN, terus setujui dialog konfirmasi angkanya.
@@ -239,7 +242,7 @@ void main() {
       final merk = tester.widget<TextField>(
         find.ancestor(
           of: find.text('Mettler Toledo'),
-          matching: find.byType(TextField),
+          matching: find.byWidgetPredicate(isianBukanNominal),
         ),
       );
       expect(merk.enabled, isNot(false));
@@ -295,7 +298,7 @@ void main() {
       );
       final kotak = find.descendant(
         of: tabelAfter.first,
-        matching: find.byType(TextField),
+        matching: find.byWidgetPredicate(isianBukanNominal),
       );
 
       // Urutan kotak di baris pertama: [r1 pH, r1 °C, r2 pH, r2 °C, r3 pH, ...]
@@ -309,9 +312,9 @@ void main() {
 
       final measurements =
           service.payloadTerakhir!['measurements'] as List<dynamic>;
-      final titik4 = measurements.firstWhere(
-        (m) => (m as Map)['titik_ukur'] == 4.00,
-      ) as Map<String, dynamic>;
+      final titik4 =
+          measurements.firstWhere((m) => (m as Map)['titik_ukur'] == 4.00)
+              as Map<String, dynamic>;
 
       // INI aturannya: panjangnya tetap 5, dan yang kosong jadi null di
       // POSISINYA — bukan dibuang sampai Repeat 3 naik jadi Repeat 2.
@@ -366,7 +369,7 @@ void main() {
         of: find
             .ancestor(of: find.text(judul), matching: find.byType(Column))
             .first,
-        matching: find.byType(TextField),
+        matching: find.byWidgetPredicate(isianBukanNominal),
       );
 
       // Satu baris = 5 Repeat × 2 kotak (pH, °C); baris urut 4 → 7 → 10,01.
@@ -400,10 +403,11 @@ void main() {
 
       // Yang dikirim mobile itu nominal buffernya. Koreksi kurva suhu jadi
       // 4,009244572 dikerjain backend — mobile nggak boleh nebak-nebak sendiri.
-      expect(
-        measurements.map((m) => (m as Map)['titik_ukur']).toList(),
-        [4.00, 7.00, 10.01],
-      );
+      expect(measurements.map((m) => (m as Map)['titik_ukur']).toList(), [
+        4.00,
+        7.00,
+        10.01,
+      ]);
 
       final titik4 = measurements[0] as Map<String, dynamic>;
       final titik7 = measurements[1] as Map<String, dynamic>;
@@ -448,10 +452,11 @@ void main() {
       // Tiga larutan standar tetap ada semua, biar admin lihat kolom mana yang
       // kosong — bukan barisnya ilang dari tabel.
       expect(measurements.length, 3);
-      expect(
-        measurements.map((m) => (m as Map)['titik_ukur']).toList(),
-        [4.00, 7.00, 10.01],
-      );
+      expect(measurements.map((m) => (m as Map)['titik_ukur']).toList(), [
+        4.00,
+        7.00,
+        10.01,
+      ]);
       for (final m in measurements) {
         expect((m as Map)['pembacaan'], [null, null, null, null, null]);
       }
@@ -475,7 +480,7 @@ void main() {
       );
       final kotak = find.descendant(
         of: blokHasil.first,
-        matching: find.byType(TextField),
+        matching: find.byWidgetPredicate(isianBukanNominal),
       );
       // Formulir kertasnya pakai koma desimal — teknisi ngetik sesuai yang
       // dia lihat, dan itu nggak boleh jadi angka hilang.
@@ -581,9 +586,7 @@ void main() {
           .cast<Map<String, dynamic>>();
 
       expect(
-        {
-          for (final t in titik) t['titik_ukur'] as double: t['standard_id'],
-        },
+        {for (final t in titik) t['titik_ukur'] as double: t['standard_id']},
         {4.00: 2, 7.00: 3, 10.01: 4},
       );
     });
@@ -600,8 +603,10 @@ void main() {
       // aslinya: "gk usah buka banyak banyak gitu".
       expect(find.byType(CheckboxListTile), findsNWidgets(3));
       expect(find.text('pH Buffer Solution 7'), findsNothing);
-      expect(find.textContaining('Titik 7,00 — pH Buffer Solution 7'),
-          findsOneWidget);
+      expect(
+        find.textContaining('Titik 7,00 — pH Buffer Solution 7'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('centang dilepas → standarnya ikut lepas dari kiriman', (
@@ -668,14 +673,16 @@ void main() {
       final bentuk = LembarKerja.fromJson(contohBentukLembarKerja());
 
       expect(bentuk.halaman, [1, 2]);
-      expect(
-        bentuk.bagianDiHalaman(1).map((b) => b.kode),
-        ['identitas_alat', 'pemilik', 'usage_check', 'data_kalibrasi'],
-      );
-      expect(
-        bentuk.bagianDiHalaman(2).map((b) => b.kode),
-        ['hasil', 'penutup'],
-      );
+      expect(bentuk.bagianDiHalaman(1).map((b) => b.kode), [
+        'identitas_alat',
+        'pemilik',
+        'usage_check',
+        'data_kalibrasi',
+      ]);
+      expect(bentuk.bagianDiHalaman(2).map((b) => b.kode), [
+        'hasil',
+        'penutup',
+      ]);
     });
 
     test('Env. Condition nempel sama tabel hasilnya', () {
@@ -734,10 +741,12 @@ void main() {
           .firstWhere((f) => f.kode == 'thermohygro_standard_id');
 
       expect(field.sumber, SumberField.masterThermohygro);
-      expect(
-        field.pilihan.map((p) => (p.label, p.grup)),
-        [('TH-2', 'Insitu'), ('TH-6', 'Insitu'), ('TH-7', 'Insitu'), ('TH-4', 'Inlab')],
-      );
+      expect(field.pilihan.map((p) => (p.label, p.grup)), [
+        ('TH-2', 'Insitu'),
+        ('TH-6', 'Insitu'),
+        ('TH-7', 'Insitu'),
+        ('TH-4', 'Inlab'),
+      ]);
     });
 
     test('BUKAN kolom admin lagi — teknisi yang tau unit mana yang kebawa', () {
@@ -809,64 +818,72 @@ void main() {
       expect(teknisi.untukAdmin, isFalse);
     });
 
-    test('bentuk backend cacat cuma ngilangin bagian rusak, bukan seluruh form', () {
-      // Backend nyampur bagian sehat sama yang cacat: satu bagian tanpa `kode`,
-      // satu field tanpa `kode`, satu baris tabel tanpa `titik_ukur`. Sebelum
-      // ada jaring _petakanAman, satu cast keras yang gagal ngerontokin SELURUH
-      // form jadi layar "gagal muat" — gejala "komponen hilang" di lapangan.
-      final rusak = <String, dynamic>{
-        'kode_dokumen': 'X',
-        'untuk': 'teknisi',
-        'bagian': [
-          {
-            'kode': 'sehat',
-            'judul': 'Sehat',
-            'field': [
-              {'kode': 'a', 'label': 'A', 'tipe': 'teks'},
-              {'label': 'tanpa kode'}, // field cacat → dilewat
-            ],
-          },
-          {
-            // bagian tanpa `kode` → dilewat, tapi nggak ngebunuh form
-            'judul': 'Tanpa kode',
-            'field': <Map<String, dynamic>>[],
-          },
-          {
-            'kode': 'hasil',
-            'judul': 'Hasil',
-            'tabel': [
-              {
-                'tahap': 'sebelum_adjustment',
-                'baris': [
-                  {'titik_ukur': 4.0, 'label': '4'},
-                  {'label': 'tanpa titik_ukur'}, // baris cacat → dilewat
-                ],
-                'kolom': [
-                  {'kode': 'pembacaan', 'label': 'pH'},
-                ],
-                'pengulangan': [1, 2],
-              },
-            ],
-          },
-        ],
-      };
+    test(
+      'bentuk backend cacat cuma ngilangin bagian rusak, bukan seluruh form',
+      () {
+        // Backend nyampur bagian sehat sama yang cacat: satu bagian tanpa `kode`,
+        // satu field tanpa `kode`, satu baris tabel tanpa `titik_ukur`. Sebelum
+        // ada jaring _petakanAman, satu cast keras yang gagal ngerontokin SELURUH
+        // form jadi layar "gagal muat" — gejala "komponen hilang" di lapangan.
+        final rusak = <String, dynamic>{
+          'kode_dokumen': 'X',
+          'untuk': 'teknisi',
+          'bagian': [
+            {
+              'kode': 'sehat',
+              'judul': 'Sehat',
+              'field': [
+                {'kode': 'a', 'label': 'A', 'tipe': 'teks'},
+                {'label': 'tanpa kode'}, // field cacat → dilewat
+              ],
+            },
+            {
+              // bagian tanpa `kode` → dilewat, tapi nggak ngebunuh form
+              'judul': 'Tanpa kode',
+              'field': <Map<String, dynamic>>[],
+            },
+            {
+              'kode': 'hasil',
+              'judul': 'Hasil',
+              'tabel': [
+                {
+                  'tahap': 'sebelum_adjustment',
+                  'baris': [
+                    {'titik_ukur': 4.0, 'label': '4'},
+                    {'label': 'tanpa titik_ukur'}, // baris cacat → dilewat
+                  ],
+                  'kolom': [
+                    {'kode': 'pembacaan', 'label': 'pH'},
+                  ],
+                  'pengulangan': [1, 2],
+                },
+              ],
+            },
+          ],
+        };
 
-      final bentuk = LembarKerja.fromJson(rusak);
+        final bentuk = LembarKerja.fromJson(rusak);
 
-      // Form tetap kebentuk, bukan lempar exception.
-      final kodeBagian = bentuk.bagian.map((b) => b.kode).toList();
-      expect(kodeBagian, contains('sehat'));
-      expect(kodeBagian, contains('hasil'));
-      expect(kodeBagian, isNot(contains('Tanpa kode'))); // bagian cacat dilewat
+        // Form tetap kebentuk, bukan lempar exception.
+        final kodeBagian = bentuk.bagian.map((b) => b.kode).toList();
+        expect(kodeBagian, contains('sehat'));
+        expect(kodeBagian, contains('hasil'));
+        expect(
+          kodeBagian,
+          isNot(contains('Tanpa kode')),
+        ); // bagian cacat dilewat
 
-      final sehat = bentuk.bagian.firstWhere((b) => b.kode == 'sehat');
-      expect(sehat.field.map((f) => f.kode), ['a']); // field cacat dilewat
+        final sehat = bentuk.bagian.firstWhere((b) => b.kode == 'sehat');
+        expect(sehat.field.map((f) => f.kode), ['a']); // field cacat dilewat
 
-      final tabel =
-          bentuk.bagian.firstWhere((b) => b.kode == 'hasil').tabel.first;
-      expect(tabel.baris.length, 1); // baris cacat dilewat
-      expect(tabel.baris.first.titikUkur, 4.0);
-    });
+        final tabel = bentuk.bagian
+            .firstWhere((b) => b.kode == 'hasil')
+            .tabel
+            .first;
+        expect(tabel.baris.length, 1); // baris cacat dilewat
+        expect(tabel.baris.first.titikUkur, 4.0);
+      },
+    );
   });
 
   group('hasil pindai lembar kerja', () {
@@ -941,7 +958,9 @@ void main() {
       for (final titik in const [4.00, 7.00, 10.01]) {
         for (var r = 0; r < 2; r++) {
           expect(
-            balik.titik[titik]!.kotak('sesudah_adjustment', 'pembacaan', r).text,
+            balik.titik[titik]!
+                .kotak('sesudah_adjustment', 'pembacaan', r)
+                .text,
             urut.titik[titik]!.kotak('sesudah_adjustment', 'pembacaan', r).text,
           );
         }
@@ -1072,7 +1091,10 @@ void main() {
     /// server, dan log-nya nggak selamanya ada.
     test('sesi yang tabelnya dari pindai kecatat ocr, bukan manual', () {
       final polos = buatState()..alat = daftarAlatMock.first;
-      expect(polos.toSubmission(draft: false).toJson()['input_method'], 'manual');
+      expect(
+        polos.toSubmission(draft: false).toJson()['input_method'],
+        'manual',
+      );
 
       final dipindai = buatState()..alat = daftarAlatMock.first;
       dipindai.terapkanHasilPindai(contohHasil());
@@ -1166,7 +1188,8 @@ void main() {
     expect(
       find.byType(FotoReviewScreen),
       findsOneWidget,
-      reason: 'Tanpa penahan ini, angka hasil OCR mendarat di lembar tanpa '
+      reason:
+          'Tanpa penahan ini, angka hasil OCR mendarat di lembar tanpa '
           'pernah dilihat teknisi — dan sel yang salah baca cuma ketahuan '
           'kalau dia kebetulan memeriksanya sendiri.',
     );
@@ -1268,7 +1291,7 @@ void _testRefractometer() {
       );
       final kotak = find.descendant(
         of: tabelAfter.first,
-        matching: find.byType(TextField),
+        matching: find.byWidgetPredicate(isianBukanNominal),
       );
 
       // Master `INPUT DATA.csv` blok After Adjustment: dua titik, lima Repeat,
@@ -1318,7 +1341,7 @@ void _testRefractometer() {
               matching: find.byType(Column),
             )
             .first,
-        matching: find.byType(TextField),
+        matching: find.byWidgetPredicate(isianBukanNominal),
       );
       await tester.enterText(kotak.at(0), '1,3362');
       await tester.pumpAndSettle();
@@ -1363,7 +1386,9 @@ void _testRefractometer() {
       expect(find.text('7. Satuan Refracto'), findsOneWidget);
     });
 
-    testWidgets('sesi baru masuk antrean sebagai Refractometer', (tester) async {
+    testWidgets('sesi baru masuk antrean sebagai Refractometer', (
+      tester,
+    ) async {
       _perbesarViewport(tester);
       await _muat(
         tester,
@@ -1374,7 +1399,10 @@ void _testRefractometer() {
       await _keHalamanAkhir(tester);
       await _kirimKeAdmin(tester);
 
-      expect(MockStore.instance.sesi.first.namaAlat, 'Refractometer (sesi baru)');
+      expect(
+        MockStore.instance.sesi.first.namaAlat,
+        'Refractometer (sesi baru)',
+      );
     });
 
     /// Dropdown "7. Satuan Refracto" mesti **nyampe ke payload**, bukan cuma
@@ -1413,7 +1441,7 @@ void _testRefractometer() {
               matching: find.byType(Column),
             )
             .first,
-        matching: find.byType(TextField),
+        matching: find.byWidgetPredicate(isianBukanNominal),
       );
       await tester.enterText(kotak.at(0), '1,3362');
       await tester.pumpAndSettle();
@@ -1425,20 +1453,20 @@ void _testRefractometer() {
 
       // DUA-DUANYA, bukan cuma titik yang keisi: satuan itu sifat alatnya,
       // bukan sifat baris yang kebetulan diketik.
-      expect(
-        measurements.map((m) => (m as Map)['satuan']).toList(),
-        ['°Brix', '°Brix'],
-      );
+      expect(measurements.map((m) => (m as Map)['satuan']).toList(), [
+        '°Brix',
+        '°Brix',
+      ]);
 
       // **Titik standarnya ikut ganti, bukan cuma labelnya.** Larutan fisiknya
       // sama — BSAG2.5-0034 dibaca 2,5 °Brix ATAU 1,33659 n20D — tapi angka
       // yang ditulis di lembar kerja beda. Sebelum ini sesi °Brix ngirim titik
       // n20D bareng satuan °Brix, lalu dikoreksi pakai koefisien °Brix: nilai
       // standar satu skala, pembacaan skala lain, dan nggak ada yang error.
-      expect(
-        measurements.map((m) => (m as Map)['titik_ukur']).toList(),
-        [2.5, 40.0],
-      );
+      expect(measurements.map((m) => (m as Map)['titik_ukur']).toList(), [
+        2.5,
+        40.0,
+      ]);
 
       // Backend milih koefisien suhu dari `equipments.satuan`, BUKAN dari
       // satuan per pembacaan — jadi pilihannya mesti nyampe lewat kunci ini
@@ -1631,17 +1659,19 @@ void _testRefractometer() {
     /// Alat baru yang serial-nya belum kecatat di master mesti nampilin kotak
     /// KOSONG, biar teknisi ngisi dari badan alat. Nyisain serial alat
     /// sebelumnya itu kegagalan yang sama, cuma lebih sunyi.
-    test('alat baru tanpa serial mengosongkan kolomnya, bukan nyisain yang lama',
-        () {
-      final isian = buatState()..alat = alat('n20D', serial: 'MT-500-196-30');
-      isian.isiDariAlat();
+    test(
+      'alat baru tanpa serial mengosongkan kolomnya, bukan nyisain yang lama',
+      () {
+        final isian = buatState()..alat = alat('n20D', serial: 'MT-500-196-30');
+        isian.isiDariAlat();
 
-      isian
-        ..alat = alat('n20D', serial: '')
-        ..isiDariAlat();
+        isian
+          ..alat = alat('n20D', serial: '')
+          ..isiDariAlat();
 
-      expect(isian.teks['alat_serial_number']!.text, isEmpty);
-    });
+        expect(isian.teks['alat_serial_number']!.text, isEmpty);
+      },
+    );
 
     /// Pagar yang bikin perbaikan di atas aman: yang DIKETIK teknisi tetap
     /// haram disentuh. Master diisi admin dan sering beda dari unit fisik yang
@@ -1693,19 +1723,20 @@ void _testRefractometer() {
 
     /// Satuan kena kelas bug yang sama, dan taruhannya paling tinggi: dia yang
     /// nentuin koefisien normalisasi suhu di backend (0,00045/°C vs 0,07/°C).
-    test('ganti ke alat °Brix bikin satuannya ikut, kalau teknisi belum milih',
-        () {
-      final isian = buatState()..alat = alat('n20D');
-      isian.isiDariAlat();
-      expect(isian.satuan, 'n20D');
+    test(
+      'ganti ke alat °Brix bikin satuannya ikut, kalau teknisi belum milih',
+      () {
+        final isian = buatState()..alat = alat('n20D');
+        isian.isiDariAlat();
+        expect(isian.satuan, 'n20D');
 
-      isian
-        ..alat = alat('°Brix')
-        ..isiDariAlat();
+        isian
+          ..alat = alat('°Brix')
+          ..isiDariAlat();
 
-      expect(isian.satuan, '°Brix');
-    });
-
+        expect(isian.satuan, '°Brix');
+      },
+    );
 
     /// Angka hasil foto ditandai "udah dicek" SAAT KIRIM, bukan lewat langkah
     /// terpisah sesudahnya.
@@ -1745,23 +1776,29 @@ void _testRefractometer() {
     /// `equipment_satuan` nulis ke data MASTER alat di backend. Kalau lembar pH
     /// ikut ngirimnya, tiap sesi pH diam-diam nyetel `equipments.satuan` jadi
     /// "pH" — data master keubah sama kiriman yang nggak pernah nanya soal itu.
-    test('kunci equipment_satuan cuma ikut buat lembar yang punya kolomnya', () {
-      final refracto = buatState()..alat = alat('n20D');
-      expect(
-        refracto.toSubmission(draft: false).toJson()['equipment_satuan'],
-        'n20D',
-      );
+    test(
+      'kunci equipment_satuan cuma ikut buat lembar yang punya kolomnya',
+      () {
+        final refracto = buatState()..alat = alat('n20D');
+        expect(
+          refracto.toSubmission(draft: false).toJson()['equipment_satuan'],
+          'n20D',
+        );
 
-      final ph = LembarKerjaState(
-        bentuk: LembarKerja.fromJson(contohBentukLembarKerja()),
-        clientRequestId: 'uuid-test',
-      )..alat = alat('n20D');
+        final ph = LembarKerjaState(
+          bentuk: LembarKerja.fromJson(contohBentukLembarKerja()),
+          clientRequestId: 'uuid-test',
+        )..alat = alat('n20D');
 
-      expect(
-        ph.toSubmission(draft: false).toJson().containsKey('equipment_satuan'),
-        isFalse,
-      );
-    });
+        expect(
+          ph
+              .toSubmission(draft: false)
+              .toJson()
+              .containsKey('equipment_satuan'),
+          isFalse,
+        );
+      },
+    );
   });
 }
 
@@ -1804,8 +1841,7 @@ void _testChlorine() {
     });
 
     test('DUA titik, bukan tiga — pH & Turbidimeter kebetulan sama-sama 3', () {
-      final tabel = bentukChlorine()
-          .bagian
+      final tabel = bentukChlorine().bagian
           .firstWhere((b) => b.kode == 'hasil')
           .tabel
           .first;
@@ -1816,8 +1852,7 @@ void _testChlorine() {
     });
 
     test('resolusi SERAGAM 0,01 → desimal per baris sengaja nggak dikirim', () {
-      final tabel = bentukChlorine()
-          .bagian
+      final tabel = bentukChlorine().bagian
           .firstWhere((b) => b.kode == 'hasil')
           .tabel
           .first;
@@ -1829,8 +1864,9 @@ void _testChlorine() {
     });
 
     test('STANDARD-nya larutan chlorine dari DATABASE.csv', () {
-      final standar =
-          bentukChlorine().bagian.firstWhere((b) => b.kode == 'usage_check');
+      final standar = bentukChlorine().bagian.firstWhere(
+        (b) => b.kode == 'usage_check',
+      );
 
       expect(standar.baris.map((b) => b.label), [
         'Chlorine Standard Solution 1.74 mg/L',
@@ -1870,20 +1906,32 @@ void _testChlorine() {
       expect(profilLembarKerjaUntuk('Chlorine Meter'), 'chlorine_meter');
     });
 
-    test('beda huruf besar-kecil & spasi dobel nggak bikin jatuh ke generik', () {
-      expect(profilLembarKerjaUntuk('CHLORINE METER'), 'chlorine_meter');
-      expect(profilLembarKerjaUntuk('  chlorine   meter  '), 'chlorine_meter');
-      expect(profilLembarKerjaUntuk('pH METER'), 'ph_meter');
-      expect(profilLembarKerjaUntuk('turbidimeter'), 'turbidimeter');
-    });
+    test(
+      'beda huruf besar-kecil & spasi dobel nggak bikin jatuh ke generik',
+      () {
+        expect(profilLembarKerjaUntuk('CHLORINE METER'), 'chlorine_meter');
+        expect(
+          profilLembarKerjaUntuk('  chlorine   meter  '),
+          'chlorine_meter',
+        );
+        expect(profilLembarKerjaUntuk('pH METER'), 'ph_meter');
+        expect(profilLembarKerjaUntuk('turbidimeter'), 'turbidimeter');
+      },
+    );
 
     /// Conductivity dipindah dari daftar "belum punya lembar" ke daftar
     /// "punya" 11 Agt 2026 — alat ke-5 masuk, dan sebelum dipetakan di sini
     /// sesinya diam-diam kebuka pakai formulir pH.
     test('Conductivity dua ejaan sama-sama ke conductivity_meter', () {
-      expect(profilLembarKerjaUntuk('Conductivity Meter'), 'conductivity_meter');
+      expect(
+        profilLembarKerjaUntuk('Conductivity Meter'),
+        'conductivity_meter',
+      );
       expect(profilLembarKerjaUntuk('Conductivitymeter'), 'conductivity_meter');
-      expect(profilLembarKerjaUntuk('CONDUCTIVITY  METER'), 'conductivity_meter');
+      expect(
+        profilLembarKerjaUntuk('CONDUCTIVITY  METER'),
+        'conductivity_meter',
+      );
     });
 
     test('alat tanpa lembar khusus tetap null → form generik', () {
@@ -1922,7 +1970,7 @@ void _testChlorine() {
       );
       final kotak = find.descendant(
         of: tabelAfter.first,
-        matching: find.byType(TextField),
+        matching: find.byWidgetPredicate(isianBukanNominal),
       );
 
       // Angka dari sesi asli 0189-CAL-624: titik 1,74 kebaca 1,76 di 25,7 °C.
@@ -1935,10 +1983,10 @@ void _testChlorine() {
       final measurements =
           service.payloadTerakhir!['measurements'] as List<dynamic>;
 
-      expect(
-        measurements.map((m) => (m as Map)['titik_ukur']).toList(),
-        [1.74, 1.83],
-      );
+      expect(measurements.map((m) => (m as Map)['titik_ukur']).toList(), [
+        1.74,
+        1.83,
+      ]);
 
       final titik174 = measurements.first as Map<String, dynamic>;
       expect(titik174['pembacaan'], [1.76, null, null, null, null]);
@@ -2000,7 +2048,7 @@ void _testChlorine() {
       );
       final kotak = find.descendant(
         of: tabelAfter.first,
-        matching: find.byType(TextField),
+        matching: find.byWidgetPredicate(isianBukanNominal),
       );
 
       // Satu baris = 5 Repeat × 2 kotak (mg/L, °C), baris 1,74 duluan.
@@ -2044,7 +2092,9 @@ void _testDropdownGagal() {
     /// nyentang buffer yang bener. Dulu tiga titiknya sekaligus jatuh ke pesan
     /// error cuma gara-gara satu request katalog yang jawabannya sebenernya
     /// nggak dibutuhin.
-    testWidgets('katalog ambruk nggak nyeret standar per titik', (tester) async {
+    testWidgets('katalog ambruk nggak nyeret standar per titik', (
+      tester,
+    ) async {
       _perbesarViewport(tester);
       await _muat(
         tester,
@@ -2144,34 +2194,40 @@ void _testDropdownGagal() {
 /// ini semua test lembar kerja cuma megang pH, jadi kalau jalur `?profil=`
 /// diam-diam balik ke bentuk pH, nggak ada satu pun yang gagal.
 void _testTurbidimeter() {
-  LembarKerja bentukTurbidi({bool untukAdmin = false}) =>
-      LembarKerja.fromJson(contohBentukLembarKerjaTurbidi(untukAdmin: untukAdmin));
+  LembarKerja bentukTurbidi({bool untukAdmin = false}) => LembarKerja.fromJson(
+    contohBentukLembarKerjaTurbidi(untukAdmin: untukAdmin),
+  );
 
   group('Turbidimeter: bentuknya sendiri, bukan pH yang disamar', () {
-    test('profil dilempar ke backend → dokumen & titik ukurnya ikut ganti', () async {
-      final service = MockLembarKerjaService();
+    test(
+      'profil dilempar ke backend → dokumen & titik ukurnya ikut ganti',
+      () async {
+        final service = MockLembarKerjaService();
 
-      final turbidi = await service.ambilBentuk('t', profil: 'turbidimeter');
-      expect(turbidi.kodeDokumen, 'SIDIK-FM-CAL-0530_Rev.2');
-      expect(turbidi.satuan, 'NTU');
-      expect(turbidi.larutanStandar, [1.0, 100.0, 1000.0]);
-    });
+        final turbidi = await service.ambilBentuk('t', profil: 'turbidimeter');
+        expect(turbidi.kodeDokumen, 'SIDIK-FM-CAL-0530_Rev.2');
+        expect(turbidi.satuan, 'NTU');
+        expect(turbidi.larutanStandar, [1.0, 100.0, 1000.0]);
+      },
+    );
 
-    test('profil kosong tetap dapat pH — bukan error, bukan layar kosong', () async {
-      final service = MockLembarKerjaService();
+    test(
+      'profil kosong tetap dapat pH — bukan error, bukan layar kosong',
+      () async {
+        final service = MockLembarKerjaService();
 
-      // Layar lama & tautan yang belum bawa `profil` masih ada di app —
-      // `LembarKerjaScreen.profil` default-nya `ph_meter`, dan `ApiLembarKerja
-      // Service` malah nggak nempelin query-nya sama sekali kalau kosong.
-      // Jadi "tanpa profil" wajib jatuh ke pH, bukan error.
-      final tanpaProfil = await service.ambilBentuk('t');
-      expect(tanpaProfil.kodeDokumen, 'SIDIK-FM-CAL-0509_Rev.4');
-      expect(tanpaProfil.satuan, 'pH');
-    });
+        // Layar lama & tautan yang belum bawa `profil` masih ada di app —
+        // `LembarKerjaScreen.profil` default-nya `ph_meter`, dan `ApiLembarKerja
+        // Service` malah nggak nempelin query-nya sama sekali kalau kosong.
+        // Jadi "tanpa profil" wajib jatuh ke pH, bukan error.
+        final tanpaProfil = await service.ambilBentuk('t');
+        expect(tanpaProfil.kodeDokumen, 'SIDIK-FM-CAL-0509_Rev.4');
+        expect(tanpaProfil.satuan, 'pH');
+      },
+    );
 
     test('resolusi beda PER BARIS, bukan satu angka buat seluruh tabel', () {
-      final tabel = bentukTurbidi()
-          .bagian
+      final tabel = bentukTurbidi().bagian
           .firstWhere((b) => b.kode == 'hasil')
           .tabel
           .first;
@@ -2185,11 +2241,9 @@ void _testTurbidimeter() {
     });
 
     test('pH SEBALIKNYA nggak bawa desimal per baris — resolusinya seragam', () {
-      final tabel = LembarKerja.fromJson(contohBentukLembarKerja())
-          .bagian
-          .firstWhere((b) => b.kode == 'hasil')
-          .tabel
-          .first;
+      final tabel = LembarKerja.fromJson(
+        contohBentukLembarKerja(),
+      ).bagian.firstWhere((b) => b.kode == 'hasil').tabel.first;
 
       // Kalau suatu hari pH ikut bawa `desimal`, yang berubah bukan cuma
       // sertifikatnya — jalur "null = seragam" di [BarisTabelHasil] ikut mati.
@@ -2197,8 +2251,9 @@ void _testTurbidimeter() {
     });
 
     test('STANDARD-nya larutan turbidity, bukan buffer pH', () {
-      final standar =
-          bentukTurbidi().bagian.firstWhere((b) => b.kode == 'usage_check');
+      final standar = bentukTurbidi().bagian.firstWhere(
+        (b) => b.kode == 'usage_check',
+      );
 
       expect(standar.baris.map((b) => b.label), [
         'Turbidity Standard 1 NTU',
@@ -2215,8 +2270,7 @@ void _testTurbidimeter() {
     });
 
     test('kolom tabelnya NTU, bukan pH yang lupa diganti', () {
-      final tabel = bentukTurbidi()
-          .bagian
+      final tabel = bentukTurbidi().bagian
           .firstWhere((b) => b.kode == 'hasil')
           .tabel
           .first;
@@ -2284,7 +2338,7 @@ void _testTurbidimeter() {
       );
       final kotak = find.descendant(
         of: tabelAfter.first,
-        matching: find.byType(TextField),
+        matching: find.byWidgetPredicate(isianBukanNominal),
       );
 
       // Baris pertama = titik 1 NTU. Repeat 1 & 3 diisi, Repeat 2 dilewat.
@@ -2298,10 +2352,11 @@ void _testTurbidimeter() {
       final measurements =
           service.payloadTerakhir!['measurements'] as List<dynamic>;
 
-      expect(
-        measurements.map((m) => (m as Map)['titik_ukur']).toList(),
-        [1.0, 100.0, 1000.0],
-      );
+      expect(measurements.map((m) => (m as Map)['titik_ukur']).toList(), [
+        1.0,
+        100.0,
+        1000.0,
+      ]);
 
       final titik1 = measurements.first as Map<String, dynamic>;
       expect(titik1['pembacaan'], [1.01, null, 0.99, null, null]);
@@ -2351,7 +2406,7 @@ void _testTurbidimeter() {
         of: find
             .ancestor(of: find.text(judul), matching: find.byType(Column))
             .first,
-        matching: find.byType(TextField),
+        matching: find.byWidgetPredicate(isianBukanNominal),
       );
 
       // Satu baris = 5 Repeat × 2 kotak (NTU, °C); baris urut 1 → 100 → 1000.
@@ -2383,10 +2438,11 @@ void _testTurbidimeter() {
       final measurements =
           service.payloadTerakhir!['measurements'] as List<dynamic>;
 
-      expect(
-        measurements.map((m) => (m as Map)['titik_ukur']).toList(),
-        [1.0, 100.0, 1000.0],
-      );
+      expect(measurements.map((m) => (m as Map)['titik_ukur']).toList(), [
+        1.0,
+        100.0,
+        1000.0,
+      ]);
 
       final titik1 = measurements[0] as Map<String, dynamic>;
       final titik100 = measurements[1] as Map<String, dynamic>;
@@ -2398,7 +2454,13 @@ void _testTurbidimeter() {
 
       expect(titik1['pembacaan_sebelum'], [1.0, 1.0, 1.0, 1.0, 1.0]);
       expect(titik100['pembacaan_sebelum'], [99.8, 99.8, 99.8, 99.8, 99.8]);
-      expect(titik1000['pembacaan_sebelum'], [999.0, 999.0, 999.0, 999.0, 999.0]);
+      expect(titik1000['pembacaan_sebelum'], [
+        999.0,
+        999.0,
+        999.0,
+        999.0,
+        999.0,
+      ]);
 
       expect(titik1['suhu'], [23.3, 23.3, 23.3, 23.3, 23.3]);
       expect(titik100['suhu_sebelum'], [23.4, 23.4, 23.4, 23.4, 23.4]);
@@ -2410,8 +2472,14 @@ void _testTurbidimeter() {
           n.cast<double>().reduce((a, b) => a + b) / n.length;
 
       expect(rata(titik1['pembacaan'] as List<dynamic>), closeTo(1.004, 1e-9));
-      expect(rata(titik100['pembacaan'] as List<dynamic>), closeTo(100.02, 1e-9));
-      expect(rata(titik1000['pembacaan'] as List<dynamic>), closeTo(1000.6, 1e-9));
+      expect(
+        rata(titik100['pembacaan'] as List<dynamic>),
+        closeTo(100.02, 1e-9),
+      );
+      expect(
+        rata(titik1000['pembacaan'] as List<dynamic>),
+        closeTo(1000.6, 1e-9),
+      );
     });
 
     testWidgets('sesi baru masuk antrean sebagai Turbidimeter, bukan pH Meter', (
@@ -2455,7 +2523,7 @@ void _testKonfirmasiKirim() {
             matching: find.byType(Column),
           )
           .first,
-      matching: find.byType(TextField),
+      matching: find.byWidgetPredicate(isianBukanNominal),
     );
 
     testWidgets('rata-rata tiap larutan ditunjukin sebelum kekirim', (
@@ -2575,7 +2643,7 @@ void _testKonfirmasiKirim() {
               matching: find.byType(Column),
             )
             .first,
-        matching: find.byType(TextField),
+        matching: find.byWidgetPredicate(isianBukanNominal),
       );
       // As-found sengaja dibikin jauh: kalau kebawa ke rata-rata, angkanya
       // meleset jauh dan test ini gagal keras.
@@ -2716,7 +2784,7 @@ void _testKonfirmasiKirim() {
               matching: find.byType(Column),
             )
             .first,
-        matching: find.byType(TextField),
+        matching: find.byWidgetPredicate(isianBukanNominal),
       );
       await tester.enterText(kotak.first, '4,01');
       await tester.pumpAndSettle();
@@ -2776,7 +2844,8 @@ void _testRevisi() {
     test('catatan admin kebaca utuh, bukan cuma kode kolomnya', () {
       final isi = IsianTeknisi.fromJson(const {
         'revisi_field': ['suhu_awal'],
-        'catatan_revisi': 'Suhu awal 19,8 nggak masuk rentang IK (20±2). '
+        'catatan_revisi':
+            'Suhu awal 19,8 nggak masuk rentang IK (20±2). '
             'Ulangi pembacaannya sesudah alatnya settle 15 menit.',
       });
 
@@ -2828,9 +2897,7 @@ void _testRevisi() {
         clientRequestId: 'x',
       );
 
-      state.muatDariSesi(
-        IsianTeknisi.fromJson(const {'alat_merk': 'Hanna'}),
-      );
+      state.muatDariSesi(IsianTeknisi.fromJson(const {'alat_merk': 'Hanna'}));
 
       expect(state.adaRevisi, isFalse);
     });
@@ -2866,23 +2933,24 @@ void _testRevisi() {
       expect(state.teks['alat_serial_number']!.text, 'HN-BARU-DIKETIK');
     });
 
-    test('pilih alat → identitas & pemilik keisi sendiri dari master', () async {
-      final state = LembarKerjaState(
-        bentuk: LembarKerja.fromJson(contohBentukLembarKerja()),
-        clientRequestId: 'x',
-      );
+    test(
+      'pilih alat → identitas & pemilik keisi sendiri dari master',
+      () async {
+        final state = LembarKerjaState(
+          bentuk: LembarKerja.fromJson(contohBentukLembarKerja()),
+          clientRequestId: 'x',
+        );
 
-      final daftar = await MockEquipmentLookupService().cari('');
-      state.alat = daftar.firstWhere(
-        (a) => a.pelangganNama.isNotEmpty,
-      );
-      state.isiDariAlat();
+        final daftar = await MockEquipmentLookupService().cari('');
+        state.alat = daftar.firstWhere((a) => a.pelangganNama.isNotEmpty);
+        state.isiDariAlat();
 
-      // Data master udah ada waktu pelanggannya didaftarin — nyuruh teknisi
-      // ngetik ulang di lapangan itu kerja dobel yang bikin salah ketik.
-      expect(state.teks['pemilik_nama']!.text, isNotEmpty);
-      expect(state.teks['alat_serial_number']!.text, isNotEmpty);
-    });
+        // Data master udah ada waktu pelanggannya didaftarin — nyuruh teknisi
+        // ngetik ulang di lapangan itu kerja dobel yang bikin salah ketik.
+        expect(state.teks['pemilik_nama']!.text, isNotEmpty);
+        expect(state.teks['alat_serial_number']!.text, isNotEmpty);
+      },
+    );
 
     test('yang udah diketik NGGAK keganti waktu ganti alat', () async {
       final state = LembarKerjaState(

@@ -1,3 +1,4 @@
+import 'dart:collection' show MapBase;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show setEquals;
@@ -147,6 +148,7 @@ class TitikState {
     this.onKetik,
     this.parameter,
     this.titikDitentukan = true,
+    this.petunjukNominal,
     int? noProbeAwal,
   }) : standardId = standardIdTercetak,
        noProbeCtl = TextEditingController(text: noProbeAwal?.toString() ?? ''),
@@ -169,6 +171,10 @@ class TitikState {
   /// KOSONG, dan angkanya ditulis teknisi di lapangan. Lihat
   /// [BarisTabelHasil.titikDitentukan].
   final bool titikDitentukan;
+
+  /// Nominal server yang cuma tampil sebagai petunjuk abu-abu; kotaknya
+  /// sendiri mulai kosong. Lihat [BarisTabelHasil.petunjukNominal].
+  final double? petunjukNominal;
 
   /// Kotak `Setpoint` baris ini — cuma dipakai waktu [titikDitentukan] `false`.
   final TextEditingController titikCtl;
@@ -720,7 +726,11 @@ class LembarKerjaState {
     // admin (`required` di luar draft) — dan bikin teknisi kena 422 gara-gara
     // kolom yang jawabannya hampir selalu "hari ini" itu cuma bikin kesel.
     // Masih bisa dikosongin manual kalau dia mau nyimpen draft.
-    tanggal['tanggal_kalibrasi'] = tanggalKalibrasiAwal ?? DateTime.now();
+    tanggal.tulisSistem(
+      'tanggal_kalibrasi',
+      tanggalKalibrasiAwal ?? DateTime.now(),
+    );
+    _tanggalKalibrasiBawaan = tanggal['tanggal_kalibrasi'];
 
     _selaraskanKotakTeks();
     titikSesi.pasangBatasLembar(bentuk.batasTitik, bentuk.titikSesiBawaan);
@@ -1031,11 +1041,18 @@ class LembarKerjaState {
   /// digambar dan titik yang dikirim jadi beda isi — dan bedanya nggak
   /// memunculkan error di mana pun.
   List<BarisTabelHasil> barisTabel(TabelHasil tabel, [String? satuanCalon]) {
-    final bawaan = tabel.barisUntuk(satuanCalon ?? satuan);
+    final mentah = tabel.barisUntuk(satuanCalon ?? satuan);
 
-    if (barisTambahan > 0 && _barisDiketik(tabel, bawaan)) {
-      return [...bawaan, ..._barisLanjutan(bawaan, barisTambahan)];
+    if (barisTambahan > 0 && _barisDiketik(tabel, mentah)) {
+      return [...mentah, ..._barisLanjutan(mentah, barisTambahan)];
     }
+
+    // Keputusan pemilik 16 Des 2026: kotak nominal SEMUA lembar mulai kosong.
+    // Tabel yang titiknya diatur teknisi lewat pengatur titik (daftar titik
+    // sesi) tidak disentuh — nominalnya memang pilihan teknisi.
+    final bawaan = tabel.titikBisaDiubah
+        ? mentah
+        : [for (final b in mentah) b.denganNominalKosong()];
 
     final titikKustom = _titikKustom[_kodeBagianTabel(tabel)] ?? const [];
     if (!tabel.titikBisaDiubah || titikKustom.isEmpty) return bawaan;
@@ -1335,11 +1352,13 @@ class LembarKerjaState {
       final baris = barisTabel(t);
       for (var i = 0; i < baris.length; i++) {
         if (identical(titikUntukBaris(baris, i, t), s)) {
-          return acuanNominal(t, i)?.titikUkurEfektif;
+          final dariAcuan = acuanNominal(t, i)?.titikUkurEfektif;
+          if (dariAcuan != null) return dariAcuan;
         }
       }
     }
-    return null;
+    // Kotak masih kosong: titik sesi tetap dikenali dari nominal server.
+    return s.petunjukNominal;
   }
 
   /// Alasan nonaktif titik sesi milik baris [s] (`'-'` kalau kosong), atau
@@ -1765,6 +1784,7 @@ class LembarKerjaState {
       t.dispose();
     }
     titik.clear();
+    _teksKameraSel.clear();
 
     for (final bagian in bentuk.bagian) {
       for (final t in bagian.tabel) {
@@ -1780,6 +1800,7 @@ class LembarKerjaState {
               // Baris yang set point-nya kosong di kertas dapat kotaknya
               // sendiri — lihat `TitikState.titikDitentukan`.
               titikDitentukan: b.titikDitentukan,
+              petunjukNominal: b.petunjukNominal,
               tipe: b.tipe,
               label: b.label,
               jumlahPengulangan: t.pengulangan.length,
@@ -2412,7 +2433,9 @@ class LembarKerjaState {
       // baris bernominal-ketik, true ATAU false, supaya server bisa membedakan
       // "bintangnya dicabut" dari klien lama yang tidak mengenalnya. Server
       // cuma memprosesnya di lembar Anak Timbangan.
-      if (tsAcuan != null && !tsAcuan.titikDitentukan) {
+      if (tsAcuan != null &&
+          !tsAcuan.titikDitentukan &&
+          tsAcuan.petunjukNominal == null) {
         isi['bintang'] = tsAcuan.berbintang;
       }
 
@@ -2576,7 +2599,33 @@ class LembarKerjaState {
   int? thermohygroStandardId;
 
   final Map<String, TextEditingController> teks = {};
-  final Map<String, DateTime?> tanggal = {};
+  /// Tulis lewat `[]=` = pilihan/isian teknisi (dilacak, walau nilainya sama
+  /// dengan bawaan); [TanggalIsian.tulisSistem] = bawaan sistem atau kamera.
+  final TanggalIsian tanggal = TanggalIsian();
+
+  /// Isi bawaan `tanggal_kalibrasi` (hari ini) — bukan pilihan teknisi.
+  DateTime? _tanggalKalibrasiBawaan;
+
+  /// Tanggal yang ditaruh kamera per kode field; dipakai membuktikan tanggal
+  /// itu belum diubah teknisi sebelum pindai ulang boleh memperbaikinya.
+  final Map<String, DateTime> tanggalDariKamera = {};
+
+  /// [kode] kosong, masih isi bawaan, atau masih persis tanggal kamera
+  /// sebelumnya — artinya tidak ada pilihan teknisi yang akan tertimpa.
+  bool tanggalBolehDiisiKamera(String kode) {
+    final kini = tanggal[kode];
+    if (kini == null) return true;
+    bool sama(DateTime a, DateTime? b) =>
+        b != null && a.year == b.year && a.month == b.month && a.day == b.day;
+    final kamera = tanggalDariKamera[kode];
+    if (kamera != null) return sama(kini, kamera);
+
+    // Bawaan sistem yang BELUM disentuh teknisi (walau teknisi memilih tanggal
+    // yang sama dengan bawaan, itu tetap pilihannya).
+    return kode == 'tanggal_kalibrasi' &&
+        !tanggal.dipilihTeknisi.contains(kode) &&
+        sama(kini, _tanggalKalibrasiBawaan);
+  }
 
   /// Sel tabel matriks (besaran × titik waktu), keyed [kunciMatriks].
   ///
@@ -3329,6 +3378,8 @@ class LembarKerjaState {
         continue;
       }
 
+      _isiNominalDariBacaan(tujuan, m.titikUkur);
+
       // No. Termokopel ikut pulih — dia nempel ke deret STANDAR dan nentuin
       // koreksi probe mana yang dipakai. Nggak dipulihkan, teknisi membuka
       // lembar revisi dengan kolomnya kosong lalu memilih yang pertama di
@@ -3474,7 +3525,8 @@ class LembarKerjaState {
       // diketik teknisi (`titik_ukur: null`) per urutan — urutan yang sama
       // dengan waktu [_measurementsDeretBernama] merakitnya.
       var posisi = -1;
-      if (baris.isNotEmpty && baris.every((b) => b.titikDitentukan)) {
+      if (baris.isNotEmpty &&
+          baris.every((b) => b.titikDitentukan || b.petunjukNominal != null)) {
         posisi = baris.indexWhere((b) => _titikSama(b.titikUkur, m.titikUkur));
       } else {
         posisi = urutan[m.peranSensor]!.indexOf(m.titikKe);
@@ -4027,7 +4079,9 @@ class LembarKerjaState {
     TitikState? kosong;
 
     for (final t in titik.values) {
-      if (t.titikDitentukan) continue;
+      // Baris bernominal-server (kotak nominal cuma kosong awal) punya
+      // identitas sendiri; jangan dijadikan tempat nominal asing.
+      if (t.titikDitentukan || t.petunjukNominal != null) continue;
 
       final terisi = parseAngka(t.titikCtl.text);
 
@@ -4821,6 +4875,9 @@ class LembarKerjaState {
     if (st.titikDitentukan) return '${st.titikUkur}';
 
     final teks = st.titikCtl.text.trim();
+    if (teks.isEmpty && st.petunjukNominal != null) {
+      return '${st.petunjukNominal}';
+    }
 
     return teks.isEmpty ? null : teks;
   }
@@ -5150,6 +5207,31 @@ class LembarKerjaState {
     int index,
   ) => kunciSel(_kunciPeta(state), tahap, kolom, index);
 
+  /// Kotak nominal baris bernominal-server mulai kosong. Begitu kamera (atau
+  /// pemulihan sesi) menaruh bacaan di baris ini, nominal yang BERPASANGAN
+  /// dengan bacaan itu ikut ditulis — tapi cuma kalau kotaknya masih kosong:
+  /// yang sudah diketik teknisi tidak pernah ditimpa.
+  void _isiNominalDariBacaan(TitikState state, double? nominal) {
+    if (state.titikDitentukan || state.petunjukNominal == null) return;
+    if (state.titikCtl.text.trim().isNotEmpty) return;
+    final n = nominal ?? state.petunjukNominal;
+    if (n == null) return;
+    state.titikCtl.text = formatAngka(n);
+  }
+
+  /// Teks yang kamera taruh di tiap sel tabel (kunci gerbang). Pembeda
+  /// "sel ini hasil kamera yang belum disentuh teknisi" dari "diketik
+  /// teknisi" — termasuk sel yang vonisnya hijau dan tidak masuk [selKamera].
+  /// Dikosongkan tiap tabel dibangun ulang (kunci baris bisa bergeser).
+  final Map<String, String> _teksKameraSel = {};
+
+  /// [teksSekarang] sel [kunci] masih persis yang ditaruh kamera dan teknisi
+  /// belum menekan "Sudah saya cek" — aman diperbaiki pindai ulang.
+  bool _selMasihBacaanKamera(String kunci, String teksSekarang) =>
+      teksSekarang.trim().isNotEmpty &&
+      _teksKameraSel[kunci] == teksSekarang &&
+      !cekTabel.sudahDikonfirmasi(kunci);
+
   int _isiSel(
     TitikState state,
     String tahap,
@@ -5176,12 +5258,24 @@ class LembarKerjaState {
     // Teks asli (`25,50`) menang atas angka: nol di belakang koma ADALAH data
     // (resolusi alat), dan `double` membuangnya. Angka hanya untuk validasi.
     final asli = teksAsli?.trim();
+    // Sel yang SEKARANG masih persis bacaan kamera sebelumnya (belum diubah
+    // atau dikonfirmasi teknisi) boleh diperbaiki pindai ulang; yang diketik
+    // teknisi tidak pernah.
+    final kunciKamera = _kunciGerbang(state, tahap, kolom, index);
+    final timpa = _selMasihBacaanKamera(kunciKamera, kotak.text);
     final baru = asli != null && asli.isNotEmpty
-        ? GabungTabel.nilaiBaruTeks(kotak.text, asli)
-        : GabungTabel.nilaiBaru(kotak.text, nilai, desimal: desimal);
+        ? GabungTabel.nilaiBaruTeks(kotak.text, asli, timpaKamera: timpa)
+        : GabungTabel.nilaiBaru(
+            kotak.text,
+            nilai,
+            desimal: desimal,
+            timpaKamera: timpa,
+          );
     if (baru == null) return 0;
 
     kotak.text = baru;
+    _teksKameraSel[kunciKamera] = baru;
+    _isiNominalDariBacaan(state, null);
 
     final kunci = kunciSel(state.titikUkur, tahap, kolom, index);
 
@@ -6974,4 +7068,35 @@ class LembarKerjaState {
     }
     grid?.dispose();
   }
+}
+
+
+/// Peta tanggal lembar yang membedakan tulisan teknisi (`[]=`, termasuk dari
+/// pemilih tanggal di layar) dari tulisan sistem/kamera ([tulisSistem]).
+class TanggalIsian extends MapBase<String, DateTime?> {
+  final Map<String, DateTime?> _isi = {};
+
+  /// Kode field yang pernah ditulis teknisi.
+  final Set<String> dipilihTeknisi = {};
+
+  @override
+  DateTime? operator [](Object? key) => _isi[key];
+
+  @override
+  void operator []=(String key, DateTime? value) {
+    dipilihTeknisi.add(key);
+    _isi[key] = value;
+  }
+
+  /// Tulis tanpa menandai sebagai pilihan teknisi.
+  void tulisSistem(String key, DateTime? value) => _isi[key] = value;
+
+  @override
+  void clear() => _isi.clear();
+
+  @override
+  Iterable<String> get keys => _isi.keys;
+
+  @override
+  DateTime? remove(Object? key) => _isi.remove(key);
 }

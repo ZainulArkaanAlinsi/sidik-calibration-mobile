@@ -103,6 +103,19 @@ import 'package:flutter_test/flutter_test.dart';
 /// `test/beku/goldens/` TIDAK diperbarui. Rincian: addendum 19 Nov di
 /// `docs/desain-ulang/BEKU.md`. Hash sebelumnya: `dde86ae4...`.
 ///
+/// ## Perubahan hash lewat buka-kunci: kotak nominal mulai kosong (16 Des 2026)
+///
+/// STATUS PERSETUJUAN: EKSPLISIT dari pemilik proyek, 16 Des 2026 (disetujui di
+/// sesi): di SEMUA lembar kotak nominal / titik ukur tiap baris tabel hasil
+/// mulai KOSONG; nominal server cuma petunjuk abu-abu (hintText), diisi
+/// teknisi atau kamera. Tiga berkas berubah hash: `lembar_kerja_state.dart`
+/// (baris bernominal-server jadi isian: `TitikState.petunjukNominal`, kamera
+/// mengisi nominal bila kosong, tanpa menimpa ketikan), `lembar_kerja_tabel.dart`
+/// (kotak nominal `_SelSetpoint` untuk baris bernominal-server, hint abu-abu)
+/// `lembar_kerja_kartu_baris.dart` (hint di kotak nominal kartu) dan `calibration_input_screen.dart` (suhu ruang/kelembapan tidak lagi diisi 23.5/55). Tata
+/// letak, warna, ukuran tidak berubah. Hash sebelumnya: `55d8cf56...` (state),
+/// `1ae79621...` (tabel), `0545ba19...` (kartu baris).
+///
 /// ## Perubahan hash lewat buka-kunci: tanpa gerbang "wajib dicek" (28 Nov 2026)
 ///
 /// STATUS PERSETUJUAN: EKSPLISIT dari pemilik proyek, 28 Nov 2026 (jawaban atas
@@ -176,7 +189,7 @@ const Map<String, String> _hashBeku = {
   'lib/screens/calibration/lembar_kerja_screen.dart':
       '3825c5aaf22bb799a6e4e26637505ee01eb92892d149d83f3b182acaa32113b2',
   'lib/screens/calibration/lembar_kerja_state.dart':
-      '55d8cf560290f5f8a2f40b842c81f511dfcc6eadda8cdbfb5e48b684beb982b0',
+      'f69eccbcab7039315b0e0348c4520e65c1c3424ddeb6a16ab183dc274d09e291',
   'lib/screens/calibration/kinerja_lembar.dart':
       '917349ab3dd082f607678d2d526f1c5010b474d1c90c3ca4ff674d9b91b8f2ce',
   'lib/screens/calibration/grid_sensor_state.dart':
@@ -188,15 +201,15 @@ const Map<String, String> _hashBeku = {
   'lib/screens/calibration/temperatur_indikator_gerbang_screen.dart':
       'b9e4bb15b3c0e8d235f4b174215bac674e43d31c39b4212093dab9bdd96d55a6',
   'lib/screens/calibration/calibration_input_screen.dart':
-      '74ea2de6dcdc8d7c1f4ee25a4003e6b2321fdf9792e29b739f3df44ae3b0024f',
+      '5edef7e8f242baa326b4db64bb24072077f11d0fb37541468f1bf92cbb8c440b',
   'lib/screens/calibration/widgets/lembar_kerja_grid.dart':
       'e0ce76c9d5a838011b92cae083d5c101712459447fe5dd19392519f53c4c37e1',
   'lib/screens/calibration/widgets/lembar_kerja_matriks.dart':
       '14b8b067d15bc0d3283336c2e9681146b3f6218b31c1df09b3e6de3fd4633979',
   'lib/screens/calibration/widgets/lembar_kerja_tabel.dart':
-      '1ae79621bad74d4b73f4987a20c50559a640e056d38d95e8cdeabfe6c996f04d',
+      'eaf2cd34ad61ad6af3bbb0d01fa34beefa8c369438119335d7d7f4bddfa19fc1',
   'lib/screens/calibration/widgets/lembar_kerja_kartu_baris.dart':
-      '0545ba19fa95af8b078c038bcf6d16bc9ee376d19c3ab5a8025becd9249ed1d3',
+      'f3dbe6f116631d4cd5508a544bc902ed7865b0004345bcc663c5389b13d4deb7',
   'lib/screens/calibration/widgets/keypad_angka.dart':
       'd29dd2b952da2f88fff48b33c060c4f96aceaece18ea4e00ea82c8534e492b4b',
   'lib/screens/calibration/widgets/pengatur_titik.dart':

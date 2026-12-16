@@ -1,12 +1,16 @@
 import '../../models/bacaan_lembar_awan.dart';
 import '../../models/lembar_kerja.dart';
+import '../../services/identitas_kertas.dart' show parseTanggalKertas;
+import '../calibration/cek_bacaan_kamera.dart' show StatusCekSel;
 import '../calibration/lembar_kerja_state.dart';
 
 /// Isian lembar di LUAR tabel yang ikut terbaca dari foto: bidang identitas /
 /// spesifikasi (range, resolusi, ...) menurut KUNCI field profil, dan kotak
 /// centang standar. Semuanya USULAN dan hanya menyentuh kotak yang masih
-/// kosong (nilai teknisi tidak pernah ditimpa); yang tidak punya tempat di
-/// lembar ini dilewati. Dipisah dari `lembar_kerja_state.dart` (beku): hanya
+/// kosong ATAU yang isinya masih persis hasil kamera sebelumnya (pindai ulang
+/// memperbaiki bacaan lama); nilai teknisi tidak pernah ditimpa, dan bacaan
+/// kosong tidak pernah menimpa apa pun. Yang tidak punya tempat di lembar ini
+/// dilewati. Dipisah dari `lembar_kerja_state.dart` (beku): hanya
 /// memakai anggota publiknya.
 extension TambahanFotoIsian on LembarKerjaState {
   /// Tuang bidang di luar tabel ke kotak teks lembar. Dua sumber, urutan ini:
@@ -18,15 +22,29 @@ extension TambahanFotoIsian on LembarKerjaState {
   int terapkanBidangAwan(BacaanLembarAwan b) {
     var terisi = 0;
     final tipe = _tipeField();
+    final satuanField = _satuanField();
 
     bool isi(String kode, String nilai) {
       final kotak = teks[kode];
-      final v = nilai.trim();
+      var v = nilai.trim();
       if (kotak == null || v.isEmpty) return false;
-      if (kotak.text.trim().isNotEmpty) return false;
       final t = tipe[kode];
-      // Kotak angka hanya menerima tulisan yang memang satu angka.
-      if (t == TipeField.angka && !_satuAngka.hasMatch(v)) return false;
+      // Kotak angka hanya menerima tulisan yang memang satu angka; satuan di
+      // belakangnya diterima bila SAMA dengan satuan field (angka tak diubah).
+      if (t == TipeField.angka) {
+        final angka = _angkaBersatuan(v, satuanField[kode]);
+        if (angka == null) return false;
+        v = angka;
+      }
+      // Terisi: hanya boleh ditimpa bila isinya masih hasil kamera yang belum
+      // diubah/dikonfirmasi teknisi.
+      if (kotak.text.trim().isNotEmpty) {
+        final masihKamera =
+            isianDariFoto.contains(kode) &&
+            cekIsian.status(kode, ditandai: true, teks: kotak.text) ==
+                StatusCekSel.perluCek;
+        if (!masihKamera) return false;
+      }
       if (t != TipeField.teks &&
           t != TipeField.teksPanjang &&
           t != TipeField.angka) {
@@ -40,11 +58,67 @@ extension TambahanFotoIsian on LembarKerjaState {
       return true;
     }
 
+    // Field PILIHAN (mis. Lokasi Inlab/Insitu): server mengirim LABEL opsi yang
+    // tercetak ("Inlab") atau kodenya ("lab"). Hanya cocok PERSIS dengan label
+    // ATAU nilai SATU opsi (tanpa beda huruf besar/kecil) yang diisi; selain
+    // itu dibiarkan kosong. Kotak yang sudah diketik teknisi tidak ditimpa.
+    final fieldPerKode = {
+      for (final bagian in bentuk.bagian)
+        for (final f in bagian.field) f.kode: f,
+    };
+    bool isiPilihan(String kode, String teksPilihan) {
+      final f = fieldPerKode[kode];
+      final kotak = teks[kode];
+      if (f == null || kotak == null || f.spesifikasiAlat) return false;
+      final k = teksPilihan.trim().toLowerCase();
+      if (k.isEmpty) return false;
+      final cocok = {
+        for (final p in f.pilihan)
+          if (p.label.trim().toLowerCase() == k ||
+              p.nilai.trim().toLowerCase() == k)
+            p.nilai,
+      };
+      if (cocok.length != 1) return false;
+      if (kotak.text.trim().isNotEmpty &&
+          !(isianDariFoto.contains(kode) &&
+              cekIsian.status(kode, ditandai: true, teks: kotak.text) ==
+                  StatusCekSel.perluCek)) {
+        return false;
+      }
+      if (kotak.text == cocok.single) return false;
+      kotak.text = cocok.single;
+      isianDariFoto.add(kode);
+      cekIsian.tandai(kode, kotak.text);
+      terisi++;
+
+      return true;
+    }
+
+    // Tanggal tulisan kertas (hari-bulan-tahun, `parseTanggalKertas` tidak
+    // menebak): kosong, masih bawaan, atau masih tanggal kamera sebelumnya.
+    bool isiTanggal(String kode, String teksTanggal) {
+      final tgl = parseTanggalKertas(teksTanggal, sekarang: DateTime.now());
+      if (tgl == null || !tanggalBolehDiisiKamera(kode)) return false;
+      if (tanggal[kode] == tgl) return false;
+      tanggal.tulisSistem(kode, tgl);
+      tanggalDariKamera[kode] = tgl;
+      return true;
+    }
+
     final sem = b.semantik;
     if (sem != null) {
       for (final e in sem.bidang.entries) {
         final v = e.value;
         if (!v.bisaDiisi || v.teks == null) continue;
+        if (tipe[e.key] == TipeField.pilihan) {
+          if (!v.ragu) isiPilihan(e.key, v.teks!);
+          continue;
+        }
+        if (tipe[e.key] == TipeField.tanggal) {
+          // Tanggal: hanya yang valid DAN tidak ragu; ambigu = dibiarkan.
+          if (!v.ragu && isiTanggal(e.key, v.teks!)) terisi++;
+          continue;
+        }
         isi(e.key, v.teks!);
       }
     }
@@ -247,6 +321,11 @@ extension TambahanFotoIsian on LembarKerjaState {
     return terisi;
   }
 
+  Map<String, String?> _satuanField() => {
+    for (final bagian in bentuk.bagian)
+      for (final f in bagian.field) f.kode: f.satuan,
+  };
+
   Map<String, TipeField> _tipeField() => {
     for (final bagian in bentuk.bagian)
       for (final f in bagian.field) f.kode: f.tipe,
@@ -274,6 +353,34 @@ String _kunciLabel(String s) => s
 final _nomorUrut = RegExp(r'^(\d{1,2})\s*[.)]');
 
 final _satuAngka = RegExp(r'^[+-]?\d+(?:[.,]\d+)?$');
+
+final _angkaDenganToken = RegExp(r'^([+-]?\d+(?:[.,]\d+)?)\s*(\S{1,6})$');
+
+/// Kelompok satuan yang dianggap SAMA tulisan (`°C`/`C`/`oC`, `%`/`%RH`/`RH`).
+String? _kelompokSatuan(String? s) {
+  final k = (s ?? '')
+      .toLowerCase()
+      .replaceAll('º', '°')
+      .replaceAll('℃', '°c')
+      .replaceAll(RegExp(r'\s+'), '');
+  return switch (k) {
+    '°c' || 'c' || 'oc' => 'celsius',
+    '%' || '%rh' || 'rh' => 'persen',
+    _ => null,
+  };
+}
+
+/// Angka murni dari [v]: satu angka tanpa satuan, atau angka + token satuan
+/// yang kelompoknya sama dengan [satuanField] ("23,5 °C" di kotak °C ->
+/// "23,5"). Angkanya tidak diubah; satuan lain/tak dikenal = `null`.
+String? _angkaBersatuan(String v, String? satuanField) {
+  if (_satuAngka.hasMatch(v)) return v;
+  final m = _angkaDenganToken.firstMatch(v);
+  if (m == null) return null;
+  final token = _kelompokSatuan(m.group(2));
+  if (token == null || token != _kelompokSatuan(satuanField)) return null;
+  return m.group(1);
+}
 
 final _labelRange = RegExp(
   r'\b(range|rentang|measuring|capacity|kapasitas)\b',

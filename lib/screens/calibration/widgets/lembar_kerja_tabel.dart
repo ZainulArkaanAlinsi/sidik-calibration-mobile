@@ -322,7 +322,21 @@ class LembarKerjaTabel extends StatelessWidget {
                     tinggi: tinggiKepala,
                   ),
                   for (var iBaris = 0; iBaris < barisTabel.length; iBaris++)
-                    if (!barisTabel[iBaris].titikDitentukan)
+                    if (!barisTabel[iBaris].titikDitentukan &&
+                        // Baris bernominal-server yang terkunci / nonaktif tetap
+                        // memakai sel label: keterangan alasannya ada di situ.
+                        !(barisTabel[iBaris].petunjukNominal != null &&
+                            (isian.titikTerkunci(
+                                  barisTabel[iBaris].titikUkur,
+                                ) ||
+                                isian.alasanNonaktifUntuk(
+                                      isian.titikUntukBaris(
+                                        barisTabel,
+                                        iBaris,
+                                        tabel,
+                                      ),
+                                    ) !=
+                                    null)))
                       // Kertas TIDS mencetak tujuh baris `Setpoint` KOSONG —
                       // angkanya ditulis teknisi di lapangan, bukan dipatok
                       // master seperti buffer pH. Jadi kolom kiri baris ini kotak
@@ -332,6 +346,11 @@ class LembarKerjaTabel extends StatelessWidget {
                         tinggi: ukuran.tinggi * potongan.length,
                         state: isian.titikUntukBaris(barisTabel, iBaris, tabel),
                         satuan: isian.satuanTampilUntuk(barisTabel[iBaris]),
+                        // Baris bernominal-server: labelnya (nominal + satuan)
+                        // jadi petunjuk abu-abu di kotak yang kosong.
+                        petunjuk: barisTabel[iBaris].petunjukNominal == null
+                            ? null
+                            : _labelBaris(barisTabel[iBaris]),
                         onBerubah: onBerubah,
                         // Tabel kedua dst. di lembar ber-deret-bernama (posisi
                         // Gaya, UP/DOWN Proving Ring, Hydrometer, Volumetric):
@@ -2009,6 +2028,7 @@ class _SelSetpoint extends StatelessWidget {
     required this.state,
     required this.satuan,
     required this.onBerubah,
+    this.petunjuk,
     this.acuan,
     this.alasanNonaktif,
   });
@@ -2016,6 +2036,9 @@ class _SelSetpoint extends StatelessWidget {
   final double lebar;
   final double tinggi;
   final TitikState? state;
+
+  /// Petunjuk abu-abu (nominal server + satuan) di kotak yang masih kosong.
+  final String? petunjuk;
 
   /// Alasan titik sesi baris ini dinonaktifkan — kotaknya baca-saja.
   final String? alasanNonaktif;
@@ -2062,6 +2085,7 @@ class _SelSetpoint extends StatelessWidget {
               controller: state!.titikCtl,
               wajib: alasanNonaktif == null,
               builder: (context, terisi) => TextField(
+                key: ValueKey('nominal-baris-${state!.titikUkur}'),
                 controller: state!.titikCtl,
                 enabled: alasanNonaktif == null,
                 textAlign: TextAlign.center,
@@ -2089,14 +2113,19 @@ class _SelSetpoint extends StatelessWidget {
                   context,
                   wajib: alasanNonaktif == null,
                   terisi: terisi,
-                  tandaDiHint: true,
+                  // Petunjuk nominal dibiarkan polos (tanpa `*`): kotaknya
+                  // tetap bertanda wajib lewat warna tepi.
+                  tandaDiHint: petunjuk == null,
                   base: InputDecoration(
                     isDense: true,
-                    hintText: satuan,
-                    hintStyle: const TextStyle(fontSize: 11),
+                    // Nominal server cuma petunjuk abu-abu, bukan isi.
+                    hintText: petunjuk ?? satuan,
+                    // Petunjuk nominal+satuan lebih panjang dari satuan saja:
+                    // huruf & jarak sedikit lebih kecil supaya tidak kepotong.
+                    hintStyle: TextStyle(fontSize: petunjuk == null ? 11 : 10),
                     filled: alasanNonaktif != null,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 4,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: petunjuk == null ? 4 : 2,
                       vertical: 8,
                     ),
                     border: const OutlineInputBorder(),

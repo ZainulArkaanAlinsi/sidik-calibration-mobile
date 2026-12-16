@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/nominal_uji.dart';
 import 'package:sidik_calibration/models/equipment_lookup.dart';
 import 'package:sidik_calibration/models/lembar_kerja.dart';
 import 'package:sidik_calibration/screens/calibration/lembar_kerja_state.dart';
@@ -79,6 +80,7 @@ void main() {
       status: 'aktif',
       satuan: 'mS/cm',
     );
+    ketikNominalDariPetunjuk(isian);
 
     return isian;
   }
@@ -102,7 +104,8 @@ void main() {
 
     // Cuma titik tengah yang diisi — baris kosong tetap ikut kekirim supaya
     // admin lihat kolom mana yang bolong.
-    isian.titik[1412]!.kotak('sesudah_adjustment', 'pembacaan', 0).text = '1413';
+    isian.titik[1412]!.kotak('sesudah_adjustment', 'pembacaan', 0).text =
+        '1413';
 
     expect(urutanKirim(isian), [25, 1412, 111]);
   });

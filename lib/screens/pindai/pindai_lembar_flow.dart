@@ -614,6 +614,7 @@ Future<_Pengenalan?> _ambilDanKenali({
   // dialog tambahan. Hasilnya ditempel pada byte foto yang sama, jadi lembar
   // kerja tidak mengunggah ulang.
   BacaanLembarAwan? awan;
+  JenisGalatAwan? jenisGalatAwan;
   if (ref.read(pembacaAwanAktifProvider)) {
     showDialog<void>(
       context: context,
@@ -635,6 +636,7 @@ Future<_Pengenalan?> _ambilDanKenali({
     try {
       final r = await ref.read(bacaLembarAwanProvider)(bita);
       awan = r.bacaan;
+      jenisGalatAwan = r.galat?.jenis;
       if (r.galat?.jenis != JenisGalatAwan.dimatikan) {
         unawaited(
           ref
@@ -655,6 +657,13 @@ Future<_Pengenalan?> _ambilDanKenali({
     }
     // Berhasil atau gagal: lembar kerja tidak mengunggah foto ini lagi.
     tandaiAwanDicoba(bita);
+    // 502/504/timeout = sementara: lembar kerja boleh mencoba awan sekali lagi.
+    // Kuota habis (429) / ditolak (403, 503) tidak diulang.
+    if (awan == null &&
+        (jenisGalatAwan == JenisGalatAwan.gagal ||
+            jenisGalatAwan == JenisGalatAwan.offline)) {
+      tandaiAwanGagalSementara(bita);
+    }
   }
   KeputusanPindai? keputusanAwan;
   if (awan != null) {

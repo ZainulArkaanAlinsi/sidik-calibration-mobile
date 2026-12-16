@@ -173,14 +173,20 @@ class _Kartu extends StatelessWidget {
         key: key,
         controller: ctl,
         enabled: bolehIsi,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+        keyboardType: const TextInputType.numberWithOptions(
+          decimal: true,
+          signed: true,
+        ),
         textAlign: TextAlign.center,
         style: theme.textTheme.bodyMedium,
         decoration: InputDecoration(
           isDense: true,
           border: const OutlineInputBorder(),
           enabledBorder: borderCek(status),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 4,
+            vertical: 10,
+          ),
         ),
         onChanged: (_) => isian.onIsianDiketik?.call(),
       ),
@@ -244,7 +250,10 @@ class _Kartu extends StatelessWidget {
                 children: [
                   SizedBox(
                     width: 72,
-                    child: Text('$judulUlang ${r + 1}', style: theme.textTheme.bodySmall),
+                    child: Text(
+                      '$judulUlang ${r + 1}',
+                      style: theme.textTheme.bodySmall,
+                    ),
                   ),
                   for (var c = 0; c < t.kolom.length; c++)
                     Expanded(
@@ -287,7 +296,9 @@ class _Kartu extends StatelessWidget {
     for (var k = 0; k < tabel.length; k++) {
       final t = tabel[k];
       final baris = isian.barisTabel(t);
-      final ts = indeks < baris.length ? isian.titikUntukBaris(baris, indeks, t) : null;
+      final ts = indeks < baris.length
+          ? isian.titikUntukBaris(baris, indeks, t)
+          : null;
       if (ts == null || t.kolom.isEmpty) continue;
 
       // Apa yang diketik dan satuannya — "Pembacaan Dial (Div)", "°C". Tanpa
@@ -295,7 +306,8 @@ class _Kartu extends StatelessWidget {
       // (tinjauan 6 Okt 2026). Tabel berkolom ganda menulis kolomnya di
       // sub-grid, jadi di sini cukup satuannya.
       final kolom = t.kolom.first;
-      final satuanKotak = isian.satuanDipilih ??
+      final satuanKotak =
+          isian.satuanDipilih ??
           kolom.satuan ??
           isian.bentuk.satuanUntuk(baris[indeks]);
       final keterangan = [
@@ -422,26 +434,37 @@ class _Kartu extends StatelessWidget {
                         key: ValueKey('kartu-nominal-$nomor'),
                         controller: tsAcuan.titikCtl,
                         enabled: bolehIsi,
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                          signed: true,
+                        ),
                         decoration: InputDecoration(
                           isDense: true,
                           border: const OutlineInputBorder(),
                           labelText: judulNominal,
+                          hintText: tsAcuan.petunjukNominal == null
+                              ? null
+                              : barisAcuan[indeks].label,
                           // Bintang keping kedua (`20*`) — seperti di kertas.
                           suffixIcon: berbintang
                               ? IconButton(
                                   key: ValueKey('kartu-bintang-$nomor'),
-                                  tooltip: 'Bintang: keping kedua bernominal sama',
+                                  tooltip:
+                                      'Bintang: keping kedua bernominal sama',
                                   icon: Icon(
-                                    tsAcuan.berbintang ? Icons.star : Icons.star_border,
+                                    tsAcuan.berbintang
+                                        ? Icons.star
+                                        : Icons.star_border,
                                   ),
                                   onPressed: !bolehIsi
                                       ? null
                                       : () {
-                                    tsAcuan.titikCtl.text =
-                                        LembarKerjaKartuBaris.alihBintang(tsAcuan.titikCtl.text);
-                                    onBerubah();
-                                  },
+                                          tsAcuan.titikCtl.text =
+                                              LembarKerjaKartuBaris.alihBintang(
+                                                tsAcuan.titikCtl.text,
+                                              );
+                                          onBerubah();
+                                        },
                                 )
                               : null,
                         ),
@@ -456,13 +479,20 @@ class _Kartu extends StatelessWidget {
                       // `kb` = kotak per baris. Tanpa awalan ini kolom `nominal`
                       // Timbangan bertabrakan dengan kunci kepala nominal.
                       key: ValueKey('kartu-kb-${f.kode}-$nomor'),
-                      controller: tsAcuan.kotakBarisCtl(acuan.kunciTabel, f.kode),
+                      controller: tsAcuan.kotakBarisCtl(
+                        acuan.kunciTabel,
+                        f.kode,
+                      ),
                       enabled: bolehIsi,
                       // `daftar_angka` (susunan keping `20+20+10`) butuh
                       // tombol `+`, yang tidak ada di keyboard angka.
-                      keyboardType: f.tipe == TipeField.teks || f.tipe == TipeField.daftarAngka
+                      keyboardType:
+                          f.tipe == TipeField.teks ||
+                              f.tipe == TipeField.daftarAngka
                           ? TextInputType.text
-                          : const TextInputType.numberWithOptions(decimal: true),
+                          : const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
                       decoration: InputDecoration(
                         isDense: true,
                         border: const OutlineInputBorder(),
@@ -472,7 +502,9 @@ class _Kartu extends StatelessWidget {
                         labelText: (isian.satuanField(f) ?? '').isEmpty
                             ? f.label
                             : '${f.label} — ${isian.satuanField(f)}',
-                        hintText: f.tipe == TipeField.daftarAngka ? 'Pisahkan tiap keping dengan +' : null,
+                        hintText: f.tipe == TipeField.daftarAngka
+                            ? 'Pisahkan tiap keping dengan +'
+                            : null,
                       ),
                       onChanged: (_) => isian.onIsianDiketik?.call(),
                     ),
@@ -484,7 +516,9 @@ class _Kartu extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.xs),
               child: Text(
-                AppLocalizations.of(context).titikSesiNonaktifLabel(alasanNonaktif),
+                AppLocalizations.of(
+                  context,
+                ).titikSesiNonaktifLabel(alasanNonaktif),
                 key: ValueKey('kartu-nonaktif-$nomor'),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
@@ -493,16 +527,20 @@ class _Kartu extends StatelessWidget {
             ),
           const SizedBox(height: AppSpacing.sm),
           if (berdampingan)
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: blokSejajar)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: blokSejajar,
+            )
           else ...[
             // Kepala kolom X1..Xn — tidak dipakai di mode vertikal (label
             // bacaannya ada di tiap baris).
-            if (!vertikal) Row(
-              children: [
-                const SizedBox(width: 104),
-                Expanded(child: kepalaUlang(jumlahUlang)),
-              ],
-            ),
+            if (!vertikal)
+              Row(
+                children: [
+                  const SizedBox(width: 104),
+                  Expanded(child: kepalaUlang(jumlahUlang)),
+                ],
+              ),
             const SizedBox(height: AppSpacing.xs),
             ...barisTabel,
           ],

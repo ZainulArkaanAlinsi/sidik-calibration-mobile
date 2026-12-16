@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'support/nominal_uji.dart';
 import 'package:sidik_calibration/l10n/app_localizations.dart';
 import 'package:sidik_calibration/models/pratinjau_hitung.dart';
 import 'package:sidik_calibration/providers/auth_provider.dart';
@@ -16,7 +17,6 @@ import 'package:sidik_calibration/services/standard_service.dart';
 import 'package:sidik_calibration/services/token_storage.dart';
 
 import 'support/halaman_lembar.dart';
-
 
 /// Pratinjau hitung (`POST /api/calibrations/preview`) buat Spectrophotometer.
 ///
@@ -81,13 +81,14 @@ void main() {
       await _bukaLembar(tester, service: service);
       await _pilihAlat(tester);
       await keHalamanAkhir(tester);
+      await ketikSemuaNominal(tester);
 
       // Satu baris Holmium: tiga kotak pertama di tabel pertama. Dicari lewat
       // tabelnya, bukan lewat urutan `TextField` di layar — kolom formulir di
       // atas tabel jumlahnya beda-beda per role & per alat.
       final kotak = find.descendant(
         of: find.byType(LembarKerjaTabel).first,
-        matching: find.byType(TextField),
+        matching: find.byWidgetPredicate(isianBukanNominal),
       );
 
       for (var i = 0; i < 3; i++) {
@@ -121,10 +122,7 @@ void main() {
       // Panelnya nampilin angka backend + judul kelompok dari `remark`.
       expect(find.text('HASIL HITUNG SEMENTARA'), findsOneWidget);
       // Dua kali: judul tabel isiannya, dan kepala kelompok di panel hasil.
-      expect(
-        find.text('Wave Length ( λ ) - Filter Holmium'),
-        findsNWidgets(2),
-      );
+      expect(find.text('Wave Length ( λ ) - Filter Holmium'), findsNWidgets(2));
       expect(find.text('280,00'), findsWidgets);
       expect(find.text('-0,40'), findsWidgets);
       expect(find.text('0,43'), findsWidgets);
@@ -135,17 +133,16 @@ void main() {
       // Titik yang belum bisa dihitung wajib kelihatan — tiap titik kosong
       // ngurangin dasar hitung kelompoknya.
       expect(find.text('BELUM BISA DIHITUNG'), findsOneWidget);
-      expect(
-        find.textContaining('Baru 1 pembacaan terisi'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Baru 1 pembacaan terisi'), findsOneWidget);
     });
   });
 }
 
 Widget _app(MockLembarKerjaService service) => ProviderScope(
   overrides: [
-    tokenStorageProvider.overrideWithValue(InMemoryTokenStorage('mock-token-1')),
+    tokenStorageProvider.overrideWithValue(
+      InMemoryTokenStorage('mock-token-1'),
+    ),
     authServiceProvider.overrideWithValue(MockAuthService()),
     lembarKerjaServiceProvider.overrideWithValue(service),
     standardServiceProvider.overrideWithValue(MockStandardService()),
@@ -161,7 +158,6 @@ Widget _app(MockLembarKerjaService service) => ProviderScope(
     home: const LembarKerjaScreen(profil: 'spectrophotometer'),
   ),
 );
-
 
 Future<MockLembarKerjaService> _bukaLembar(
   WidgetTester tester, {
@@ -184,14 +180,12 @@ Future<MockLembarKerjaService> _bukaLembar(
   return dipakai;
 }
 
-
 Future<void> _pilihAlat(WidgetTester tester) async {
   await tester.tap(find.textContaining('Pilih alat'));
   await tester.pumpAndSettle();
   await tester.tap(find.text('pH Meter Mettler Toledo · B628755900').last);
   await tester.pumpAndSettle();
 }
-
 
 /// Potongan respons ASLI `POST /api/calibrations/preview` buat sesi
 /// `DEMO-SPECTRO-NIAGA` — satu titik per kelompok, plus satu titik yang backend

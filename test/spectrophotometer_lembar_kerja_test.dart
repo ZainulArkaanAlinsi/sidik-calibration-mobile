@@ -1,7 +1,7 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'support/nominal_uji.dart';
 import 'package:sidik_calibration/l10n/app_localizations.dart';
 import 'package:sidik_calibration/models/lembar_kerja.dart';
 import 'package:sidik_calibration/providers/auth_provider.dart';
@@ -20,7 +20,6 @@ import 'package:sidik_calibration/services/standard_service.dart';
 import 'package:sidik_calibration/services/token_storage.dart';
 
 import 'support/halaman_lembar.dart';
-
 
 /// Bentuk lembar kerja Spectrophotometer (alat ke-6, `SIDIK-IK-CAL-0508_Rev.4`)
 /// — tiga tabel dalam satu bagian, satuan campur, dan satu bagian yang tampil
@@ -162,7 +161,10 @@ void main() {
       await keHalamanAkhir(tester);
 
       final tabelT = find.byType(LembarKerjaTabel).at(2);
-      final kotak = find.descendant(of: tabelT, matching: find.byType(TextField));
+      final kotak = find.descendant(
+        of: tabelT,
+        matching: find.byWidgetPredicate(isianBukanNominal),
+      );
 
       expect(kotak, findsNWidgets(30));
 
@@ -275,7 +277,6 @@ void main() {
     });
   });
 
-
   group('pindai lembar kerja', () {
     /// Tombol pindai HARUS ngikut `siap_pindai` dari server.
     ///
@@ -284,8 +285,7 @@ void main() {
     /// angka mendarat di sel yang salah — persis kegagalan yang mau dicegah
     /// fitur ini. Nyalain paksa "biar bisa dites dulu" cuma bikin teknisi
     /// percaya jalur yang belum boleh dipakai.
-          });
-
+  });
 
   group('titik per tabel', () {
     /// Tiga tabel spektro berbagi satu `titik` di state, tapi titiknya
@@ -310,14 +310,8 @@ void main() {
       expect(state.titikTabel(tabel[2]), hasLength(5));
 
       // Satuannya nggak nyampur: tabel nm nggak kebawa titik %T.
-      expect(
-        state.titikTabel(tabel[0]).every((t) => t.satuan == 'nm'),
-        isTrue,
-      );
-      expect(
-        state.titikTabel(tabel[2]).every((t) => t.satuan == '%T'),
-        isTrue,
-      );
+      expect(state.titikTabel(tabel[0]).every((t) => t.satuan == 'nm'), isTrue);
+      expect(state.titikTabel(tabel[2]).every((t) => t.satuan == '%T'), isTrue);
 
       // Pesan "x dari y sel" ngitung tabelnya sendiri: blok %T 5 titik × 6
       // pengulangan × 1 kolom = 30, bukan seluruh lembar.
@@ -342,6 +336,7 @@ void main() {
       final service = await _bukaLembar(tester);
       await _pilihAlat(tester);
       await keHalamanAkhir(tester);
+      await ketikSemuaNominal(tester);
 
       final bentuk = LembarKerja.fromJson(contohBentukLembarKerjaSpectro());
       final tabel = bentuk.bagianHasil!.tabel;
@@ -352,7 +347,7 @@ void main() {
       for (var t = 0; t < tabel.length; t++) {
         final kotak = find.descendant(
           of: find.byType(LembarKerjaTabel).at(t),
-          matching: find.byType(TextField),
+          matching: find.byWidgetPredicate(isianBukanNominal),
         );
         final kolom = tabel[t].pengulangan.length;
 
@@ -421,7 +416,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(LembarKerjaTabel),
-          matching: find.byType(TextField),
+          matching: find.byWidgetPredicate(isianBukanNominal),
         ),
         findsNWidgets(87),
       );
@@ -454,7 +449,9 @@ Widget _app(
     // UI pindai udah dimatiin di produksi (`AppConfig.pindaiLembarAktif`).
     // Yang nyalain cuma test yang emang nguji alur pindainya.
     pindaiLembarAktifProvider.overrideWithValue(pindaiAktif),
-    tokenStorageProvider.overrideWithValue(InMemoryTokenStorage('mock-token-1')),
+    tokenStorageProvider.overrideWithValue(
+      InMemoryTokenStorage('mock-token-1'),
+    ),
     authServiceProvider.overrideWithValue(MockAuthService()),
     lembarKerjaServiceProvider.overrideWithValue(service),
     standardServiceProvider.overrideWithValue(MockStandardService()),
@@ -473,7 +470,6 @@ Widget _app(
     home: const LembarKerjaScreen(profil: 'spectrophotometer'),
   ),
 );
-
 
 Future<MockLembarKerjaService> _bukaLembar(
   WidgetTester tester, {

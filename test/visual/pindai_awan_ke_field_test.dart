@@ -255,9 +255,8 @@ void main() {
     expect(find.byType(AlertDialog), findsNothing);
   });
 
-  testWidgets('bacaan awan dari beranda dipakai ulang: tanpa unggah kedua', (
-    tester,
-  ) async {
+  testWidgets('bacaan awan dari beranda tanpa semantik: SATU panggilan ulang '
+      'dengan kode_profil lembar ini (butir 1 audit 16 Des)', (tester) async {
     final png = Uint8List.fromList(
       img.encodePng(img.Image(width: 40, height: 30)),
     );
@@ -272,7 +271,7 @@ void main() {
         return (bacaan: null, galat: null);
       },
     );
-    expect(dipanggil, 0);
+    expect(dipanggil, 1, reason: 'maks 1 panggilan ulang per foto');
     expect(r.terisi, 3);
   });
 
