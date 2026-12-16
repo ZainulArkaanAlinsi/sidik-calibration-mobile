@@ -59,6 +59,20 @@ void tandaiAwanDicoba(Uint8List jpeg) => _awanDicoba[jpeg] = true;
 bool awanSudahDicoba(Uint8List? jpeg) =>
     jpeg != null && (_awanDicoba[jpeg] ?? false);
 
+/// Percobaan awan di beranda gagal SEMENTARA (502/504 atau timeout/offline),
+/// bukan kuota habis (429) atau ditolak (403/503): lembar kerja boleh mencoba
+/// awan SEKALI lagi untuk foto ini sebelum jatuh ke ML Kit. Sekali per foto:
+/// dihabiskan oleh [habiskanCobaUlangAwan].
+final _awanGagalSementara = Expando<bool>('awanGagalSementara');
+
+void tandaiAwanGagalSementara(Uint8List jpeg) =>
+    _awanGagalSementara[jpeg] = true;
+
+bool awanBolehCobaUlang(Uint8List? jpeg) =>
+    jpeg != null && (_awanGagalSementara[jpeg] ?? false);
+
+void habiskanCobaUlangAwan(Uint8List jpeg) => _awanGagalSementara[jpeg] = false;
+
 /// Penanda "foto ini SUDAH menggeser lembar ke jenis lain" dan "foto ini SUDAH
 /// memakai satu-satunya panggilan ulang pembaca awan": pindah lembar otomatis
 /// paling banyak sekali dan memanggil awan ulang paling banyak sekali per foto

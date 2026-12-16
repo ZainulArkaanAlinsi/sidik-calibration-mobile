@@ -1420,8 +1420,8 @@ void main() {
         expect(_lembar(tester).profil, 'ph_meter');
       });
 
-      testWidgets('beranda 502: lembar yang dibuka TIDAK mengunggah ulang '
-          '(langsung ML Kit)', (tester) async {
+      testWidgets('beranda 502 (gagal sementara): lembar mencoba awan SEKALI '
+          'lagi, lalu ML Kit', (tester) async {
         var panggilan = 0;
         final pembaca = _PembacaPutaran([_kakiPh]);
         await pasangAwan(
@@ -1436,6 +1436,28 @@ void main() {
         expect(_adaLembar(), isTrue);
         expect(panggilan, 1, reason: 'hanya beranda');
         // Lembar membaca foto yang sama sendiri: beri waktu jalurnya selesai.
+        await _tunggu(tester, () => _adaSnack(), maks: 60);
+        expect(panggilan - 1, 1, reason: 'lembar mencoba awan tepat sekali');
+      });
+
+      testWidgets('beranda 429 (kuota habis): lembar TIDAK mengunggah ulang '
+          '(langsung ML Kit)', (tester) async {
+        var panggilan = 0;
+        final pembaca = _PembacaPutaran([_kakiPh]);
+        await pasangAwan(
+          tester,
+          null,
+          pembaca: pembaca,
+          galat: const GalatPembacaAwan(
+            JenisGalatAwan.terlaluSering,
+            status: 429,
+          ),
+          pakaiMesinPalsu: false,
+          dipanggil: () => panggilan++,
+        );
+        await _pindai(tester);
+        expect(_adaLembar(), isTrue);
+        expect(panggilan, 1, reason: 'hanya beranda');
         await _tunggu(tester, () => _adaSnack(), maks: 60);
         expect(panggilan - 1, 0, reason: 'lembar tidak memanggil awan lagi');
       });

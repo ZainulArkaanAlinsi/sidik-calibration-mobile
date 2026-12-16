@@ -523,11 +523,18 @@ _bacaDariAwan({
   required LembarKerjaState isian,
 }) async {
   var awan = ambilBacaanAwan(bita);
+  // Jawaban yang baru dipanggil DI SINI sudah dengan `kode_profil` lembar ini;
+  // hanya jawaban pinjaman dari beranda yang mungkin belum.
+  var panggilanBaru = false;
   // Beranda sudah mencoba dan gagal (502/429/timeout): jangan unggah ulang.
+  // Pengecualian: gagal SEMENTARA di beranda (502/504/timeout) boleh dicoba
+  // sekali lagi di sini ([awanBolehCobaUlang]); kuota habis/403 tidak.
   if (awan == null &&
-      !awanSudahDicoba(bita) &&
+      (!awanSudahDicoba(bita) || awanBolehCobaUlang(bita)) &&
       ref.read(pembacaAwanAktifProvider)) {
+    panggilanBaru = true;
     tandaiAwanDicoba(bita);
+    habiskanCobaUlangAwan(bita);
     final l10n = AppLocalizations.of(context);
     final navigator = Navigator.of(context);
     _tampilkanProgres(context, l10n);
@@ -572,13 +579,45 @@ _bacaDariAwan({
     return (hasil: null, awan: null, template: template, lembarLain: kodeLain);
   }
 
+  // Jawaban pinjaman dari beranda tanpa `semantik` (atau untuk profil lain
+  // dari lembar yang dibuka): panggil ulang SEKALI dengan `kode_profil` lembar
+  // ini. Gagal = tetap pakai jawaban lama; tidak ada panggilan kedua per foto.
+  if (!panggilanBaru &&
+      perluPanggilUlangUntukProfil(awan, template.templateId) &&
+      !fotoSudahPanggilUlang(bita) &&
+      ref.read(pembacaAwanAktifProvider) &&
+      context.mounted) {
+    tandaiSudahPanggilUlang(bita);
+    final l10n = AppLocalizations.of(context);
+    final navigator = Navigator.of(context);
+    _tampilkanProgres(context, l10n);
+    try {
+      final r = await ref.read(bacaLembarAwanProvider)(
+        bita,
+        petunjukAlat: namaPendekJudul(template.judul),
+        kodeProfil: template.templateId,
+      );
+      final baru = r.bacaan;
+      if (baru != null) {
+        tempelBacaanAwan(bita, baru);
+        awan = baru;
+      }
+    } catch (e, st) {
+      catatGalatPindai('asli-awan-ulang', e, st);
+    } finally {
+      if (navigator.mounted) navigator.pop(); // tutup dialog progres
+    }
+  }
+
   // Kertas memuat lebih banyak termokopel daripada baris lembar (oven/bath:
   // templat 9, kertas 10+ yang terisi): perluas baris lembar seperti tombol
   // "tambah termokopel" dan baris templat, lalu petakan seperti biasa.
+  // Tidak pernah null di sini: dicek di atas, dan hanya diganti jawaban non-null.
+  final bacaan = awan!;
   var pakai = template;
   final luas = perluasGridDariFoto(
     template,
-    awan,
+    bacaan,
     idTabelGrid: idTabelGridServer,
   );
   if (luas != null && isian.grid != null) {
@@ -587,8 +626,8 @@ _bacaDariAwan({
   }
 
   return (
-    hasil: bacaanAwanKeHasilAsli(awan, pakai),
-    awan: awan,
+    hasil: bacaanAwanKeHasilAsli(bacaan, pakai),
+    awan: bacaan,
     template: pakai,
     lembarLain: null,
   );
