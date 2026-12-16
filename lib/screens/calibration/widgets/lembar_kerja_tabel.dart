@@ -2120,10 +2120,12 @@ class _SelSetpoint extends StatelessWidget {
                     isDense: true,
                     // Nominal server cuma petunjuk abu-abu, bukan isi.
                     hintText: petunjuk ?? satuan,
-                    hintStyle: const TextStyle(fontSize: 11),
+                    // Petunjuk nominal+satuan lebih panjang dari satuan saja:
+                    // huruf & jarak sedikit lebih kecil supaya tidak kepotong.
+                    hintStyle: TextStyle(fontSize: petunjuk == null ? 11 : 10),
                     filled: alasanNonaktif != null,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 4,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: petunjuk == null ? 4 : 2,
                       vertical: 8,
                     ),
                     border: const OutlineInputBorder(),

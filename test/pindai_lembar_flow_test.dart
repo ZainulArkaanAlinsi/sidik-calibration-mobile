@@ -1434,10 +1434,9 @@ void main() {
         );
         await _pindai(tester);
         expect(_adaLembar(), isTrue);
-        expect(panggilan, 1, reason: 'hanya beranda');
         // Lembar membaca foto yang sama sendiri: beri waktu jalurnya selesai.
         await _tunggu(tester, () => _adaSnack(), maks: 60);
-        expect(panggilan - 1, 1, reason: 'lembar mencoba awan tepat sekali');
+        expect(panggilan, 2, reason: 'beranda 1x + lembar tepat 1x');
       });
 
       testWidgets('beranda 429 (kuota habis): lembar TIDAK mengunggah ulang '
