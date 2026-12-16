@@ -9,7 +9,8 @@ import '../../models/izin.dart';
 import '../../models/standard.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/izin_provider.dart';
-import '../../providers/calibration_input_provider.dart' show standardCrudProvider;
+import '../../providers/calibration_input_provider.dart'
+    show standardCrudProvider;
 import '../../providers/dashboard_provider.dart' show TokenHilangException;
 import '../../widgets/app_button.dart';
 import '../../widgets/daftar_kartu_adaptif.dart';
@@ -37,7 +38,9 @@ class StandardListScreen extends ConsumerWidget {
 
     final Widget isi;
     if (data != null) {
-      isi = data.isEmpty ? const _Kosong() : _Isi(items: data, isAdmin: isAdmin);
+      isi = data.isEmpty
+          ? const _Kosong()
+          : _Isi(items: data, isAdmin: isAdmin);
     } else if (standar.hasError) {
       isi = _Gagal(
         pesan: standar.error is TokenHilangException
@@ -55,7 +58,8 @@ class StandardListScreen extends ConsumerWidget {
         children: [
           Expanded(
             child: RefreshIndicator(
-              onRefresh: () => ref.read(standardCrudProvider.notifier).muatUlang(),
+              onRefresh: () =>
+                  ref.read(standardCrudProvider.notifier).muatUlang(),
               child: isi,
             ),
           ),
@@ -148,19 +152,31 @@ class _StandardCard extends ConsumerWidget {
     }
   }
 
-  /// Sisa hari sampai masa berlaku habis. Null kalau tanggalnya tidak ada.
+  /// Sisa hari sampai masa berlaku habis. Server yang menentukan
+  /// (`hari_menuju_kadaluarsa`); hitungan lokal hanya cadangan buat server
+  /// lama. Null kalau tanggalnya tidak ada.
   int? get _sisaHari {
+    if (item.hariMenujuKadaluarsa != null) return item.hariMenujuKadaluarsa;
     final sampai = item.berlakuSampai;
     if (sampai == null) return null;
     final hariIni = DateUtils.dateOnly(DateTime.now());
     return DateUtils.dateOnly(sampai).difference(hariIni).inDays;
   }
 
+  /// "Mau habis" menurut server (ambang per organisasi). Angka 30 hari hanya
+  /// cadangan kalau server belum mengirim `status_kalibrasi`.
+  bool get _hampirHabis {
+    final status = item.statusKalibrasi;
+    if (status != null) return status == 'warning';
+    final sisa = _sisaHari;
+    return item.masihBerlaku && sisa != null && sisa <= 30;
+  }
+
   String? _keteranganBerlaku(AppLocalizations l10n) {
     final sampai = item.berlakuSampai;
     if (sampai == null) return null;
     final sisa = _sisaHari;
-    if (item.masihBerlaku && sisa != null && sisa <= 30) {
+    if (item.masihBerlaku && sisa != null && _hampirHabis) {
       return l10n.standarHabisHari(sisa);
     }
     return l10n.standarSampai(DateFormat('d MMM yyyy').format(sampai));
@@ -209,9 +225,7 @@ class _StandardCard extends ConsumerWidget {
           keterangan: _keteranganBerlaku(l10n),
           warna: !item.masihBerlaku
               ? AppColors.statusBahaya(context)
-              : (_sisaHari != null && _sisaHari! <= 30
-                    ? AppColors.statusPeringatan(context)
-                    : null),
+              : (_hampirHabis ? AppColors.statusPeringatan(context) : null),
         ),
       ],
       aksi: [
@@ -255,7 +269,11 @@ class _Kosong extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.xl),
       children: [
         const SizedBox(height: AppSpacing.xl),
-        Icon(Icons.straighten_outlined, size: 56, color: theme.colorScheme.outline),
+        Icon(
+          Icons.straighten_outlined,
+          size: 56,
+          color: theme.colorScheme.outline,
+        ),
         const SizedBox(height: AppSpacing.md),
         Text(
           l10n.standarEmptyTitle,

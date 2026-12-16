@@ -414,9 +414,11 @@ class MeasurementResult {
   final double rataRata;
   final double error;
   final double koreksi;
+
   /// `null` = master jenis alat ini tak punya kolom stdev (bukan 0).
   final double? standarDeviasi;
   final int jumlahPengulangan;
+
   /// `null` = jenis alat yang masternya tak punya kolom ini (persis master,
   /// jangan dikarang). Bukan 0.
   final double? typeA;
@@ -633,7 +635,8 @@ class CertificateRef {
       status: json['status'] as String? ?? 'menunggu_generate',
       pdfUrl: json['pdf_url'] as String?,
       qrToken: json['qr_token'] as String?,
-      qrUrl: json['qr_url'] as String?,
+      // Server mengirim `qr_payload` (URL siap pakai); `qr_url` nama lama.
+      qrUrl: (json['qr_payload'] ?? json['qr_url']) as String?,
     );
   }
 }
