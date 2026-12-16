@@ -22,6 +22,8 @@ class Standard {
     this.noSertifikat = '',
     this.tertelusurKe = '',
     this.berlakuSampai,
+    this.statusKalibrasi,
+    this.hariMenujuKadaluarsa,
     this.drift,
     this.koefisienSuhu,
     this.parameterKondisi,
@@ -36,6 +38,16 @@ class Standard {
   final String noSertifikat;
   final String tertelusurKe;
   final DateTime? berlakuSampai;
+
+  /// `valid` / `warning` / `expired` dari server (`StandardResource`), dihitung
+  /// pakai ambang hari milik ORGANISASI. Layar memakai ini, bukan angka mati
+  /// 30 hari, supaya label di daftar Standar sama dengan label di detail sesi.
+  /// Null kalau server lama belum mengirimnya.
+  final String? statusKalibrasi;
+
+  /// Sisa hari bertanda dari server: positif = sisa, negatif = sudah lewat,
+  /// null = standar tanpa tanggal berlaku.
+  final int? hariMenujuKadaluarsa;
 
   /// Standar yang `false` ditolak `422` kalau dipakai — jangan ditampilin
   /// bisa dipilih (bukan disembunyikan dari list, cuma dinonaktifkan;
@@ -80,8 +92,7 @@ class Standard {
     if (serialNumber.isNotEmpty) 'serial_number': serialNumber,
     if (noSertifikat.isNotEmpty) 'no_sertifikat': noSertifikat,
     if (tertelusurKe.isNotEmpty) 'tertelusur_ke': tertelusurKe,
-    if (berlakuSampai != null)
-      'berlaku_sampai': tanggalApi(berlakuSampai!),
+    if (berlakuSampai != null) 'berlaku_sampai': tanggalApi(berlakuSampai!),
     'ketidakpastian': ketidakpastian,
     if (satuanKetidakpastian.isNotEmpty)
       'satuan_ketidakpastian': satuanKetidakpastian,
@@ -134,6 +145,8 @@ class Standard {
         String s => DateTime.tryParse(s),
         _ => null,
       },
+      statusKalibrasi: json['status_kalibrasi'] as String?,
+      hariMenujuKadaluarsa: (json['hari_menuju_kadaluarsa'] as num?)?.toInt(),
       masihBerlaku: json['masih_berlaku'] as bool? ?? false,
       ketidakpastian: (json['ketidakpastian'] as num?)?.toDouble(),
       satuanKetidakpastian: teks('satuan_ketidakpastian'),
