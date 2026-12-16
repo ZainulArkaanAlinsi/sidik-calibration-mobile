@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/nominal_uji.dart';
 import 'package:sidik_calibration/models/equipment_lookup.dart';
 import 'package:sidik_calibration/models/lembar_kerja.dart';
 import 'package:sidik_calibration/screens/calibration/lembar_kerja_state.dart';
@@ -53,6 +54,7 @@ void main() {
       rangeMax: 50,
       resolusi: 0.001,
     );
+    ketikNominalDariPetunjuk(isian);
 
     return isian;
   }

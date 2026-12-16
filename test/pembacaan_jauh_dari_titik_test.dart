@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/nominal_uji.dart';
 import 'package:sidik_calibration/models/lembar_kerja.dart';
 import 'package:sidik_calibration/screens/calibration/lembar_kerja_state.dart';
 
@@ -39,9 +40,24 @@ void main() {
             ],
             'pengulangan': [1, 2, 3, 4, 5],
             'baris': [
-              {'titik_ukur': 25, 'label': '25', 'satuan': 'µS/cm', 'desimal': 1},
-              {'titik_ukur': 1.412, 'label': '1,412', 'satuan': 'mS/cm', 'desimal': 3},
-              {'titik_ukur': 111, 'label': '111', 'satuan': 'mS/cm', 'desimal': 2},
+              {
+                'titik_ukur': 25,
+                'label': '25',
+                'satuan': 'µS/cm',
+                'desimal': 1,
+              },
+              {
+                'titik_ukur': 1.412,
+                'label': '1,412',
+                'satuan': 'mS/cm',
+                'desimal': 3,
+              },
+              {
+                'titik_ukur': 111,
+                'label': '111',
+                'satuan': 'mS/cm',
+                'desimal': 2,
+              },
             ],
           },
         ],
@@ -49,10 +65,15 @@ void main() {
     ],
   });
 
-  LembarKerjaState isianBaru() => LembarKerjaState(
-    bentuk: lembarConductivity(),
-    clientRequestId: 'tes-jauh',
-  );
+  LembarKerjaState isianBaru() {
+    final isian = LembarKerjaState(
+      bentuk: lembarConductivity(),
+      clientRequestId: 'tes-jauh',
+    );
+    ketikNominalDariPetunjuk(isian);
+
+    return isian;
+  }
 
   void isi(LembarKerjaState isian, double titik, List<String> nilai) {
     for (var i = 0; i < nilai.length; i++) {

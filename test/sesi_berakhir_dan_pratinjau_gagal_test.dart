@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/nominal_uji.dart';
 import 'package:sidik_calibration/l10n/app_localizations.dart';
 import 'package:sidik_calibration/models/calibration_detail.dart';
 import 'package:sidik_calibration/models/equipment_lookup.dart';
@@ -70,7 +71,9 @@ void main() {
       tokenStorageProvider.overrideWithValue(token),
       simpananDrafLokalProvider.overrideWithValue(SimpananDrafLokalMemori()),
       sumberTokenPushProvider.overrideWithValue(const TanpaTokenPush()),
-      authServiceProvider.overrideWithValue(MockAuthService(jeda: Duration.zero)),
+      authServiceProvider.overrideWithValue(
+        MockAuthService(jeda: Duration.zero),
+      ),
       lembarKerjaServiceProvider.overrideWithValue(lembar),
       standardServiceProvider.overrideWithValue(MockStandardService()),
       roomServiceProvider.overrideWithValue(MockRoomService()),
@@ -125,10 +128,11 @@ void main() {
           matching: find.byType(Column),
         )
         .first,
-    matching: find.byType(TextField),
+    matching: find.byWidgetPredicate(isianBukanNominal),
   );
 
   Future<void> isi(WidgetTester tester, String a, String b) async {
+    await ketikSemuaNominal(tester);
     await tester.enterText(kotakAfter().at(0), a);
     await tester.enterText(kotakAfter().at(1), b);
     await tester.pump(const Duration(milliseconds: 900));
@@ -149,7 +153,9 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Sesi berakhir, silakan masuk lagi.'), findsOneWidget);
     expect(find.textContaining('Unauthenticated'), findsNothing);
@@ -169,10 +175,7 @@ void main() {
     lembar.gagalPratinjau = true;
     await isi(tester, '4.01', '22.3');
     expect(find.byKey(const ValueKey('pratinjau-gagal-basi')), findsOneWidget);
-    expect(
-      find.textContaining('Pratinjau terakhir gagal'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Pratinjau terakhir gagal'), findsOneWidget);
     expect(find.text('HASIL HITUNG SEMENTARA'), findsOneWidget);
 
     lembar.gagalPratinjau = false;

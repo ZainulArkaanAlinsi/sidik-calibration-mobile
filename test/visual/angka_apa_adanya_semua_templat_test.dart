@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import '../support/nominal_uji.dart';
 import 'package:sidik_calibration/models/bacaan_lembar_awan.dart';
 import 'package:sidik_calibration/models/calibration_detail.dart';
 import 'package:sidik_calibration/models/equipment_lookup.dart';
@@ -93,19 +94,24 @@ BacaanLembarAwan _jawab(
   );
 }
 
-LembarKerjaState _tekanan() =>
-    LembarKerjaState(
-        bentuk: LembarKerja.fromJson(contohBentukLembarKerjaConductivity()),
-        clientRequestId: 'uji-angka-apa-adanya',
-      )
-      ..alat = const EquipmentLookup(
-        id: 1,
-        namaAlat: 'Conductivity',
-        serialNumber: 'UJI-1',
-        kategori: 'analitik',
-        status: 'aktif',
-        satuan: 'bar',
-      );
+LembarKerjaState _tekanan() {
+  final isian =
+      LembarKerjaState(
+          bentuk: LembarKerja.fromJson(contohBentukLembarKerjaConductivity()),
+          clientRequestId: 'uji-angka-apa-adanya',
+        )
+        ..alat = const EquipmentLookup(
+          id: 1,
+          namaAlat: 'Conductivity',
+          serialNumber: 'UJI-1',
+          kategori: 'analitik',
+          status: 'aktif',
+          satuan: 'bar',
+        );
+  ketikNominalDariPetunjuk(isian);
+
+  return isian;
+}
 
 const _idTabel = 'sesudah_adjustment';
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/nominal_uji.dart';
 import 'package:sidik_calibration/l10n/app_localizations.dart';
 import 'package:sidik_calibration/models/calibration_detail.dart';
 import 'package:sidik_calibration/models/equipment_lookup.dart';
@@ -125,10 +126,11 @@ void main() {
           matching: find.byType(Column),
         )
         .first,
-    matching: find.byType(TextField),
+    matching: find.byWidgetPredicate(isianBukanNominal),
   );
 
   Future<void> isiTitik4(WidgetTester tester) async {
+    await ketikSemuaNominal(tester);
     await tester.enterText(kotakAfter().at(0), '4.00');
     await tester.enterText(kotakAfter().at(1), '22.2');
     await tester.pump();

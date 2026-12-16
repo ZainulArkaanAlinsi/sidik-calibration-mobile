@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/nominal_uji.dart';
 import 'package:sidik_calibration/l10n/app_localizations.dart';
 import 'package:sidik_calibration/providers/auth_provider.dart';
 import 'package:sidik_calibration/providers/calibration_input_provider.dart';
@@ -42,29 +43,30 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
   }
 
-  Widget app(MockLembarKerjaService service, {String profil = 'ph_meter'}) => ProviderScope(
-    overrides: [
-      tokenStorageProvider.overrideWithValue(
-        InMemoryTokenStorage('mock-token-1'),
-      ),
-      authServiceProvider.overrideWithValue(MockAuthService()),
-      lembarKerjaServiceProvider.overrideWithValue(service),
-      standardServiceProvider.overrideWithValue(MockStandardService()),
-      roomServiceProvider.overrideWithValue(MockRoomService()),
-      equipmentLookupServiceProvider.overrideWithValue(
-        MockEquipmentLookupService(),
-      ),
-      worksheetScanServiceProvider.overrideWithValue(
-        MockWorksheetScanService(),
-      ),
-    ],
-    child: MaterialApp(
-      locale: const Locale('id'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: LembarKerjaScreen(profil: profil),
-    ),
-  );
+  Widget app(MockLembarKerjaService service, {String profil = 'ph_meter'}) =>
+      ProviderScope(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(
+            InMemoryTokenStorage('mock-token-1'),
+          ),
+          authServiceProvider.overrideWithValue(MockAuthService()),
+          lembarKerjaServiceProvider.overrideWithValue(service),
+          standardServiceProvider.overrideWithValue(MockStandardService()),
+          roomServiceProvider.overrideWithValue(MockRoomService()),
+          equipmentLookupServiceProvider.overrideWithValue(
+            MockEquipmentLookupService(),
+          ),
+          worksheetScanServiceProvider.overrideWithValue(
+            MockWorksheetScanService(),
+          ),
+        ],
+        child: MaterialApp(
+          locale: const Locale('id'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: LembarKerjaScreen(profil: profil),
+        ),
+      );
 
   /// `MockAuthService.me()` jeda 600 ms lewat `Future.delayed`, dan timer
   /// kayak gitu nggak ngejadwalin frame — `pumpAndSettle` doang balik duluan.
@@ -77,9 +79,7 @@ void main() {
   Future<void> siapkanLembar(WidgetTester tester) async {
     await tester.tap(find.textContaining('Pilih alat'));
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.text('pH Meter Mettler Toledo · B628755900').last,
-    );
+    await tester.tap(find.text('pH Meter Mettler Toledo · B628755900').last);
     await tester.pumpAndSettle();
 
     final lanjut = find.text('Lanjut ke halaman berikutnya');
@@ -87,6 +87,8 @@ void main() {
       await tester.tap(lanjut);
       await tester.pumpAndSettle();
     }
+    // Kotak nominal mulai kosong: teknisi mengetik nominal tiap baris.
+    await ketikSemuaNominal(tester);
   }
 
   /// Titik pH 4, Repeat 1: pembacaan `0.40` — tepat 10× di bawah nominalnya,
@@ -99,7 +101,7 @@ void main() {
     );
     final kotak = find.descendant(
       of: tabelAfter.first,
-      matching: find.byType(TextField),
+      matching: find.byWidgetPredicate(isianBukanNominal),
     );
 
     await tester.enterText(kotak.at(0), '0.40');
@@ -130,7 +132,7 @@ void main() {
     );
     final kotak = find.descendant(
       of: tabelAfter.first,
-      matching: find.byType(TextField),
+      matching: find.byWidgetPredicate(isianBukanNominal),
     );
 
     // Baris ketiga (titik 59003 cP), Repeat 1. Tiap Repeat dua sub-kolom
@@ -154,14 +156,18 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    expect(service.jumlahKirim, 1, reason: 'lembar viscometer nggak jadi kekirim');
+    expect(
+      service.jumlahKirim,
+      1,
+      reason: 'lembar viscometer nggak jadi kekirim',
+    );
 
     // Angkanya nyampe APA ADANYA — nggak dibuletin, nggak dibuang.
     final measurements =
         service.payloadTerakhir!['measurements'] as List<dynamic>;
-    final titik = measurements.firstWhere(
-      (m) => (m as Map)['titik_ukur'] == 59003,
-    ) as Map<String, dynamic>;
+    final titik =
+        measurements.firstWhere((m) => (m as Map)['titik_ukur'] == 59003)
+            as Map<String, dynamic>;
 
     expect((titik['pembacaan'] as List<dynamic>).first, 631.74);
   });

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/nominal_uji.dart';
 import 'package:sidik_calibration/l10n/app_localizations.dart';
 import 'package:sidik_calibration/models/equipment_lookup.dart';
 import 'package:sidik_calibration/models/lembar_kerja.dart';
@@ -71,13 +72,19 @@ void main() {
     if (suhuWajib) 'suhu_wajib': true,
   });
 
-  LembarKerjaState isianBaru({EquipmentLookup? alat, bool suhuWajib = false}) =>
-      LembarKerjaState(
-          bentuk: bentukPh(suhuWajib: suhuWajib),
-          clientRequestId: 'uji-ringkasan',
-        )
-        ..alat = alat
-        ..isiDariAlat();
+  LembarKerjaState isianBaru({EquipmentLookup? alat, bool suhuWajib = false}) {
+    final isian =
+        LembarKerjaState(
+            bentuk: bentukPh(suhuWajib: suhuWajib),
+            clientRequestId: 'uji-ringkasan',
+          )
+          ..alat = alat
+          ..isiDariAlat();
+    // Teknisi mengetik nominal tiap baris (kotak nominal mulai kosong).
+    ketikNominalDariPetunjuk(isian);
+
+    return isian;
+  }
 
   void perbesarViewport(WidgetTester tester, {Size? ukuran}) {
     tester.view.physicalSize = ukuran ?? const Size(1000, 14000);
@@ -144,15 +151,15 @@ void main() {
   final tombolKembali = find.byKey(const ValueKey('ringkasan-kembali'));
   final kirimDiLayar = find.text('Kirim ke admin');
 
-  Finder kotakAfter() => find.descendant(
-    of: find
-        .ancestor(
-          of: find.text('After adjustment Reading'),
-          matching: find.byType(Column),
-        )
-        .first,
-    matching: find.byType(TextField),
-  );
+  Finder tabelAfter() => find
+      .ancestor(
+        of: find.text('After adjustment Reading'),
+        matching: find.byType(Column),
+      )
+      .first;
+
+  // Kotak pembacaan/suhu saja; nominal baris diketik lewat [ketikNominalTabel].
+  Finder kotakAfter() => kotakTanpaNominal(tabelAfter());
 
   // ------------------------------------------------- susunan (tanpa layar)
 
@@ -442,6 +449,7 @@ void main() {
         await pilihAlat(tester, 'pH Meter Mettler Toledo · B628755900');
         await keHalamanTerakhir(tester);
 
+        await ketikNominalTabel(tester, tabelAfter(), ['4', '7', '10,01']);
         await tester.enterText(kotakAfter().at(0), '4.01');
         await tester.pumpAndSettle();
 

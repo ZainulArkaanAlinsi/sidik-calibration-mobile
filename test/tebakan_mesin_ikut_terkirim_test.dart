@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'support/nominal_uji.dart';
 import 'package:sidik_calibration/models/equipment_lookup.dart';
 import 'package:sidik_calibration/models/lembar_kerja.dart';
 import 'package:sidik_calibration/screens/calibration/lembar_kerja_state.dart';
@@ -37,18 +38,19 @@ void main() {
   ({LembarKerjaState isian, TabelHasil tabel}) siapkan() {
     final b = bentuk();
 
-    final isian = LembarKerjaState(
-      bentuk: b,
-      clientRequestId: 'uji-tebakan-mesin',
-    )..alat = const EquipmentLookup(
-      // `toSubmission` butuh alat — identitas barangnya, bukan kolom wajib.
-      id: 11,
-      namaAlat: 'Viscometer',
-      serialNumber: 'V12345',
-      kategori: 'viskositas',
-      status: 'aktif',
-      satuan: 'cP',
-    );
+    final isian =
+        LembarKerjaState(bentuk: b, clientRequestId: 'uji-tebakan-mesin')
+          ..alat = const EquipmentLookup(
+            // `toSubmission` butuh alat — identitas barangnya, bukan kolom wajib.
+            id: 11,
+            namaAlat: 'Viscometer',
+            serialNumber: 'V12345',
+            kategori: 'viskositas',
+            status: 'aktif',
+            satuan: 'cP',
+          );
+
+    ketikNominalDariPetunjuk(isian);
 
     return (
       isian: isian,
@@ -88,10 +90,9 @@ void main() {
     final s = siapkan();
     addTearDown(s.isian.dispose);
 
-    s.isian.terapkanHasilFotoTabel(
-      [sel(1018.0, 1, '123,4', keyakinan: 0.93)],
-      tabel: s.tabel,
-    );
+    s.isian.terapkanHasilFotoTabel([
+      sel(1018.0, 1, '123,4', keyakinan: 0.93),
+    ], tabel: s.tabel);
 
     // Teknisi melihat angkanya salah dan membetulkannya di kotak yang sama.
     // Ini jalur yang dulu menghapus buktinya.
@@ -123,10 +124,9 @@ void main() {
     addTearDown(s.isian.dispose);
 
     // Cuma Repeat 3 yang datang dari foto; Repeat 1 diketik teknisi.
-    s.isian.terapkanHasilFotoTabel(
-      [sel(1018.0, 3, '77,7', keyakinan: 0.5)],
-      tabel: s.tabel,
-    );
+    s.isian.terapkanHasilFotoTabel([
+      sel(1018.0, 3, '77,7', keyakinan: 0.5),
+    ], tabel: s.tabel);
     s.isian.titik[1018.0]!.kotak('sesudah_adjustment', 'pembacaan', 0).text =
         '11,1';
 
@@ -141,7 +141,8 @@ void main() {
     expect(
       ocr[0],
       isNull,
-      reason: 'Repeat 1 diketik tangan — dia tidak boleh mengaku dari kamera, '
+      reason:
+          'Repeat 1 diketik tangan — dia tidak boleh mengaku dari kamera, '
           'karena itu yang menentukan barisnya lahir perlu-verifikasi atau nggak.',
     );
     expect((ocr[2] as Map<String, dynamic>)['raw_text'], '77,7');
@@ -168,10 +169,7 @@ void main() {
     addTearDown(s.isian.dispose);
 
     // ML Kit cuma menyetel `confidence` di sebagian versi & perangkat.
-    s.isian.terapkanHasilFotoTabel(
-      [sel(1018.0, 1, '9,81')],
-      tabel: s.tabel,
-    );
+    s.isian.terapkanHasilFotoTabel([sel(1018.0, 1, '9,81')], tabel: s.tabel);
 
     final ocr =
         (barisKirim(s.isian, 1018.0)['ocr'] as List<dynamic>)[0]
@@ -191,10 +189,9 @@ void main() {
     final s = siapkan();
     addTearDown(s.isian.dispose);
 
-    s.isian.terapkanHasilFotoTabel(
-      [sel(1018.0, 1, '404', keyakinan: 0.99)],
-      tabel: s.tabel,
-    );
+    s.isian.terapkanHasilFotoTabel([
+      sel(1018.0, 1, '404', keyakinan: 0.99),
+    ], tabel: s.tabel);
     s.isian.titik[1018.0]!.kotak('sesudah_adjustment', 'pembacaan', 0).text =
         '';
 

@@ -292,6 +292,7 @@ class BarisTabelHasil {
     required this.titikUkur,
     required this.label,
     this.titikDitentukan = true,
+    this.petunjukNominal,
     this.desimal,
     this.resolusi,
     this.standardId,
@@ -303,6 +304,31 @@ class BarisTabelHasil {
 
   final double titikUkur;
   final String label;
+
+  /// Nominal dari server yang cuma jadi PETUNJUK abu-abu di kotak nominal
+  /// (keputusan pemilik 16 Des 2026: kotak nominal mulai KOSONG, diisi
+  /// teknisi atau kamera). `null` = baris ini tidak punya nominal server.
+  /// Bukan nilai: yang dikirim/dihitung tetap isian teknisi.
+  final double? petunjukNominal;
+
+  /// Salinan baris bernominal tetap dengan kotak nominal KOSONG: yang berlaku
+  /// jadi isian teknisi ([titikDitentukan] `false`), nominal server turun
+  /// jadi [petunjukNominal]. [titikUkur] tetap — itu identitas baris.
+  BarisTabelHasil denganNominalKosong() => !titikDitentukan
+      ? this
+      : BarisTabelHasil(
+          titikUkur: titikUkur,
+          titikDitentukan: false,
+          petunjukNominal: titikUkur,
+          label: label,
+          desimal: desimal,
+          resolusi: resolusi,
+          standardId: standardId,
+          standardNama: standardNama,
+          satuan: satuan,
+          eksklusifDengan: eksklusifDengan,
+          tipe: tipe,
+        );
 
   /// Salinan baris ini dengan titik & label baru, sisanya diwarisi.
   ///
