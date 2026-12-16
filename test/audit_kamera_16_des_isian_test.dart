@@ -72,6 +72,18 @@ void main() {
       expect(i.tanggal['tanggal_kalibrasi'], DateTime(2026, 12, 1));
     });
 
+    test('tanggal kalibrasi dipilih teknisi (sama dengan bawaan) tidak ditimpa', () {
+      final i = _isian();
+      i.tanggal['tanggal_kalibrasi'] = DateTime(2026, 12, 16); // = bawaan
+
+      final n = i.terapkanBidangAwan(
+        _bidang({'tanggal_kalibrasi': _teks('13/11/2026')}),
+      );
+
+      expect(n, 0);
+      expect(i.tanggal['tanggal_kalibrasi'], DateTime(2026, 12, 16));
+    });
+
     test('pindai ulang memperbaiki tanggal kamera yang belum diubah', () {
       final i = _isian();
       i.terapkanBidangAwan(_bidang({'tanggal_terima': _teks('12/11/2026')}));

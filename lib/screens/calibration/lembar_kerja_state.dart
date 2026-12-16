@@ -1,3 +1,4 @@
+import 'dart:collection' show MapBase;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show setEquals;
@@ -725,7 +726,10 @@ class LembarKerjaState {
     // admin (`required` di luar draft) — dan bikin teknisi kena 422 gara-gara
     // kolom yang jawabannya hampir selalu "hari ini" itu cuma bikin kesel.
     // Masih bisa dikosongin manual kalau dia mau nyimpen draft.
-    tanggal['tanggal_kalibrasi'] = tanggalKalibrasiAwal ?? DateTime.now();
+    tanggal.tulisSistem(
+      'tanggal_kalibrasi',
+      tanggalKalibrasiAwal ?? DateTime.now(),
+    );
     _tanggalKalibrasiBawaan = tanggal['tanggal_kalibrasi'];
 
     _selaraskanKotakTeks();
@@ -2595,7 +2599,9 @@ class LembarKerjaState {
   int? thermohygroStandardId;
 
   final Map<String, TextEditingController> teks = {};
-  final Map<String, DateTime?> tanggal = {};
+  /// Tulis lewat `[]=` = pilihan/isian teknisi (dilacak, walau nilainya sama
+  /// dengan bawaan); [TanggalIsian.tulisSistem] = bawaan sistem atau kamera.
+  final TanggalIsian tanggal = TanggalIsian();
 
   /// Isi bawaan `tanggal_kalibrasi` (hari ini) — bukan pilihan teknisi.
   DateTime? _tanggalKalibrasiBawaan;
@@ -2614,7 +2620,11 @@ class LembarKerjaState {
     final kamera = tanggalDariKamera[kode];
     if (kamera != null) return sama(kini, kamera);
 
-    return kode == 'tanggal_kalibrasi' && sama(kini, _tanggalKalibrasiBawaan);
+    // Bawaan sistem yang BELUM disentuh teknisi (walau teknisi memilih tanggal
+    // yang sama dengan bawaan, itu tetap pilihannya).
+    return kode == 'tanggal_kalibrasi' &&
+        !tanggal.dipilihTeknisi.contains(kode) &&
+        sama(kini, _tanggalKalibrasiBawaan);
   }
 
   /// Sel tabel matriks (besaran × titik waktu), keyed [kunciMatriks].
@@ -7058,4 +7068,35 @@ class LembarKerjaState {
     }
     grid?.dispose();
   }
+}
+
+
+/// Peta tanggal lembar yang membedakan tulisan teknisi (`[]=`, termasuk dari
+/// pemilih tanggal di layar) dari tulisan sistem/kamera ([tulisSistem]).
+class TanggalIsian extends MapBase<String, DateTime?> {
+  final Map<String, DateTime?> _isi = {};
+
+  /// Kode field yang pernah ditulis teknisi.
+  final Set<String> dipilihTeknisi = {};
+
+  @override
+  DateTime? operator [](Object? key) => _isi[key];
+
+  @override
+  void operator []=(String key, DateTime? value) {
+    dipilihTeknisi.add(key);
+    _isi[key] = value;
+  }
+
+  /// Tulis tanpa menandai sebagai pilihan teknisi.
+  void tulisSistem(String key, DateTime? value) => _isi[key] = value;
+
+  @override
+  void clear() => _isi.clear();
+
+  @override
+  Iterable<String> get keys => _isi.keys;
+
+  @override
+  DateTime? remove(Object? key) => _isi.remove(key);
 }

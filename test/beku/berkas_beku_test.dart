@@ -112,7 +112,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// (baris bernominal-server jadi isian: `TitikState.petunjukNominal`, kamera
 /// mengisi nominal bila kosong, tanpa menimpa ketikan), `lembar_kerja_tabel.dart`
 /// (kotak nominal `_SelSetpoint` untuk baris bernominal-server, hint abu-abu)
-/// dan `lembar_kerja_kartu_baris.dart` (hint di kotak nominal kartu). Tata
+/// `lembar_kerja_kartu_baris.dart` (hint di kotak nominal kartu) dan `calibration_input_screen.dart` (suhu ruang/kelembapan tidak lagi diisi 23.5/55). Tata
 /// letak, warna, ukuran tidak berubah. Hash sebelumnya: `55d8cf56...` (state),
 /// `1ae79621...` (tabel), `0545ba19...` (kartu baris).
 ///
@@ -189,7 +189,7 @@ const Map<String, String> _hashBeku = {
   'lib/screens/calibration/lembar_kerja_screen.dart':
       '3825c5aaf22bb799a6e4e26637505ee01eb92892d149d83f3b182acaa32113b2',
   'lib/screens/calibration/lembar_kerja_state.dart':
-      'c0eb286820c82d5609c3a4e86c2e704fe88a90e1a8c04ab9e8666284a57f5206',
+      'f69eccbcab7039315b0e0348c4520e65c1c3424ddeb6a16ab183dc274d09e291',
   'lib/screens/calibration/kinerja_lembar.dart':
       '917349ab3dd082f607678d2d526f1c5010b474d1c90c3ca4ff674d9b91b8f2ce',
   'lib/screens/calibration/grid_sensor_state.dart':
@@ -201,7 +201,7 @@ const Map<String, String> _hashBeku = {
   'lib/screens/calibration/temperatur_indikator_gerbang_screen.dart':
       'b9e4bb15b3c0e8d235f4b174215bac674e43d31c39b4212093dab9bdd96d55a6',
   'lib/screens/calibration/calibration_input_screen.dart':
-      '74ea2de6dcdc8d7c1f4ee25a4003e6b2321fdf9792e29b739f3df44ae3b0024f',
+      '5edef7e8f242baa326b4db64bb24072077f11d0fb37541468f1bf92cbb8c440b',
   'lib/screens/calibration/widgets/lembar_kerja_grid.dart':
       'e0ce76c9d5a838011b92cae083d5c101712459447fe5dd19392519f53c4c37e1',
   'lib/screens/calibration/widgets/lembar_kerja_matriks.dart':

@@ -100,7 +100,7 @@ extension TambahanFotoIsian on LembarKerjaState {
       final tgl = parseTanggalKertas(teksTanggal, sekarang: DateTime.now());
       if (tgl == null || !tanggalBolehDiisiKamera(kode)) return false;
       if (tanggal[kode] == tgl) return false;
-      tanggal[kode] = tgl;
+      tanggal.tulisSistem(kode, tgl);
       tanggalDariKamera[kode] = tgl;
       return true;
     }

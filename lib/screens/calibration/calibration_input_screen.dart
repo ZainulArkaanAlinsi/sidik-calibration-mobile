@@ -228,8 +228,8 @@ class _FormState extends ConsumerState<_Form> {
   Standard? _standar;
   DateTime _tanggal = DateTime.now();
   LokasiKalibrasi _lokasi = LokasiKalibrasi.lab;
-  final _suhuRuang = TextEditingController(text: '23.5');
-  final _kelembaban = TextEditingController(text: '55');
+  final _suhuRuang = TextEditingController();
+  final _kelembaban = TextEditingController();
   final List<_Titik> _titikList = [_Titik()];
 
   @override
