@@ -300,7 +300,8 @@ void main() {
         expect(
           find.textContaining('1 baris'),
           findsOneWidget,
-          reason: 'Angka setengah ketik dibuang diam-diam, layarnya bilang sukses.',
+          reason:
+              'Angka setengah ketik dibuang diam-diam, layarnya bilang sukses.',
         );
       });
     }
@@ -374,6 +375,8 @@ void main() {
       await bukaLayar(tester);
 
       await pilihIdentitas(tester);
+      await tester.enterText(find.byType(TextField).at(0), '23.5');
+      await tester.enterText(find.byType(TextField).at(1), '55');
       await tester.enterText(find.byType(TextField).at(2), '50.0');
       await tester.enterText(find.byType(TextField).at(3), 'mm');
       await tester.enterText(find.byType(TextField).at(4), '50.02');
