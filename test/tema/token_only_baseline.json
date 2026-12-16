@@ -7,7 +7,7 @@
       "color_0x": 73,
       "warna_konstruktor": 1,
       "colors_mentah": 45,
-      "fontsize_kecil": 35,
+      "fontsize_kecil": 34,
       "radius_literal": 55,
       "radius_ekspresi": 9,
       "tinggi_tombol_kecil": 5
@@ -78,7 +78,6 @@
     "lib/screens/admin/widgets/panel_temuan.dart": 1,
     "lib/screens/admin/widgets/tabel_perhitungan.dart": 4,
     "lib/screens/calibration/widgets/lembar_kerja_grid.dart": 1,
-    "lib/screens/calibration/widgets/lembar_kerja_tabel.dart": 1,
     "lib/screens/settings/tanda_tangan_screen.dart": 1,
     "lib/widgets/dinamis/form_dinamis.dart": 1,
     "lib/widgets/notification_bell.dart": 1,
