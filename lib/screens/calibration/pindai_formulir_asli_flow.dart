@@ -503,6 +503,14 @@ void _tampilkanProgres(BuildContext context, AppLocalizations l10n) {
   );
 }
 
+/// Id alat sesi kalibrasi yang sedang diisi, atau `null` bila belum dipilih
+/// (tidak pernah ditebak; 0/negatif juga dianggap tidak ada).
+int? _idAlatSesi(LembarKerjaState isian) {
+  final id = isian.alat?.id;
+
+  return id != null && id > 0 ? id : null;
+}
+
 /// Pembaca awan untuk [bita]: hasil yang sudah dibaca di beranda untuk foto
 /// yang SAMA dipakai ulang (tanpa unggah kedua); selain itu foto dikirim
 /// sekarang. `null` = pakai ML Kit (galat apa pun, atau tidak ada tabel/isian
@@ -544,6 +552,7 @@ _bacaDariAwan({
         bita,
         petunjukAlat: namaPendekJudul(template.judul),
         kodeProfil: template.templateId,
+        equipmentId: _idAlatSesi(isian),
       );
       awan = r.bacaan;
       // Hanya jenis galat dan durasi (tanpa teks/citra) ke catatan lokal HP.
@@ -596,6 +605,7 @@ _bacaDariAwan({
         bita,
         petunjukAlat: namaPendekJudul(template.judul),
         kodeProfil: template.templateId,
+        equipmentId: _idAlatSesi(isian),
       );
       final baru = r.bacaan;
       if (baru != null) {
@@ -1060,6 +1070,8 @@ Future<bool> pindahOtomatisKeJenisLain({
         bita,
         petunjukAlat: namaPendekJudul(formulir.judul),
         kodeProfil: kode,
+        // No equipment_id here: the photo belongs to another instrument
+        // type, so the session's equipment would shape the wrong profile.
       );
       baru = r.bacaan;
     } catch (e, st) {

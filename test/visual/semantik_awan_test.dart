@@ -517,6 +517,36 @@ void main() {
     });
   });
 
+  group('equipment_id di permintaan', () {
+    Future<Map<String, String>> kirim(int? id) async {
+      late Map<String, String> kolom;
+      final klien = _KlienRekam((r) => kolom = Map.of(r.fields));
+      final svc = ApiPindaiLembarAwanService(
+        ApiClient(client: klien, baseUrl: 'http://uji'),
+      );
+      await svc.baca(
+        'tok',
+        jpeg: Uint8List.fromList([1, 2, 3]),
+        kodeProfil: 'timbangan',
+        equipmentId: id,
+      );
+
+      return kolom;
+    }
+
+    test('dikirim bila ada', () async {
+      final k = await kirim(42);
+      expect(k['equipment_id'], '42');
+      expect(k['kode_profil'], 'timbangan');
+    });
+
+    test('tidak dikirim bila null, 0, atau negatif', () async {
+      expect((await kirim(null)).containsKey('equipment_id'), isFalse);
+      expect((await kirim(0)).containsKey('equipment_id'), isFalse);
+      expect((await kirim(-3)).containsKey('equipment_id'), isFalse);
+    });
+  });
+
   group('alur: semantik -> field lembar', () {
     Future<({int terisi, _HalamanHitung halaman, List<String?> kode})> jalankan(
       WidgetTester tester, {
@@ -540,6 +570,7 @@ void main() {
               jpeg, {
               petunjukAlat,
               kodeProfil,
+              equipmentId,
             }) async {
               kode.add(kodeProfil);
               return (bacaan: awan, galat: null);
