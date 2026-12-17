@@ -2,6 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show ValueNotifier;
+import 'package:flutter/material.dart' show ScaffoldMessenger, SnackBar, Text;
+
+import '../../core/navigasi_global.dart' show navigatorKey;
+import '../../l10n/app_localizations.dart';
 
 import '../../services/draf_lokal.dart';
 
@@ -75,6 +79,22 @@ class PenjagaDrafLokal {
   final Set<String> _kunciDitulis = {};
   bool _selesai = false;
 
+  /// Menyalakan/mematikan [tidakTersimpan]. Peralihan ke "gagal" juga
+  /// memberi tahu pengguna lewat snackbar sekali (navigator global — layar
+  /// lembar kerja beku, jadi tidak ikut dipasangi pendengar). Tanpa navigator
+  /// (test, app belum terpasang) cukup sinyalnya.
+  void _tandaiTidakTersimpan(bool gagal) {
+    final berubahKeGagal = gagal && !tidakTersimpan.value;
+    tidakTersimpan.value = gagal;
+    if (!berubahKeGagal) return;
+    final context = navigatorKey.currentContext;
+    if (context == null || !context.mounted) return;
+    final pesan = AppLocalizations.of(context).lkDrafTidakTersimpan;
+    ScaffoldMessenger.maybeOf(
+      context,
+    )?.showSnackBar(SnackBar(content: Text(pesan)));
+  }
+
   bool get adaTertunda => _tertunda?.isActive ?? false;
 
   /// Pakai keadaan salinan yang dimuat (status antrean, dsb.).
@@ -91,7 +111,7 @@ class PenjagaDrafLokal {
   /// memicu tulisan.
   void tetapkanAcuan() {
     _jejak = _sandi(keadaan().isian);
-    if (_jejak == null) tidakTersimpan.value = true;
+    if (_jejak == null) _tandaiTidakTersimpan(true);
   }
 
   /// Ada yang berubah — tulis [jeda] lagi, kecuali ada perubahan lain.
@@ -108,7 +128,7 @@ class PenjagaDrafLokal {
     if (!aktif || _selesai || adaTertunda) return;
     final sandi = _sandi(keadaan().isian);
     if (sandi == null) {
-      tidakTersimpan.value = true;
+      _tandaiTidakTersimpan(true);
       return;
     }
     if (sandi != _jejak) berubah();
@@ -126,7 +146,7 @@ class PenjagaDrafLokal {
     // Isian yang tak bisa di-`jsonEncode` tak mungkin ditulis: laporkan, jangan
     // diam-diam menyimpan "kosong".
     if (sandi == null) {
-      tidakTersimpan.value = true;
+      _tandaiTidakTersimpan(true);
       return;
     }
 
@@ -170,7 +190,7 @@ class PenjagaDrafLokal {
       ..add(draf.kunci);
 
     final tertulis = await simpanan.simpan(draf);
-    tidakTersimpan.value = !tertulis;
+    _tandaiTidakTersimpan(!tertulis);
     // Gagal tulis: jejak dilupakan supaya `periksa()` mencobanya lagi dengan
     // isian yang sama (tetap lewat [berubah] = ditunda [jeda], bukan loop rapat).
     if (!tertulis) _jejak = null;
@@ -233,7 +253,7 @@ class PenjagaDrafLokal {
     _tertunda?.cancel();
 
     final lama = {..._kunciDitulis}..remove(awal.kunci);
-    tidakTersimpan.value = !await simpanan.simpan(awal);
+    _tandaiTidakTersimpan(!await simpanan.simpan(awal));
     for (final kunci in lama) {
       await simpanan.hapus(userId, kunci);
     }

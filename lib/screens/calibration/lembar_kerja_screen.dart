@@ -1011,14 +1011,6 @@ class _FormState extends ConsumerState<_Form> {
       buatKiriman: _kirimanDraf,
     );
     _penjaga = penjaga;
-    penjaga.tidakTersimpan.addListener(() {
-      if (!mounted || !penjaga.tidakTersimpan.value) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context).lkDrafTidakTersimpan),
-        ),
-      );
-    });
     final terbuka = ref.read(drafLokalTerbukaProvider)..addAll(_kunciLayar);
     _terbuka = terbuka;
 
@@ -1135,11 +1127,7 @@ class _FormState extends ConsumerState<_Form> {
           // barusan dilihat, jadi dibuka lagi nanti nggak ditanya ulang. Isi
           // salinannya sendiri nggak disentuh.
           final dipilih = lokal.copyWith(basisServer: diubahServer);
-          unawaited(
-            penjaga.simpanan.simpan(dipilih).then((ok) {
-              if (!ok) penjaga.tidakTersimpan.value = true;
-            }),
-          );
+          unawaited(penjaga.simpanan.simpan(dipilih));
           _entriAwal = dipilih;
           setState(() => _terapkanSalinan(dipilih));
           return;
