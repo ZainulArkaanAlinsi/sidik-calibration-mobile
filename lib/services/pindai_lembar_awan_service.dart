@@ -134,6 +134,7 @@ abstract class PindaiLembarAwanService {
     required Uint8List jpeg,
     String? petunjukAlat,
     String? kodeProfil,
+    int? equipmentId,
   });
 }
 
@@ -148,6 +149,7 @@ class ApiPindaiLembarAwanService implements PindaiLembarAwanService {
     required Uint8List jpeg,
     String? petunjukAlat,
     String? kodeProfil,
+    int? equipmentId,
   }) async {
     var petunjuk = petunjukAlat?.trim();
     // Server menolak `petunjuk_alat` > 120 karakter dengan 422 (seluruh bacaan
@@ -169,6 +171,10 @@ class ApiPindaiLembarAwanService implements PindaiLembarAwanService {
       body: {
         if (petunjuk != null && petunjuk.isNotEmpty) 'petunjuk_alat': petunjuk,
         if (kode != null && kode.isNotEmpty) 'kode_profil': kode,
+        // Alat sesi aktif (server membangun titik ukur dari rentang alat,
+        // dibatasi organisasi). Tidak pernah 0/kosong: hanya id positif.
+        if (equipmentId != null && equipmentId > 0)
+          'equipment_id': equipmentId.toString(),
       },
       berkas: {'foto': (namaBerkas: 'lembar.jpg', isi: jpeg)},
     );
@@ -191,13 +197,18 @@ class MockPindaiLembarAwanService implements PindaiLembarAwanService {
   /// Kode profil tiap panggilan (urut).
   final List<String?> kodeProfilDiterima = [];
 
+  /// Id alat tiap panggilan (urut); `null` = tidak dikirim.
+  final List<int?> equipmentIdDiterima = [];
+
   @override
   Future<BacaanLembarAwan> baca(
     String token, {
     required Uint8List jpeg,
     String? petunjukAlat,
     String? kodeProfil,
+    int? equipmentId,
   }) async {
+    equipmentIdDiterima.add(equipmentId);
     petunjukDiterima.add(petunjukAlat);
     kodeProfilDiterima.add(kodeProfil);
     final g = galat;
@@ -226,6 +237,7 @@ Future<HasilBacaAwan> bacaLembarAwanAman({
   required Uint8List jpeg,
   String? petunjukAlat,
   String? kodeProfil,
+  int? equipmentId,
   Future<Uint8List> Function(Uint8List jpeg)? kecilkan,
 }) async {
   try {
@@ -251,6 +263,7 @@ Future<HasilBacaAwan> bacaLembarAwanAman({
       jpeg: kecil,
       petunjukAlat: petunjukAlat,
       kodeProfil: kodeProfil,
+      equipmentId: equipmentId,
     );
     if (bacaan.tabel.isEmpty &&
         !(bacaan.semantik?.adaIsi ?? false) &&

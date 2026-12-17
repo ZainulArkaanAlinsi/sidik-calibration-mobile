@@ -252,7 +252,7 @@ Future<void> _jalankanLayar(
         ),
         pembacaAwanAktifProvider.overrideWithValue(true),
         bacaLembarAwanProvider.overrideWithValue(
-          (jpeg, {petunjukAlat, kodeProfil}) async =>
+          (jpeg, {petunjukAlat, kodeProfil, equipmentId}) async =>
               (bacaan: awan, galat: null),
         ),
         pabrikPembacaPindaiProvider.overrideWithValue((

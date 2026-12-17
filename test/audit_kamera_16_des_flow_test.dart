@@ -136,6 +136,7 @@ void main() {
             jpeg, {
             petunjukAlat,
             kodeProfil,
+            equipmentId,
           }) async {
             kodeDiminta.add(kodeProfil);
             return awan(kodeDiminta.length);
