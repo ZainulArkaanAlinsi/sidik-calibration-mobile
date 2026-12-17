@@ -171,6 +171,9 @@ class PenjagaDrafLokal {
 
     final tertulis = await simpanan.simpan(draf);
     tidakTersimpan.value = !tertulis;
+    // Gagal tulis: jejak dilupakan supaya `periksa()` mencobanya lagi dengan
+    // isian yang sama (tetap lewat [berubah] = ditunda [jeda], bukan loop rapat).
+    if (!tertulis) _jejak = null;
 
     // `baru-<cid>` yang sudah dapat id server pindah ke `sesi-<id>`.
     for (final kunci in lama) {
@@ -230,7 +233,7 @@ class PenjagaDrafLokal {
     _tertunda?.cancel();
 
     final lama = {..._kunciDitulis}..remove(awal.kunci);
-    await simpanan.simpan(awal);
+    tidakTersimpan.value = !await simpanan.simpan(awal);
     for (final kunci in lama) {
       await simpanan.hapus(userId, kunci);
     }

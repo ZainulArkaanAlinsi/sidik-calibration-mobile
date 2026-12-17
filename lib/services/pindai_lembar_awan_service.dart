@@ -3,13 +3,11 @@ import 'dart:typed_data';
 
 import 'package:image/image.dart' as img;
 
+import '../l10n/app_localizations.dart';
 import '../models/bacaan_lembar_awan.dart';
 import 'api_client.dart';
-import 'auth_service.dart' show
-        ApiException,
-        AuthException,
-        KoneksiAmanException,
-        KoneksiException;
+import 'auth_service.dart'
+    show ApiException, AuthException, KoneksiAmanException, KoneksiException;
 
 /// Klien `POST /v1/pindai-lembar`: foto lembar kerja UTUH dikirim ke server
 /// Sidik, server meneruskannya ke Gemini (keputusan pemilik 4 Des 2026; kunci
@@ -117,16 +115,16 @@ class GalatPembacaAwan implements Exception {
     return const GalatPembacaAwan(JenisGalatAwan.lain);
   }
 
-  /// Kalimat jujur untuk galat yang penyebabnya bisa dikoreksi pengguna.
-  String? get pesan => switch (jenis) {
-    JenisGalatAwan.koneksiAman => 'Koneksi aman gagal (cek jam & tanggal HP)',
-    JenisGalatAwan.offline => 'Server tidak terjangkau (cek sinyal)',
-    _ => null,
-  };
-
   @override
   String toString() => 'GalatPembacaAwan(${jenis.name}, $status, $kode)';
 }
+
+/// Kalimat untuk galat yang penyebabnya bisa dikoreksi pengguna; `null` =
+/// tidak ada pesan khusus (jatuh diam-diam ke ML Kit seperti biasa).
+String? pesanGalatAwan(AppLocalizations l10n, GalatPembacaAwan? galat) =>
+    galat?.jenis == JenisGalatAwan.koneksiAman
+    ? l10n.pindaiAwanKoneksiAman
+    : null;
 
 abstract class PindaiLembarAwanService {
   /// Kirim [jpeg] (SUDAH dikecilkan) ke server. Melempar galat klien HTTP apa

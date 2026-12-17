@@ -1135,7 +1135,11 @@ class _FormState extends ConsumerState<_Form> {
           // barusan dilihat, jadi dibuka lagi nanti nggak ditanya ulang. Isi
           // salinannya sendiri nggak disentuh.
           final dipilih = lokal.copyWith(basisServer: diubahServer);
-          unawaited(penjaga.simpanan.simpan(dipilih));
+          unawaited(
+            penjaga.simpanan.simpan(dipilih).then((ok) {
+              if (!ok) penjaga.tidakTersimpan.value = true;
+            }),
+          );
           _entriAwal = dipilih;
           setState(() => _terapkanSalinan(dipilih));
           return;

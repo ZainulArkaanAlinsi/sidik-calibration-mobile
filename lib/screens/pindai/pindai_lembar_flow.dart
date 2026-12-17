@@ -28,7 +28,8 @@ import '../../services/modul_pembaca_teks.dart';
 import '../../services/pembaca_halaman.dart'
     show PembacaHalaman, TeksTerbaca, sapuBerkasPindaiLama;
 import '../../services/pesan_galat_pindai.dart';
-import '../../services/pindai_lembar_awan_service.dart' show JenisGalatAwan;
+import '../../services/pindai_lembar_awan_service.dart'
+    show JenisGalatAwan, pesanGalatAwan;
 import '../../services/potong_sel_foto.dart' show decodeFotoDiIsolate;
 import '../../services/visual/bacaan_halaman_awal.dart';
 import '../../services/visual/lembar_awan_ke_lembar.dart';
@@ -637,6 +638,8 @@ Future<_Pengenalan?> _ambilDanKenali({
       final r = await ref.read(bacaLembarAwanProvider)(bita);
       awan = r.bacaan;
       jenisGalatAwan = r.galat?.jenis;
+      final pesanGalat = pesanGalatAwan(l10n, r.galat);
+      if (pesanGalat != null) kabar(pesanGalat);
       if (r.galat?.jenis != JenisGalatAwan.dimatikan) {
         unawaited(
           ref

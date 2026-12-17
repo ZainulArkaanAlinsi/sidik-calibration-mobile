@@ -2704,6 +2704,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get lkDrafTidakTersimpan => 'Draf tidak tersimpan di HP.';
 
   @override
+  String get pindaiAwanKoneksiAman =>
+      'Koneksi aman gagal. Cek jam & tanggal HP.';
+
+  @override
   String get lkBelumPilihAlat =>
       'Pilih alatnya dulu — kolom identitas & pemilik keisi otomatis.';
 

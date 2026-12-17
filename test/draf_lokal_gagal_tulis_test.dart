@@ -64,6 +64,46 @@ void main() {
     expect(penjaga.tidakTersimpan.value, isFalse);
   });
 
+  test(
+    'gagal tulis: periksa() mencoba lagi isian yang sama (ditunda)',
+    () async {
+      final folder = await Directory.systemTemp.createTemp('draf_gagal_');
+      addTearDown(() => folder.delete(recursive: true));
+      var rusak = true;
+      final simpanan = SimpananDrafLokalBerkas(() async {
+        if (rusak) throw StateError('disk');
+        return folder;
+      });
+      final penjaga = PenjagaDrafLokal(
+        simpanan: simpanan,
+        userId: 7,
+        profil: 'ph_meter',
+        jeda: const Duration(milliseconds: 20),
+        keadaan: () => (
+          isian: <String, dynamic>{'a': 1},
+          adaIsian: true,
+          sesiId: null,
+          clientRequestId: '0b7c6a52-3f7e-4d55-9a3b-2c1d0e9f8a71',
+          equipmentId: null,
+          pengulangan: null,
+          judul: null,
+          matriks: false,
+        ),
+      )..aktif = true;
+      addTearDown(penjaga.dispose);
+
+      await penjaga.simpanSekarang();
+      expect(penjaga.tidakTersimpan.value, isTrue);
+
+      rusak = false;
+      penjaga.periksa();
+      expect(penjaga.adaTertunda, isTrue);
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      expect(penjaga.tidakTersimpan.value, isFalse);
+      expect(await simpanan.daftar(7), hasLength(1));
+    },
+  );
+
   test('isian yang tak bisa di-jsonEncode dilaporkan, bukan diam', () async {
     final penjaga = PenjagaDrafLokal(
       simpanan: SimpananDrafLokalMemori(),

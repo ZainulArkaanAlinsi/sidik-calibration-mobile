@@ -35,6 +35,16 @@ void main() {
     expect(hasil.peringatanSertifikat, contains('sudah disetujui'));
   });
 
+  test('503 dengan data sesi yang belum disetujui tetap galat', () async {
+    expect(
+      _service(503, {
+        'message': 'x',
+        'data': {'id': 7, 'status': 'menunggu'},
+      }).setujui('t', 7),
+      throwsA(isA<ApiException>()),
+    );
+  });
+
   test('503 tanpa data (server tidur) tetap galat', () async {
     expect(
       _service(503, {'message': 'Service Unavailable'}).setujui('t', 7),

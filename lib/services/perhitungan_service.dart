@@ -156,11 +156,13 @@ class ApiPerhitunganService implements PerhitunganService {
     }
   }
 
-  /// 503 dari approve yang membawa `data` (sesi) = status sudah di-commit
+  /// 503 dari approve yang membawa `data.status == 'disetujui'` = status sudah di-commit
   /// `disetujui`, hanya antrean sertifikat yang gagal. 503 tanpa `data` (server
   /// tidur/proxy) tetap galat biasa.
-  static bool _disetujuiTanpaAntrean(ApiException e) =>
-      e.status == 503 && e.body['data'] is Map;
+  static bool _disetujuiTanpaAntrean(ApiException e) {
+    final data = e.body['data'];
+    return e.status == 503 && data is Map && data['status'] == 'disetujui';
+  }
 
   static String? _pemilikNomorDari(Map<String, dynamic> body) {
     final s = body['sertifikat'];
@@ -278,7 +280,8 @@ class MockPerhitunganService implements PerhitunganService {
       ),
       identitasCustomer: const IdentitasCustomer(
         nama: 'PT TIRTA CONTOH MANDIRI',
-        alamat: 'Jl. Contoh Primer A-10, Kec. '
+        alamat:
+            'Jl. Contoh Primer A-10, Kec. '
             'Cicalengka, Kab. Bandung, Jawa Barat',
         tanggalTerima: '2024-05-26',
         tanggalKalibrasi: '2024-05-26',
@@ -336,12 +339,33 @@ class MockPerhitunganService implements PerhitunganService {
           judul: 'Before Adjustment Reading',
           maxStdev: 0.4293250516799596,
           titik: [
-            _titik(1, 4.0092251999999995, [4.04, 4.04, 4.04, 5.00, 4.04], 22.2,
-                4.232, 0.22277480000000072, 0.4293250516799596),
-            _titik(2, 6.9885032, [7.02, 7.04, 7.05, 7.02, 7.02], 22.3,
-                7.029999999999999, 0.04149679999999911, 0.014142135623731119),
-            _titik(3, 9.9777956, [9.61, 9.94, 9.66, 9.61, 9.61], 22.2,
-                9.685999999999998, -0.29179560000000215, 0.14363147287415806),
+            _titik(
+              1,
+              4.0092251999999995,
+              [4.04, 4.04, 4.04, 5.00, 4.04],
+              22.2,
+              4.232,
+              0.22277480000000072,
+              0.4293250516799596,
+            ),
+            _titik(
+              2,
+              6.9885032,
+              [7.02, 7.04, 7.05, 7.02, 7.02],
+              22.3,
+              7.029999999999999,
+              0.04149679999999911,
+              0.014142135623731119,
+            ),
+            _titik(
+              3,
+              9.9777956,
+              [9.61, 9.94, 9.66, 9.61, 9.61],
+              22.2,
+              9.685999999999998,
+              -0.29179560000000215,
+              0.14363147287415806,
+            ),
           ],
         ),
         TabelPerhitungan(
@@ -349,12 +373,33 @@ class MockPerhitunganService implements PerhitunganService {
           judul: 'After Adjustment Reading',
           maxStdev: 0.005477225575051662,
           titik: [
-            _titik(1, 4.009244572, [4, 4, 4, 4, 4], 22.2, 4.0,
-                -0.009244572000000156, 0.0),
-            _titik(2, 6.9889072, [7.01, 7.01, 7, 7, 7], 22.2, 7.004,
-                0.015092800000000421, 0.005477225575051662),
-            _titik(3, 9.978876900000001, [10.11, 10.11, 10.11, 10.11, 10.11],
-                22.1, 10.11, 0.13112310000000012, 0.0),
+            _titik(
+              1,
+              4.009244572,
+              [4, 4, 4, 4, 4],
+              22.2,
+              4.0,
+              -0.009244572000000156,
+              0.0,
+            ),
+            _titik(
+              2,
+              6.9889072,
+              [7.01, 7.01, 7, 7, 7],
+              22.2,
+              7.004,
+              0.015092800000000421,
+              0.005477225575051662,
+            ),
+            _titik(
+              3,
+              9.978876900000001,
+              [10.11, 10.11, 10.11, 10.11, 10.11],
+              22.1,
+              10.11,
+              0.13112310000000012,
+              0.0,
+            ),
           ],
         ),
       ],
@@ -451,7 +496,8 @@ class MockPerhitunganService implements PerhitunganService {
         disetujui: false,
         butuhKonfirmasi: false,
         validasi: v,
-        pesan: 'Ada masalah di data sesi ini yang bikin sertifikatnya '
+        pesan:
+            'Ada masalah di data sesi ini yang bikin sertifikatnya '
             'nggak bisa diterbitin.',
       );
     }

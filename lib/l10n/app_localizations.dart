@@ -4975,6 +4975,12 @@ abstract class AppLocalizations {
   /// **'Draft is not saved on this phone.'**
   String get lkDrafTidakTersimpan;
 
+  /// No description provided for @pindaiAwanKoneksiAman.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure connection failed. Check the phone\'s date & time.'**
+  String get pindaiAwanKoneksiAman;
+
   /// No description provided for @lkBelumPilihAlat.
   ///
   /// In en, this message translates to:
