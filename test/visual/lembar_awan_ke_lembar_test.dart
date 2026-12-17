@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'dart:ui' show Locale;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:sidik_calibration/models/bacaan_lembar_awan.dart';
@@ -10,6 +12,7 @@ import 'package:sidik_calibration/services/auth_service.dart';
 import 'package:sidik_calibration/services/jalankan_pindai_asli.dart';
 import 'package:sidik_calibration/services/jenis_lembar.dart';
 import 'package:sidik_calibration/services/keputusan_pindai_lembar.dart';
+import 'package:sidik_calibration/l10n/app_localizations.dart';
 import 'package:sidik_calibration/services/pindai_lembar_awan_service.dart';
 import 'package:sidik_calibration/services/visual/lembar_awan_ke_lembar.dart';
 import 'package:sidik_calibration/services/visual/tetapkan_isi_sel.dart';
@@ -542,6 +545,29 @@ void main() {
       );
       expect(r.bacaan, isNull);
       expect(r.galat!.jenis, JenisGalatAwan.offline);
+    });
+
+    test('TLS gagal (jam HP salah) bukan offline', () async {
+      final r = await baca(
+        MockPindaiLembarAwanService(
+          galat: const KoneksiAmanException('Koneksi aman ke server gagal.'),
+        ),
+        token: 't',
+      );
+      expect(r.bacaan, isNull);
+      expect(r.galat!.jenis, JenisGalatAwan.koneksiAman);
+      final l10n = await AppLocalizations.delegate.load(const Locale('id'));
+      expect(pesanGalatAwan(l10n, r.galat), l10n.pindaiAwanKoneksiAman);
+      expect(l10n.pindaiAwanKoneksiAman, contains('jam & tanggal'));
+      expect(
+        pesanGalatAwan(l10n, const GalatPembacaAwan(JenisGalatAwan.gagal)),
+        isNull,
+      );
+    });
+
+    test('AuthException umum tidak dilabeli offline', () async {
+      final g = GalatPembacaAwan.dari(const AuthException('x'));
+      expect(g.jenis, JenisGalatAwan.lain);
     });
 
     test('tanpa token: tidak mengirim apa pun', () async {

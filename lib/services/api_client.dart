@@ -456,7 +456,7 @@ class ApiClient {
       throw const KoneksiException('Server nggak nyaut. Coba lagi sebentar.');
     } on HandshakeException catch (e) {
       debugPrint('ApiClient: TLS gagal: $e');
-      throw const AuthException(
+      throw const KoneksiAmanException(
         'Koneksi aman ke server gagal (sertifikat). Cek jam & tanggal perangkat.',
       );
     } on http.ClientException catch (e) {

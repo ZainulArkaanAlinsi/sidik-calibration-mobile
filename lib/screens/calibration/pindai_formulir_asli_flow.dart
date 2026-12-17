@@ -39,7 +39,8 @@ import '../../services/visual/lembar_awan_ke_lembar.dart';
 import '../../services/visual/perluas_baris_foto.dart';
 import '../../services/visual/tetapkan_isi_sel.dart' show StatusIsiSel;
 import '../../services/pesan_galat_pindai.dart';
-import '../../services/pindai_lembar_awan_service.dart' show JenisGalatAwan;
+import '../../services/pindai_lembar_awan_service.dart'
+    show JenisGalatAwan, pesanGalatAwan;
 import '../../services/peta_tabel_foto.dart' show SelTabelFoto;
 import '../../services/potong_sel_foto.dart' show decodeFotoDiIsolate;
 import '../../widgets/dialog_foto_ulang.dart';
@@ -545,6 +546,7 @@ _bacaDariAwan({
     habiskanCobaUlangAwan(bita);
     final l10n = AppLocalizations.of(context);
     final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
     _tampilkanProgres(context, l10n);
     final jam = Stopwatch()..start();
     try {
@@ -555,6 +557,10 @@ _bacaDariAwan({
         equipmentId: _idAlatSesi(isian),
       );
       awan = r.bacaan;
+      final pesanGalat = pesanGalatAwan(l10n, r.galat);
+      if (pesanGalat != null) {
+        messenger.showSnackBar(SnackBar(content: Text(pesanGalat)));
+      }
       // Hanya jenis galat dan durasi (tanpa teks/citra) ke catatan lokal HP.
       if (r.galat?.jenis != JenisGalatAwan.dimatikan) {
         unawaited(

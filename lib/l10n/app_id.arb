@@ -988,6 +988,8 @@
   "@lkContohNamaTempat": {
     "description": "Contoh isian di bawah kotak nama tempat sesi Insitu. Yang dipakai nama pelanggan yang didatangi — itu yang kecetak di sertifikat sebagai Calibration Location : Insitu (PT. Niaga Contoh)."
   },
+  "lkDrafTidakTersimpan": "Draf tidak tersimpan di HP.",
+  "pindaiAwanKoneksiAman": "Koneksi aman gagal. Cek jam & tanggal HP.",
   "lkBelumPilihAlat": "Pilih alatnya dulu — kolom identitas & pemilik keisi otomatis.",
   "lkOtomatis": "Keisi otomatis",
   "lkLegendaJudul": "Arti warna isian",

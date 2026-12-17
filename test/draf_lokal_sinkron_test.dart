@@ -573,7 +573,7 @@ class _SimpananBerCelah implements SimpananDrafLokal {
   Future<List<DrafLokal>> daftar(int userId) => dalam.daftar(userId);
 
   @override
-  Future<void> simpan(DrafLokal draf) => _lalu(() => dalam.simpan(draf));
+  Future<bool> simpan(DrafLokal draf) => _lalu(() => dalam.simpan(draf));
 
   @override
   Future<void> hapus(int userId, String kunci) =>

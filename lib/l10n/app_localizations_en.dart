@@ -2720,6 +2720,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lkContohNamaTempat => 'Example: PT. Niaga Contoh';
 
   @override
+  String get lkDrafTidakTersimpan => 'Draft is not saved on this phone.';
+
+  @override
+  String get pindaiAwanKoneksiAman =>
+      'Secure connection failed. Check the phone\'s date & time.';
+
+  @override
   String get lkBelumPilihAlat =>
       'Choose the equipment first — the identity and owner fields fill in automatically.';
 

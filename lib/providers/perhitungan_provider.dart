@@ -113,6 +113,8 @@ class AksiAdmin {
     _ref.invalidate(perhitunganProvider(calibrationId));
     // Setuju menambah satu peristiwa di riwayat persetujuan sesi ini.
     _ref.invalidate(riwayatPersetujuanProvider(calibrationId));
+    // Status sesi di layar detail ikut berubah jadi disetujui.
+    _ref.invalidate(calibrationDetailProvider(calibrationId));
   }
 }
 
