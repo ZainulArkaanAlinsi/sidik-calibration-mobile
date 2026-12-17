@@ -188,6 +188,7 @@ void main() {
             jpeg, {
             petunjukAlat,
             kodeProfil,
+            equipmentId,
           }) async {
             kodeDiminta.add(kodeProfil);
             return awan(kodeDiminta.length);
@@ -295,6 +296,7 @@ void main() {
             jpeg, {
             petunjukAlat,
             kodeProfil,
+            equipmentId,
           }) async {
             r.kodeDiminta.add(kodeProfil);
             return (bacaan: null, galat: null);

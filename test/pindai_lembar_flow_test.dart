@@ -1350,6 +1350,7 @@ void main() {
                 jpeg, {
                 petunjukAlat,
                 kodeProfil,
+                equipmentId,
               }) async {
                 dipanggil?.call();
                 return (bacaan: awan, galat: awan == null ? galat : null);

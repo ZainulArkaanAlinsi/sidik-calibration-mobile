@@ -139,6 +139,7 @@ void main() {
             jpeg, {
             petunjukAlat,
             kodeProfil,
+            equipmentId,
           }) async {
             petunjuk.add(petunjukAlat);
             return awan();

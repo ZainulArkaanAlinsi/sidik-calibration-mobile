@@ -127,6 +127,7 @@ void main() {
               jpeg, {
               petunjukAlat,
               kodeProfil,
+              equipmentId,
             }) async => (bacaan: bacaan, galat: null)),
             pabrikPembacaPindaiProvider.overrideWithValue((
               sel: _SelKosong.new,

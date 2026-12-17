@@ -34,20 +34,22 @@ typedef BacaLembarAwan =
       Uint8List jpeg, {
       String? petunjukAlat,
       String? kodeProfil,
+      int? equipmentId,
     });
 
 final bacaLembarAwanProvider = Provider<BacaLembarAwan>((ref) {
   if (!ref.watch(pembacaAwanAktifProvider)) {
-    return (jpeg, {petunjukAlat, kodeProfil}) async =>
+    return (jpeg, {petunjukAlat, kodeProfil, equipmentId}) async =>
         (bacaan: null, galat: const GalatPembacaAwan(JenisGalatAwan.dimatikan));
   }
   final service = ref.watch(pindaiLembarAwanServiceProvider);
 
-  return (jpeg, {petunjukAlat, kodeProfil}) => bacaLembarAwanAman(
+  return (jpeg, {petunjukAlat, kodeProfil, equipmentId}) => bacaLembarAwanAman(
     service: service,
     bacaToken: () => ref.read(tokenStorageProvider).read(),
     jpeg: jpeg,
     petunjukAlat: petunjukAlat,
     kodeProfil: kodeProfil,
+    equipmentId: equipmentId,
   );
 });
