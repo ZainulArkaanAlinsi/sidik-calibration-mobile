@@ -544,6 +544,24 @@ void main() {
       expect(r.galat!.jenis, JenisGalatAwan.offline);
     });
 
+    test('TLS gagal (jam HP salah) bukan offline', () async {
+      final r = await baca(
+        MockPindaiLembarAwanService(
+          galat: const KoneksiAmanException('Koneksi aman ke server gagal.'),
+        ),
+        token: 't',
+      );
+      expect(r.bacaan, isNull);
+      expect(r.galat!.jenis, JenisGalatAwan.koneksiAman);
+      expect(r.galat!.pesan, contains('jam & tanggal'));
+      expect(r.galat!.pesan, isNot(contains('offline')));
+    });
+
+    test('AuthException umum tidak dilabeli offline', () async {
+      final g = GalatPembacaAwan.dari(const AuthException('x'));
+      expect(g.jenis, JenisGalatAwan.lain);
+    });
+
     test('tanpa token: tidak mengirim apa pun', () async {
       final s = MockPindaiLembarAwanService(hasil: _jawab({'judul': 'x'}));
       final r = await baca(s);

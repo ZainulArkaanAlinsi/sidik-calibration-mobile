@@ -4969,6 +4969,12 @@ abstract class AppLocalizations {
   /// **'Example: PT. Niaga Contoh'**
   String get lkContohNamaTempat;
 
+  /// No description provided for @lkDrafTidakTersimpan.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft is not saved on this phone.'**
+  String get lkDrafTidakTersimpan;
+
   /// No description provided for @lkBelumPilihAlat.
   ///
   /// In en, this message translates to:

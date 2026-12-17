@@ -257,7 +257,14 @@ class _PerhitunganScreenState extends ConsumerState<PerhitunganScreen> {
 
     if (hasil!.disetujui) {
       ref.invalidate(antreanApprovalProvider);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.perhitDisetujui)));
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(hasil!.peringatanSertifikat ?? l10n.perhitDisetujui),
+          duration: hasil!.peringatanSertifikat == null
+              ? const Duration(seconds: 4)
+              : const Duration(seconds: 10),
+        ),
+      );
       navigator.pop();
       return;
     }

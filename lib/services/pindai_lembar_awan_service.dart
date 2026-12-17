@@ -5,7 +5,11 @@ import 'package:image/image.dart' as img;
 
 import '../models/bacaan_lembar_awan.dart';
 import 'api_client.dart';
-import 'auth_service.dart' show ApiException, AuthException, KoneksiException;
+import 'auth_service.dart' show
+        ApiException,
+        AuthException,
+        KoneksiAmanException,
+        KoneksiException;
 
 /// Klien `POST /v1/pindai-lembar`: foto lembar kerja UTUH dikirim ke server
 /// Sidik, server meneruskannya ke Gemini (keputusan pemilik 4 Des 2026; kunci
@@ -61,6 +65,9 @@ enum JenisGalatAwan {
   /// Server tidak terjangkau / timeout.
   offline,
 
+  /// Jabat tangan TLS gagal (sertifikat/jam HP). Server terjangkau — bukan offline.
+  koneksiAman,
+
   /// Belum login (tanpa token): tidak dikirim sama sekali.
   tanpaToken,
 
@@ -84,6 +91,9 @@ class GalatPembacaAwan implements Exception {
     if (e is KoneksiException) {
       return const GalatPembacaAwan(JenisGalatAwan.offline);
     }
+    if (e is KoneksiAmanException) {
+      return const GalatPembacaAwan(JenisGalatAwan.koneksiAman);
+    }
     if (e is ApiException) {
       final kode = e.body['kode'] is String ? e.body['kode'] as String : null;
       final jenis = switch ((e.status, kode)) {
@@ -98,12 +108,21 @@ class GalatPembacaAwan implements Exception {
 
       return GalatPembacaAwan(jenis, status: e.status, kode: kode);
     }
+    // AuthException lain = gagal sebelum dijawab server (galat aplikasi), bukan
+    // bukti offline: jangan diberi label yang tidak terbukti.
     if (e is AuthException) {
-      return const GalatPembacaAwan(JenisGalatAwan.offline);
+      return const GalatPembacaAwan(JenisGalatAwan.lain);
     }
 
     return const GalatPembacaAwan(JenisGalatAwan.lain);
   }
+
+  /// Kalimat jujur untuk galat yang penyebabnya bisa dikoreksi pengguna.
+  String? get pesan => switch (jenis) {
+    JenisGalatAwan.koneksiAman => 'Koneksi aman gagal (cek jam & tanggal HP)',
+    JenisGalatAwan.offline => 'Server tidak terjangkau (cek sinyal)',
+    _ => null,
+  };
 
   @override
   String toString() => 'GalatPembacaAwan(${jenis.name}, $status, $kode)';

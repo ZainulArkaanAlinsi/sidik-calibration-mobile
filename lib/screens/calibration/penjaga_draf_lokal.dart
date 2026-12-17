@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show ValueNotifier;
+
 import '../../services/draf_lokal.dart';
 
 /// Keadaan formulir yang dibutuhkan buat menulis satu salinan.
@@ -57,6 +59,11 @@ class PenjagaDrafLokal {
   final DateTime Function() _jam;
 
   bool aktif = false;
+
+  /// `true` selama salinan di HP TIDAK bisa ditulis (penyimpanan tak tersedia,
+  /// isian tak bisa diserialisasi). Layar menampilkan "Draf tidak tersimpan di
+  /// HP"; kembali `false` begitu satu tulisan berhasil.
+  final ValueNotifier<bool> tidakTersimpan = ValueNotifier(false);
   StatusDrafLokal status = StatusDrafLokal.lokal;
   String? pesan;
   bool dicobaKirim = false;
@@ -84,6 +91,7 @@ class PenjagaDrafLokal {
   /// memicu tulisan.
   void tetapkanAcuan() {
     _jejak = _sandi(keadaan().isian);
+    if (_jejak == null) tidakTersimpan.value = true;
   }
 
   /// Ada yang berubah — tulis [jeda] lagi, kecuali ada perubahan lain.
@@ -98,7 +106,12 @@ class PenjagaDrafLokal {
   /// [berubah].
   void periksa() {
     if (!aktif || _selesai || adaTertunda) return;
-    if (_sandi(keadaan().isian) != _jejak) berubah();
+    final sandi = _sandi(keadaan().isian);
+    if (sandi == null) {
+      tidakTersimpan.value = true;
+      return;
+    }
+    if (sandi != _jejak) berubah();
   }
 
   /// Tulis sekarang juga. Snapshot diambil SINKRON sebelum `await` pertama —
@@ -109,6 +122,13 @@ class PenjagaDrafLokal {
 
     final k = keadaan();
     final sandi = _sandi(k.isian);
+
+    // Isian yang tak bisa di-`jsonEncode` tak mungkin ditulis: laporkan, jangan
+    // diam-diam menyimpan "kosong".
+    if (sandi == null) {
+      tidakTersimpan.value = true;
+      return;
+    }
 
     // Lembar baru yang belum disentuh sama sekali nggak dititipkan.
     if (!paksa && !k.adaIsian && k.sesiId == null) return;
@@ -149,7 +169,8 @@ class PenjagaDrafLokal {
       ..clear()
       ..add(draf.kunci);
 
-    await simpanan.simpan(draf);
+    final tertulis = await simpanan.simpan(draf);
+    tidakTersimpan.value = !tertulis;
 
     // `baru-<cid>` yang sudah dapat id server pindah ke `sesi-<id>`.
     for (final kunci in lama) {
@@ -219,11 +240,11 @@ class PenjagaDrafLokal {
     _tertunda?.cancel();
   }
 
-  static String _sandi(Map<String, dynamic> isian) {
+  static String? _sandi(Map<String, dynamic> isian) {
     try {
       return jsonEncode(isian);
     } catch (_) {
-      return '';
+      return null;
     }
   }
 }

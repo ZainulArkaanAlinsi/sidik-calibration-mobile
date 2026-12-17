@@ -17,9 +17,16 @@ class HasilApprove {
     this.kode,
     this.pemilikNomor,
     this.penahanan,
+    this.peringatanSertifikat,
   });
 
   final bool disetujui;
+
+  /// Terisi bila sesi SUDAH disetujui tapi antrean sertifikatnya gagal dimulai
+  /// (server jawab 503 + `data` sesi). Bukan galat: sesi sah disetujui, tinggal
+  /// "Terbitkan ulang" dari layar sertifikat. Layar memberi peringatan, bukan
+  /// membiarkan Setujui menyala lagi.
+  final String? peringatanSertifikat;
 
   /// `true` = ditolak sekali karena ada peringatan. Layar tampilin dialog
   /// "lanjut?", lalu kirim ulang dengan `abaikanPeringatan: true`.
@@ -125,6 +132,14 @@ class ApiPerhitunganService implements PerhitunganService {
       // 422 di sini BUKAN error tak terduga — itu jalur normal: temuan fatal
       // nahan approve, atau peringatan nahan sekali sampai admin lanjut
       // secara sadar. Dua-duanya bawa hasil validasi lengkap di body-nya.
+      if (_disetujuiTanpaAntrean(e)) {
+        return HasilApprove(
+          disetujui: true,
+          butuhKonfirmasi: false,
+          validasi: _validasiDari(e.body),
+          peringatanSertifikat: e.message,
+        );
+      }
       if (e.status != 422) rethrow;
 
       return HasilApprove(
@@ -140,6 +155,12 @@ class ApiPerhitunganService implements PerhitunganService {
       );
     }
   }
+
+  /// 503 dari approve yang membawa `data` (sesi) = status sudah di-commit
+  /// `disetujui`, hanya antrean sertifikat yang gagal. 503 tanpa `data` (server
+  /// tidur/proxy) tetap galat biasa.
+  static bool _disetujuiTanpaAntrean(ApiException e) =>
+      e.status == 503 && e.body['data'] is Map;
 
   static String? _pemilikNomorDari(Map<String, dynamic> body) {
     final s = body['sertifikat'];

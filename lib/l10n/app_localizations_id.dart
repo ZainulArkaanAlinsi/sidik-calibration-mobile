@@ -2701,6 +2701,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get lkContohNamaTempat => 'Contoh: PT. Niaga Contoh';
 
   @override
+  String get lkDrafTidakTersimpan => 'Draf tidak tersimpan di HP.';
+
+  @override
   String get lkBelumPilihAlat =>
       'Pilih alatnya dulu — kolom identitas & pemilik keisi otomatis.';
 

@@ -55,6 +55,13 @@ class KoneksiException extends AuthException {
   const KoneksiException(super.message);
 }
 
+/// Jabat tangan TLS gagal (sertifikat tidak dipercaya, biasanya jam/tanggal HP
+/// salah). Server TERJANGKAU tapi koneksinya tidak aman — BUKAN offline, jadi
+/// tidak masuk [gagalJaringan] dan tidak disimpan ke antrean offline.
+class KoneksiAmanException extends AuthException {
+  const KoneksiAmanException(super.message);
+}
+
 /// Galat ini artinya server NGGAK TERJANGKAU (bukan menolak)?
 ///
 /// Diputuskan dari hasil permintaannya, bukan dari `connectivity_plus`: wifi

@@ -1011,6 +1011,14 @@ class _FormState extends ConsumerState<_Form> {
       buatKiriman: _kirimanDraf,
     );
     _penjaga = penjaga;
+    penjaga.tidakTersimpan.addListener(() {
+      if (!mounted || !penjaga.tidakTersimpan.value) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).lkDrafTidakTersimpan),
+        ),
+      );
+    });
     final terbuka = ref.read(drafLokalTerbukaProvider)..addAll(_kunciLayar);
     _terbuka = terbuka;
 

@@ -1440,6 +1440,7 @@
   "@lkContohNamaTempat": {
     "description": "Contoh isian di bawah kotak nama tempat sesi Insitu. Yang dipakai nama pelanggan yang didatangi — itu yang kecetak di sertifikat sebagai Calibration Location : Insitu (PT. Niaga Contoh)."
   },
+  "lkDrafTidakTersimpan": "Draft is not saved on this phone.",
   "lkBelumPilihAlat": "Choose the equipment first — the identity and owner fields fill in automatically.",
   "lkOtomatis": "Filled automatically",
   "lkLegendaJudul": "What the field colors mean",

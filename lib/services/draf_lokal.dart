@@ -252,7 +252,10 @@ abstract class SimpananDrafLokal {
   /// Semua salinan milik [userId], terbaru di atas.
   Future<List<DrafLokal>> daftar(int userId);
 
-  Future<void> simpan(DrafLokal draf);
+  /// `true` = salinan benar-benar tertulis di HP. `false` = TIDAK tersimpan
+  /// (penyimpanan tak tersedia / disk penuh / isian tak bisa diserialisasi):
+  /// pemanggil yang menyimpan otomatis harus memberi tahu pengguna.
+  Future<bool> simpan(DrafLokal draf);
 
   Future<void> hapus(int userId, String kunci);
 
@@ -308,7 +311,6 @@ class SimpananDrafLokalBerkas implements SimpananDrafLokal {
   final Future<Directory> Function() _dasar;
 
   Directory? _folder;
-  bool _mati = false;
   int _nomorSementara = 0;
 
   /// Tulisan diantrekan per instance supaya dua tulisan ke kunci yang sama
@@ -320,11 +322,11 @@ class SimpananDrafLokalBerkas implements SimpananDrafLokal {
   static final _polaKunci = RegExp(r'^(sesi-\d+|baru-[0-9A-Za-z-]{8,64})$');
 
   Future<Directory?> _akar() async {
-    if (_mati) return null;
+    // Kegagalan TIDAK di-cache: galat sesaat (mis. plugin path belum siap)
+    // jangan mematikan simpan draf selamanya; dicoba lagi di panggilan berikut.
     try {
       return _folder ??= await _dasar();
     } catch (_) {
-      _mati = true;
       return null;
     }
   }
@@ -415,7 +417,7 @@ class SimpananDrafLokalBerkas implements SimpananDrafLokal {
   }
 
   @override
-  Future<void> simpan(DrafLokal draf) => _berurutan(() => _tulis(draf));
+  Future<bool> simpan(DrafLokal draf) => _berurutan(() => _tulis(draf));
 
   @override
   Future<void> hapus(int userId, String kunci) =>
@@ -558,9 +560,9 @@ class SimpananDrafLokalMemori implements SimpananDrafLokal {
         ..sort((a, b) => b.disimpanPada.compareTo(a.disimpanPada));
 
   @override
-  Future<void> simpan(DrafLokal draf) async {
+  Future<bool> simpan(DrafLokal draf) async {
     jumlahTulis++;
-    _tulis(draf);
+    return _tulis(draf);
   }
 
   /// Sinkron — nggak ada `await` di dalamnya, jadi [gantiJikaSama] nggak
