@@ -17,6 +17,7 @@ DrafLokal _draf() => DrafLokal(
 );
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   test('akar gagal sekali lalu pulih: simpan berikutnya berhasil', () async {
     final folder = await Directory.systemTemp.createTemp('draf_gagal_');
     addTearDown(() => folder.delete(recursive: true));
