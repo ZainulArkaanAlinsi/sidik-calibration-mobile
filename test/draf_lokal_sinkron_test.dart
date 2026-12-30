@@ -6,6 +6,11 @@ import 'package:sidik_calibration/services/draf_lokal.dart';
 import 'package:sidik_calibration/services/pengirim_draf_service.dart';
 import 'package:sidik_calibration/services/pesan_penolakan_draf.dart';
 
+/// Jam tetap untuk semua tes di berkas ini. Fixture ditulis 14 Okt 2026. Dengan
+/// jam nyata, fixture itu sudah lewat `umurMaksimal` (14 hari) lalu dibuang
+/// sebagai kedaluwarsa. Tes gagal padahal kodenya benar.
+DateTime _jamTes() => DateTime.utc(2026, 10, 15, 8);
+
 /// Pengirim antrean draf offline.
 ///
 /// Yang dijaga, sesuai rencana `draf-offline` (14 Okt 2026):
@@ -44,6 +49,7 @@ void main() {
     bacaToken: () async => tokenDari != null ? tokenDari() : token,
     setelahBerubah: () => berubah++,
     terbuka: terbuka,
+    jam: _jamTes,
     dengarSiklusAplikasi: false,
   );
 
